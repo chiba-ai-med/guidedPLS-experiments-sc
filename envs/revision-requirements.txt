@@ -1,0 +1,7 @@
+# Extra Python packages for workflow/revision.smk (Pamona baseline, BMMC h5ad extraction).
+# Installed into a venv that inherits the r-guidedpls conda env:
+#   /home/koki/anaconda3/envs/r-guidedpls/bin/python3 -m venv --system-site-packages envs/revision-venv
+#   envs/revision-venv/bin/pip install -r envs/revision-requirements.txt
+POT==0.9.7.post1
+pamona==0.1.0
+anndata==0.12.19

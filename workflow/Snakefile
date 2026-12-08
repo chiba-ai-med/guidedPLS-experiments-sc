@@ -42,6 +42,7 @@ include: "prepare_inputs.smk"
 include: "run_guidedpls.smk"
 include: "run_comparison.smk"
 include: "evaluate.smk"
+include: "revision.smk"      # BIOINF-2026-2613 査読対応の追加解析 (target: revision; rule all には含めない)
 
 # =========================================================================
 # ターゲット

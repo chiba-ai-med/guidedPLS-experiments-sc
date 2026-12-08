@@ -68,6 +68,15 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 ### Testis (drop)
 - 比較手法非互換のため scope 外。生データ/出力は `data/Testis/`, `output/Testis/` に残置。
 
+## 査読対応の追加解析 (BIOINF-2026-2613, 2026-12-08)
+
+- `workflow/revision.smk` (target `revision`、デフォルトの `all` には含まれない)。出力は `output/revision/` と `report/revision/` のみで、既存の main 結果・図は上書きしない。
+- 実行: `snakemake -s workflow/Snakefile --cores 16 --resources scanorama=1 pamona=3 -p revision` (`scanorama=1` 必須)。
+- 追加 Python 依存 (Pamona / POT / anndata) は `envs/revision-venv` (r-guidedpls の python から `venv --system-site-packages`、`envs/revision-requirements.txt`)。
+- 追加データ: BMMC multiome GSE194122 (`data/BMMC/`, 10 donor / 4 site)。PBMC は単一ドナー・同一核なので donor-level 評価は BMMC で実施。`.h5ad.gz` のみ残してあり、`rev_bmmc_extract` を再実行する場合は `gunzip -k` が必要。
+- 設計は `report/revision/DESIGN.md`、結果は `report/revision/RESULTS.md`。パラメータと seed は `config/config.yaml` の `revision:`。
+- guidedPLS パッケージの定義は変更していない。class-size 正規化などの変法は `src/rev_linear_methods.R` 内の再実装 (`gpls_classmean` / `gpls_classsqrt`)。
+
 ## 開発上の注意
 
 - 論文用に厳選した図は `plot/Figures/` に手動でコピーする予定 (まだ空)。`output/**/figures/` の自動生成図と区別する。

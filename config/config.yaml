@@ -54,3 +54,31 @@ guidedpls_k: 11
 
 # --- 再現性 ---
 random_seed: 42
+
+# =============================================================================
+# Revision analyses (BIOINF-2026-2613) — workflow/revision.smk, target `revision`
+# 主解析とは独立 (rule all には含めない)。出力は output/revision/ と report/revision/。
+# =============================================================================
+revision:
+  seed: 42                 # 全ての乱数処理 (細胞サブサンプル・分割・bootstrap・pair 抽出) に使用
+  k: 11                    # kNN label transfer の k (主解析 guidedpls_k と同じ)
+  npc: 30                  # PCA / guided-CCA / Procrustes / Pamona 入力の PC 数
+  venv_python: "envs/revision-venv/bin/python"   # POT + Pamona + anndata (envs/revision-requirements.txt)
+  pamona:
+    gamma: 0.5             # prior の disagreement 値 (Pamona README の値)
+    max_cells: 3000        # O(n^3) のため。超える場合は seed 付きサブサンプル
+  pbmc:
+    main_guide: "g5"       # = broad_lineage (主解析の guide)
+    guides: ["g2", "g3", "g5", "g7", "celltype", "seurat_clusters"]   # 2/3/5/7/11/17 categories
+    variants:              # クラス不均衡の切り分け (guide = g5)
+      balanced:  {mode: "balanced", value: 457}    # 各 category を最大 457 細胞 (= NK の数) に間引き
+      mismatchT: {mode: "mismatch", value: 0.2}    # ATAC 側のみ最大 category (T) を 20% に間引き
+  bmmc:
+    h5ad: "data/BMMC/GSE194122_openproblems_neurips2021_multiome_BMMC_processed.h5ad"
+    n_per_set: 2000        # batch ごとに互いに素な S1, S2 を 2000 細胞ずつ
+    # 4000 細胞以上ある 11 batch (s3d6, s3d7 は細胞数不足で除外)
+    batches: ["s1d1", "s1d2", "s1d3", "s2d1", "s2d4", "s2d5", "s3d3", "s3d10", "s4d1", "s4d8", "s4d9"]
+    n_cross_site_pairs: 20 # 異ドナー・異サイトの順序対を seed 付きで抽出
+    main_guide: "g6"
+    guides: ["g3", "g6", "g10", "celltype"]        # 3/6/10/22 categories
+    granularity_scenarios: ["BMMC_paired_s1d1", "BMMC_split_s1d1"]

@@ -1,0 +1,13 @@
+celltype	g2	g3	g5	g7
+CD4 T Naive	Lymphoid	TNK	T	CD4 T
+CD4 T Memory	Lymphoid	TNK	T	CD4 T
+CD8 T Naive	Lymphoid	TNK	T	CD8 T
+CD8 T Memory	Lymphoid	TNK	T	CD8 T
+NK	Lymphoid	TNK	NK	NK
+B Naive	Lymphoid	B	B	B
+B Memory	Lymphoid	B	B	B
+CD14 Mono	Myeloid	Myeloid	Myeloid	Mono
+CD16 Mono	Myeloid	Myeloid	Myeloid	Mono
+cDC	Myeloid	Myeloid	Myeloid	DC
+pDC	Myeloid	Myeloid	Myeloid	DC
+Platelet	Myeloid	Myeloid	Other	Platelet

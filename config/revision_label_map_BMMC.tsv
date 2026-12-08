@@ -1,0 +1,23 @@
+celltype	g3	g6	g10
+CD4+ T activated	Lymphoid	T	CD4 T
+CD4+ T naive	Lymphoid	T	CD4 T
+CD8+ T	Lymphoid	T	CD8 T
+CD8+ T naive	Lymphoid	T	CD8 T
+NK	Lymphoid	NK_ILC	NK
+ILC	Lymphoid	NK_ILC	ILC
+B1 B	Lymphoid	B	B
+Naive CD20+ B	Lymphoid	B	B
+Transitional B	Lymphoid	B	B
+Plasma cell	Lymphoid	B	Plasma
+CD14+ Mono	Myeloid	Myeloid	Mono
+CD16+ Mono	Myeloid	Myeloid	Mono
+cDC2	Myeloid	Myeloid	DC
+pDC	Myeloid	Myeloid	DC
+Erythroblast	Erythroid_HSPC	Erythroid	Erythroid
+Normoblast	Erythroid_HSPC	Erythroid	Erythroid
+Proerythroblast	Erythroid_HSPC	Erythroid	Erythroid
+HSC	Erythroid_HSPC	Progenitor	Progenitor
+MK/E prog	Erythroid_HSPC	Progenitor	Progenitor
+G/M prog	Myeloid	Progenitor	Progenitor
+ID2-hi myeloid prog	Myeloid	Progenitor	Progenitor
+Lymph prog	Lymphoid	Progenitor	Progenitor

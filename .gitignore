@@ -28,3 +28,6 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Revision venv (recreate from envs/revision-requirements.txt)
+envs/revision-venv/
