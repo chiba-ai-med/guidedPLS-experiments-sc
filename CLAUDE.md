@@ -88,7 +88,7 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 - 比較方針の変更 (2026-12-09, sim での追加実験を受けて): guided-CCA は比較対象から除外 (既存の `gcca` 結果とコードは保存、追加作業はしない)。`gcca` は `workflow/revision.smk` のどの手法リストにも入っておらず (`ARCHIVED`)、`revision` / `revision_runs` では実行されない。12/8 実行分は `output/revision/runs/*/*/gcca*` にそのまま残し、数値は `report/revision/tables/archive/gcca_*.csv` に内部記録として分離 (比較表・図には含めない)。12/9 の再実行では gcca は走っていない (出力・ログとも 12/8 のまま)。`gcca` を手法リストに戻さないこと。Multi-block PLS は実施しない。**Metadata-aggregated PCA (`aggpca`, `aggpca_ls`) を追加** — sim の `fit_aggpca()` と同じ定式化 (数値一致を確認)。
   - 後処理を揃えた 2×2 (生スコア / モダリティ別 z-score) も実施 (`gpls_raw`, `aggpca_ls_z`)。どちらの後処理でも aggpca_ls ≥ gPLS。z-score なしの gPLS は全条件で guide のみを下回る。
   - Response to Reviewers の英語案と内部メモ: `report/revision/RESPONSE_DRAFT.md`。
-  - 結果: PBMC では gPLS と同等 (aggpca_ls 0.633 vs gpls_rank 0.644、逆方向・balanced accuracy・FOSCTTM は aggpca が上)。BMMC の別ライブラリ条件では aggpca_ls が gPLS より +0.10〜0.12 高く、guide のみと同等以上。計算時間は約 1/14。
+  - 結果: PBMC では gPLS と同等 (aggpca_ls 0.633 vs gpls_rank 0.644、逆方向・balanced accuracy・FOSCTTM は aggpca が上)。BMMC の別ライブラリ条件では aggpca_ls が gPLS より +0.10〜0.12 高く、guide のみと同等以上。計算時間は BMMC で約 1/13 (約 6 秒 対 約 80 秒 / シナリオ)。PBMC の時間は並列負荷下の記録値で目安のみ。
 - 残作業 (解析ではなく判断・執筆):
   - 本文 / Response の主張の調整 (支持されるのは「feature link 不要」まで。「高精度」は不可、Metadata-aggregated PCA が同等以上かつ軽量である点への立場表明が必要)。
   - `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ ~0.30」は 0.566 と合わないので要修正 (未修正)。
