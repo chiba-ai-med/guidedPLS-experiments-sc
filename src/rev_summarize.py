@@ -11,6 +11,7 @@
 #   scenarios.csv          cell numbers, donors, composition divergence per scenario
 #   A_donor_summary.csv    BMMC: mean / SD / range per scenario class x method
 #   A_method_vs_metadata_only.csv  BMMC: each method minus the guide-only majority baseline, per scenario class
+#   A_aggpca_vs_gpls.csv   BMMC: Metadata-aggregated PCA minus guided-PLS, per scenario class
 #   A_donor_paired_diff.csv  BMMC: paired differences vs same-donor split on identical query cells
 #   B_pbmc_methods.csv     PBMC main benchmark incl. metadata-only / PCA / CCA / Pamona
 #   D_granularity.csv      guide granularity x method (+ rank statistics)
@@ -121,6 +122,22 @@ for c in CLASS_ORDER:
                    "boot_ci_lo": np.quantile(bs, .025), "boot_ci_hi": np.quantile(bs, .975),
                    "n_scenarios_better": int((d > 0).sum())})
 pd.DataFrame(mv).to_csv(f"{T}/A_method_vs_metadata_only.csv", index=False)
+# Metadata-aggregated PCA minus guided-PLS on the same scenario (both directions)
+av = []
+for metric in ("rna2atac_acc", "atac2rna_acc", "rna2atac_bal_acc"):
+    pv = A.pivot(index=["scenario_class", "scenario"], columns="method", values=metric)
+    for c in CLASS_ORDER:
+        if c not in pv.index.get_level_values(0): continue
+        P = pv.loc[c]
+        for m in [x for x in ("aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z") if x in P]:
+            for ref in ("gpls", "gpls_rank"):
+                d = (P[m] - P[ref]).dropna().values
+                if len(d) < 2: continue
+                bs = np.array([rng.choice(d, len(d)).mean() for _ in range(2000)])
+                av.append({"scenario_class": c, "metric": metric, "method": m, "reference": ref, "n_scenarios": len(d),
+                           "mean_diff": d.mean(), "boot_ci_lo": np.quantile(bs, .025), "boot_ci_hi": np.quantile(bs, .975),
+                           "n_scenarios_better": int((d > 0).sum())})
+pd.DataFrame(av).to_csv(f"{T}/A_aggpca_vs_gpls.csv", index=False)
 
 # ---------------- B: PBMC methods ----------------
 B = met[(met.scenario == "PBMC_paired") & (met.guide == a.pbmc_guide)].copy()
@@ -141,14 +158,16 @@ rk = (rank[rank.class_norm == "sum"].groupby(["scenario", "guide"])
            rel_singular_values=("rel_singular_value", lambda v: ";".join(f"{x:.3g}" for x in v))).reset_index())
 gran_sc = ["PBMC_paired"] + sorted(s for s in met.scenario.unique() if s in ("BMMC_paired_s1d1", "BMMC_split_s1d1"))
 D = met[met.scenario.isin(gran_sc) & ~met.method.str.contains("@")]
-D = D[D.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "gcca", "pca_procrustes", "meta_majority"])]
+D = D[D.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "gcca", "pca_procrustes", "meta_majority",
+                     "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z"])]
 D = D.merge(rk, on=["scenario", "guide"], how="left")
 D[["scenario", "guide", "n_guide_categories", "method", "dims", "rna2atac_acc", "rna2atac_acc_lo", "rna2atac_acc_hi",
    "atac2rna_acc", "rna2atac_bal_acc", "rna2atac_guide_level_acc", "foscttm", "numerical_rank", "effective_rank",
    "n_informative", "class_min", "class_max", "imbalance_ratio", "norm_entropy", "rel_singular_values"]] \
   .sort_values(["scenario", "n_guide_categories", "method"]).to_csv(f"{T}/D_granularity.csv", index=False)
 I = met[met.scenario.isin(["PBMC_paired", "PBMC_balanced", "PBMC_mismatchT"]) & (met.guide == a.pbmc_guide)
-        & met.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "meta_majority"])]
+        & met.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "meta_majority",
+                           "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z"])]
 rk3 = rank.groupby(["scenario", "guide", "class_norm"]).agg(
     effective_rank=("effective_rank", "first"), n_informative=("n_informative", "first"),
     rel_singular_values=("rel_singular_value", lambda v: ";".join(f"{x:.3g}" for x in v)),
@@ -163,11 +182,11 @@ I[["scenario", "method", "class_norm", "n_rna", "n_atac", "rna2atac_acc", "rna2a
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.color": "#e6e6e6", "grid.linewidth": .6, "axes.axisbelow": True,
                      "axes.edgecolor": "#9c9c9c", "savefig.dpi": 200, "savefig.bbox": "tight"})
-C = {"guided": "#257de0", "meta": "#f47230", "linked": "#00b894", "other": "#9c9c9c"}
+C = {"guided": "#257de0", "agg": "#6a4ce2", "meta": "#f47230", "linked": "#00b894", "other": "#9c9c9c"}
 FAM = {"gpls": "guided", "gpls_rank": "guided", "gpls_gam": "linked", "meta_majority": "meta", "centroid": "meta",
-       "pca_procrustes": "meta", "gcca": "meta", "pamona": "meta", "pamona_noprior": "other", "pca": "other",
+       "pca_procrustes": "meta", "pamona": "meta", "aggpca": "agg", "aggpca_ls": "agg", "pamona_noprior": "other", "pca": "other",
        "seurat": "linked", "harmony": "linked", "scanorama": "linked"}
-FAMLAB = {"guided": "guided-PLS", "meta": "other metadata-guided / metadata-only", "linked": "uses gene-activity link",
+FAMLAB = {"guided": "guided-PLS", "agg": "metadata-aggregated PCA", "meta": "other metadata-guided / metadata-only", "linked": "uses gene-activity link",
           "other": "no guide, no link"}
 def legend(ax, fams):
     h = [plt.Rectangle((0, 0), 1, 1, color=C[f]) for f in fams]
@@ -175,7 +194,7 @@ def legend(ax, fams):
 
 # Fig B: PBMC methods
 b = B[(B.cell_subset == "all_cells") & B.method.isin(FAM)].sort_values("rna2atac_acc")
-fig, ax = plt.subplots(figsize=(6.2, 3.8))
+fig, ax = plt.subplots(figsize=(6.4, 4.3))
 ax.barh(b.method, b.rna2atac_acc, color=[C[FAM[m]] for m in b.method], height=.62)
 ax.errorbar(b.rna2atac_acc, b.method, xerr=[b.rna2atac_acc - b.rna2atac_acc_lo, b.rna2atac_acc_hi - b.rna2atac_acc],
             fmt="none", ecolor="#333333", lw=1)
@@ -184,11 +203,11 @@ mj = float(b.loc[b.method == "meta_majority", "rna2atac_acc"].iloc[0])
 ax.axvline(mj, color="#f47230", lw=1, ls="--"); ax.set_xlim(0, 1)
 ax.set_xlabel("kNN label-transfer accuracy, RNA → ATAC (k = 11); bars: bootstrap 95% CI")
 ax.set_title("PBMC (one donor, same nuclei), guide = broad lineage (5 classes)\ndashed: guide-only majority baseline", fontsize=9, loc="left")
-ax.grid(axis="y", visible=False); legend(ax, ["guided", "meta", "linked", "other"])
+ax.grid(axis="y", visible=False); legend(ax, ["guided", "agg", "meta", "linked", "other"])
 fig.savefig(f"{F}/B_pbmc_methods.png"); plt.close(fig)
 
 # Fig A: donor classes
-MA = ["gpls_rank", "gpls", "meta_majority", "centroid", "pca_procrustes", "gcca", "pamona", "gpls_gam", "seurat", "harmony", "scanorama"]
+MA = ["gpls_rank", "gpls", "aggpca_ls", "aggpca", "meta_majority", "centroid", "pca_procrustes", "pamona", "gpls_gam", "seurat", "harmony", "scanorama"]
 MA = [m for m in MA if m in set(A.method)]
 fig, axes = plt.subplots(3, 4, figsize=(12.5, 8.6), sharey=True)
 for ax, m in zip(axes.ravel(), MA):
@@ -210,7 +229,7 @@ g = D[D.scenario == "PBMC_paired"]
 fig, axes = plt.subplots(1, 3, figsize=(10.5, 3.3))
 for m, col, lab in (("gpls_rank", "#257de0", "guided-PLS (non-null comps)"), ("gpls", "#84b9f3", "guided-PLS (all I comps)"),
                     ("meta_majority", "#f47230", "guide-only majority"), ("centroid", "#f2a600", "centroid scoring (no SVD)"),
-                    ("gcca", "#6a4ce2", "guided CCA (30 PCs)")):
+                    ("aggpca_ls", "#6a4ce2", "metadata-aggregated PCA (LS)")):
     s = g[g.method == m].sort_values("n_guide_categories")
     axes[0].plot(s.n_guide_categories, s.rna2atac_acc, "-o", color=col, ms=4, lw=1.6, label=lab)
     if m != "meta_majority": axes[1].plot(s.n_guide_categories, s.foscttm, "-o", color=col, ms=4, lw=1.6, label=lab)

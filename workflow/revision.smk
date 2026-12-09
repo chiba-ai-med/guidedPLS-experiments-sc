@@ -53,7 +53,9 @@ PBMC_VARIANTS = REV["pbmc"]["variants"]            # name -> {mode, value}
 PBMC_SC = ["PBMC_paired"] + [f"PBMC_{v}" for v in PBMC_VARIANTS]
 
 G_PBMC, G_BMMC = REV["pbmc"]["main_guide"], REV["bmmc"]["main_guide"]
-LINEAR   = ["gpls", "centroid", "pca_procrustes", "gcca"]
+# gcca: archived 2026-12-09 (dropped from the comparison; runs kept for the record)
+AGGPCA   = ["aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z"]   # Metadata-aggregated PCA (as in guidedPLS-experiments-sim)
+LINEAR   = ["gpls", "centroid", "pca_procrustes", "gcca"] + AGGPCA
 BASELINE = ["seurat", "harmony", "scanorama"]
 
 def rev_runs():
@@ -73,14 +75,14 @@ def rev_runs():
     # --- D: metadata granularity / class imbalance ---
     for g in REV["pbmc"]["guides"]:
         for m in ["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "gcca",
-                  "pca_procrustes", "meta_majority"]:
+                  "pca_procrustes", "meta_majority"] + AGGPCA:
             runs.append(("PBMC_paired", g, m))
     for v in PBMC_VARIANTS:
-        for m in ["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "meta_majority"]:
+        for m in ["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "meta_majority"] + AGGPCA:
             runs.append((f"PBMC_{v}", G_PBMC, m))
     for s in REV["bmmc"]["granularity_scenarios"]:
         for g in REV["bmmc"]["guides"]:
-            for m in ["gpls", "gpls_rank", "gpls_classmean", "meta_majority"]:
+            for m in ["gpls", "gpls_rank", "gpls_classmean", "meta_majority"] + AGGPCA:
                 runs.append((s, g, m))
     return sorted(set(runs))
 
@@ -212,7 +214,7 @@ rule rev_linear:
         z2=RO + "/runs/{scenario}/{guide}/{method}/Z2.csv",
         info=RO + "/runs/{scenario}/{guide}/{method}/info.json",
     wildcard_constraints:
-        method="gpls|gpls_classmean|gpls_classsqrt|gpls_gam|centroid|pca|pca_procrustes|gcca"
+        method="gpls|gpls_classmean|gpls_classsqrt|gpls_gam|centroid|pca|pca_procrustes|gcca|aggpca|aggpca_ls|aggpca_z|aggpca_ls_z"
     benchmark: RO + "/benchmark/{scenario}__{guide}__{method}.tsv"
     threads: 2
     log: RO + "/logs/run_{scenario}__{guide}__{method}.log"
@@ -318,7 +320,7 @@ rule rev_eval_embedding:
         meta=RO + "/scenarios/{scenario}/rna_meta.csv",
     output: RO + "/runs/{scenario}/{guide}/{method}/metrics.csv"
     wildcard_constraints:
-        method="gpls|gpls_rank|gpls_classmean|gpls_classsqrt|gpls_gam|centroid|pca|pca_procrustes|gcca|pamona|pamona_noprior"
+        method="gpls|gpls_rank|gpls_classmean|gpls_classsqrt|gpls_gam|centroid|pca|pca_procrustes|gcca|aggpca|aggpca_ls|aggpca_z|aggpca_ls_z|pamona|pamona_noprior"
     params:
         d=lambda wc: f"{RO}/runs/{wc.scenario}/{wc.guide}/{wc.method}",
         cells=lambda wc: f"--cells {RO}/runs/{wc.scenario}/{wc.guide}/{wc.method}/cells.csv" if wc.method.startswith("pamona") else "",

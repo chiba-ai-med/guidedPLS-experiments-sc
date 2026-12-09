@@ -20,6 +20,19 @@
 #   pca_procrustes  per-modality PCA + orthogonal Procrustes on category centroids
 #   gcca            metadata-guided CCA on per-modality PCs (whitened), i.e. the
 #                   guided-PLS objective under unit-variance constraints
+#                   (ARCHIVED 2026-12-09: kept for the record, no longer part of
+#                   the method comparison; see report/revision/RESULTS.md)
+#   aggpca          Metadata-aggregated PCA, same formulation as fit_aggpca() in
+#   aggpca_ls       guidedPLS-experiments-sim (src/revision/methods.R, docs/
+#                   revision_methods_formulation.md section 3): category means ->
+#                   centre across categories -> scale each block to unit Frobenius
+#                   norm -> SVD of [B1 B2] -> split loadings -> project the cells.
+#                   aggpca: unit-norm block loadings; aggpca_ls: least-squares
+#                   projection Z = X~ L (L'L)^-1 (category centroids of the two
+#                   modalities coincide exactly). d = K - 1 components, scores
+#                   are used as they are (no per-modality z-scoring), as in sim.
+#   aggpca_z        same scores, followed by the per-modality z-scoring that this
+#   aggpca_ls_z     repository applies to guided-PLS scores (sensitivity check)
 #
 # Output: <outdir>/Z1.csv, Z2.csv (cells x dims, scenario order, ready for
 # Euclidean kNN), info.json (dims, singular values, class sizes, timings).
@@ -114,6 +127,29 @@ if (method %in% c("gpls", "gpls_gam")) {
     info$singular_values <- s$d[seq_len(k)]
   }
   info$npc <- npc
+} else if (method %in% c("aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z")) {
+  prep <- function(X, Y) {
+    nk <- colSums(Y)
+    A  <- as.matrix(crossprod(Y, X)) / pmax(nk, 1)        # K x p category means
+    present <- nk > 0
+    mu <- colMeans(A[present, , drop = FALSE])             # unweighted mean of category means
+    Ac <- sweep(A, 2, mu); Ac[!present, ] <- 0             # empty categories do not contribute
+    b  <- sqrt(sum(Ac^2))
+    list(B = Ac / b, mu = mu, b = b)
+  }
+  a1 <- prep(X1, Y1); a2 <- prep(X2, Y2)
+  sv <- svd(cbind(a1$B, a2$B))                             # K x (p1 + p2)
+  k  <- min(length(lev) - 1L, sum(sv$d > 1e-8 * sv$d[1]))  # rank <= K - 1
+  p1 <- ncol(X1)
+  project <- function(X, a, L) {                           # ((X - 1 mu') / b) %*% L~, X kept sparse
+    Lk <- L[, seq_len(k), drop = FALSE]
+    Lk <- if (grepl("_ls", method)) Lk %*% solve(crossprod(Lk)) else sweep(Lk, 2, sqrt(colSums(Lk^2)), "/")
+    sweep(as.matrix(X %*% Lk), 2, as.vector(crossprod(Lk, a$mu))) / a$b
+  }
+  Z1 <- project(X1, a1, sv$v[seq_len(p1), , drop = FALSE])
+  Z2 <- project(X2, a2, sv$v[p1 + seq_len(ncol(X2)), , drop = FALSE])
+  if (grepl("_z$", method)) { Z1 <- sc(Z1); Z2 <- sc(Z2) }
+  info$singular_values <- sv$d; info$block_norm_rna <- a1$b; info$block_norm_atac <- a2$b
 } else stop("unknown method: ", method)
 
 info$dims <- ncol(Z1)

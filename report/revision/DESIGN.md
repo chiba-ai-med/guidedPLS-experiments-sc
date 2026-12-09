@@ -1,6 +1,6 @@
 # Revision analyses — design (BIOINF-2026-2613, single-cell benchmark)
 
-Written 2026-12-08, before the production runs. Results are in `RESULTS.md`.
+Written 2026-12-08, before the production runs; method table amended 2026-12-09 (comparison policy change, see `RESULTS.md` §0). Results are in `RESULTS.md`.
 Workflow: `workflow/revision.smk` (target `revision`), config block `revision:` in `config/config.yaml`.
 
 ## 0. Findings from the audit of the existing PBMC benchmark
@@ -48,7 +48,8 @@ PBMC scenarios: `PBMC_paired` (= existing benchmark), `PBMC_balanced` (each guid
 | `centroid` | HVG, peaks | yes | no | metadata-only signal averaging: cells scored against the per-class aggregated profiles (the matrices that enter guided-PLS) **without** the cross-modal SVD |
 | `pca` | HVG, peaks | no | no | per-modality PCA (30), unaligned; negative control |
 | `pca_procrustes` | HVG, peaks | yes | no | per-modality PCA + orthogonal Procrustes on class centroids |
-| `gcca` | HVG, peaks | yes | no | metadata-guided CCA on whitened per-modality PCs (guided-PLS objective under unit-variance constraints). The package's `sumcor=TRUE` path needs dense p×p covariances (3,000 + ~30,000 features) and is not feasible on raw features. |
+| `aggpca`, `aggpca_ls` (added 2026-12-09) | HVG, peaks | yes | no | Metadata-aggregated PCA, same formulation as guidedPLS-experiments-sim `fit_aggpca()`: category means → centre across categories → unit-Frobenius block scaling → SVD of [B1 B2] → projection with unit-norm loadings / least squares; d = K − 1, raw scores. `_z` variants: plus per-modality z-scoring |
+| `gcca` (**dropped from the comparison 2026-12-09**, runs kept) | HVG, peaks | yes | no | metadata-guided CCA on whitened per-modality PCs (guided-PLS objective under unit-variance constraints). The package's `sumcor=TRUE` path needs dense p×p covariances (3,000 + ~30,000 features) and is not feasible on raw features. |
 | `pamona` | 30 PCs / modality | yes (prior M, γ = 0.5) | no | Pamona 0.1.0 unmodified; `pamona_noprior` = M = None |
 | `seurat`, `harmony`, `scanorama` | HVG ∩ GAM | no | GAM | existing scripts, unchanged |
 | `gpls_gam` (exploratory) | HVG, GAM | yes | GAM as X2 | guided-PLS after feature conversion |
