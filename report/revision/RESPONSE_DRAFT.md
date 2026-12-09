@@ -76,7 +76,8 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 > profiles are from the same nuclei (the pairing is hidden from all methods). We now state this explicitly and
 > no longer describe it as an evaluation on independent samples. Because a donor-level evaluation is impossible
 > with these data, we added the NeurIPS 2021 bone-marrow multiome data set (GSE194122; 10 donors, 4 sites,
-> 13 batches) and constructed 70 scenarios in which RNA and ATAC are taken from (a) the same nuclei, (b) disjoint
+> 13 batches, of which we used the 11 batches with at least 4,000 nuclei, covering 8 donors and all 4 sites)
+> and constructed 70 scenarios in which RNA and ATAC are taken from (a) the same nuclei, (b) disjoint
 > nuclei of the same library, (c) the same donor processed at another site, (d) another donor at the same site,
 > and (e) another donor at another site (2,000 nuclei per modality; a 6-lineage guide; 22 annotated cell types).
 >

@@ -166,7 +166,7 @@ rule rev_scenario_pbmc_variant:
         "extra_guides=seurat_clusters n_hvg={config[n_hvg]} > {log} 2>&1"
 
 # ----------------------------------------------------------------------------
-# Scenarios: BMMC multiome (GSE194122; 10 donors, 4 sites)
+# Scenarios: BMMC multiome (GSE194122; 10 donors, 4 sites, 13 batches; the 11 batches used cover 8 donors)
 # ----------------------------------------------------------------------------
 rule rev_bmmc_extract:
     input:

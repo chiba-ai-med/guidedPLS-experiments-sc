@@ -50,7 +50,7 @@ brackets = bootstrap 95 % CI.
 | C. Pamona | **done, actually run** (Pamona 0.1.0, unmodified) | PBMC: 3,000-cell subsample per modality (O(n²) memory / O(n³) time); BMMC: all 2,000 + 2,000 cells in each of 70 scenarios. Not run on the full 10,000 PBMC nuclei. |
 | D. Granularity / imbalance / rank | **done** | PBMC 6 granularities, BMMC 4 granularities × 2 scenarios; balanced and modality-mismatched PBMC; class-sum / √n / mean variants |
 | GAM + guided-PLS (`gpls_gam`) | done, exploratory | no benefit (§3, §4) |
-| Second PBMC donor | not done | would need a 3.5 GB fragment file, a new GAM and an independent annotation; BMMC gives 10 donors with consistent labels instead |
+| Second PBMC donor | not done | would need a 3.5 GB fragment file, a new GAM and an independent annotation; BMMC gives 8 usable donors (11 libraries, 4 sites) with consistent labels instead |
 | p-values | not computed | uncertainty is given as bootstrap CIs and paired differences across scenarios; scenarios share batches, so they are not independent samples |
 | JIVE / LMF / MOCSS, other repositories | out of scope | per instruction |
 
@@ -76,9 +76,9 @@ All 10,000 nuclei:
 |---|---|---|---|---|---|---|---|---|
 | seurat | – | yes | 0.867 [0.860, 0.873] | 0.896 | 0.833 | 0.116 | 97 | 7,922 |
 | gpls_rank (4 non-null comps) | yes | – | 0.644 [0.635, 0.653] | 0.591 | 0.507 | 0.172 | 232 | 3,685 |
-| **aggpca_ls** | yes | – | **0.633** [0.624, 0.642] | 0.639 | 0.623 | 0.128 | 16 | 789 |
+| **aggpca_ls** | yes | – | **0.633** [0.624, 0.642] | 0.639 | 0.623 | 0.128 | 28 | 691 |
 | gpls (as published, 5 comps) | yes | – | 0.614 [0.604, 0.624] | 0.590 | 0.435 | 0.205 | 232 | 3,685 |
-| **aggpca** | yes | – | **0.611** [0.602, 0.621] | 0.656 | 0.646 | 0.132 | 19 | 1,019 |
+| **aggpca** | yes | – | **0.611** [0.602, 0.621] | 0.656 | 0.646 | 0.132 | 33 | 550 |
 | **meta_majority (guide only)** | yes | – | **0.566** [0.556, 0.575] | 0.566 | 0.455 | n/a | – | – |
 | gpls_gam (exploratory) | yes | yes | 0.565 | 0.644 | 0.442 | 0.204 | 136 | 2,531 |
 | pca_procrustes | yes | – | 0.547 | 0.678 | 0.356 | 0.189 | 62 | 1,552 |
@@ -87,7 +87,10 @@ All 10,000 nuclei:
 | harmony | – | yes | 0.317 | 0.854 | 0.422 | 0.259 | 61 | 8,537 |
 | pca (unaligned) | – | – | 0.020 | 0.032 | 0.016 | 0.549 | 78 | 1,650 |
 
-(The guided-PLS wall time was measured with 26 jobs running concurrently; an isolated run took ~76 s.)
+(The guided-PLS wall time was measured with 26 jobs running concurrently; an isolated run took ~76 s. The
+aggregated-PCA values are those of the final run of 2026-12-09 in `tables/B_pbmc_methods.csv`, made with up to 12
+jobs in parallel; the first run of the identical computation took 16 s / 19 s. Timings on PBMC are therefore
+only indicative; the BMMC timings in §4 are averages over 70 scenarios.)
 
 Pamona subset (same 3,000 + 3,000 nuclei for every method):
 
@@ -108,7 +111,8 @@ Reading:
   centroid scoring, i.e. the cross-modal SVD adds something beyond the guide, but the margin is small.
 - **Metadata-aggregated PCA is on par with guided-PLS on PBMC** in RNA→ATAC accuracy (0.633 / 0.611 vs
   0.644 / 0.614) and better in the reverse direction (0.64–0.66 vs 0.59), in balanced accuracy (0.62–0.65 vs
-  0.44–0.51) and in FOSCTTM (0.13 vs 0.17–0.21), at about 1/14 of the run time and 1/4 of the memory.
+  0.44–0.51) and in FOSCTTM (0.13 vs 0.17–0.21), at a fraction of the run time (22–33 s vs 232 s as recorded, both under parallel load; ~76 s for guided-PLS
+  in isolation) and about 1/5 of the memory (0.55–0.83 GB vs 3.7 GB).
 - **Pamona with the same guide as prior is clearly better than guided-PLS on PBMC** (0.767 vs 0.629 on the
   same cells), at 155 s for 3,000 cells and with cubic scaling. Without the prior it is at the guide-only level.
 - Harmony and Scanorama are strongly direction-dependent (0.32 / 0.48 vs 0.85 / 0.84); the manuscript's
@@ -117,6 +121,8 @@ Reading:
 ## 4. Analysis A — same-donor vs cross-donor, BMMC (`tables/A_*.csv`, `figures/A_donor_scenarios.png`)
 
 Guide = 6 lineages; 2,000 RNA + 2,000 ATAC nuclei per scenario; 22 author-annotated cell types.
+The scenarios use the 11 batches with ≥ 4,000 nuclei: **8 donors** (1, 2, 3, 4, 5, 8, 9, 10) at 4 sites; the data set
+has 10 donors, but the two batches of donors 6 and 7 (s3d6, s3d7) are too small and were excluded before any run.
 Mean ± SD of RNA→ATAC accuracy over scenarios:
 
 | Method | same cells (n = 11) | same donor, disjoint cells (11) | same donor, other site (8) | other donor, same site (20) | other donor, other site (20) |
@@ -285,7 +291,7 @@ Imbalance, PBMC g5 (class sizes T 5,137 / Myeloid 3,544 / B 839 / NK 457 / Other
 
 ## 7. Points for the response letter (notes only)
 
-- **R2 (same-donor PBMC) / R1:** PBMC is a single donor and the same nuclei; we now say so and add a 10-donor,
+- **R2 (same-donor PBMC) / R1:** PBMC is a single donor and the same nuclei; we now say so and add an 8-donor, 11-library,
   4-site BMMC evaluation. Same-library performance is reproduced on disjoint nuclei, but guided-PLS loses
   16–25 points across libraries / donors and drops below the guide-only baseline. This has to be stated as a limitation.
 - **R2 (metadata-only baseline):** added. Guide-only majority = 0.566 on PBMC vs 0.614 (0.644 without the null component).

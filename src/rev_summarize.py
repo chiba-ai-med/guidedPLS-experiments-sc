@@ -233,7 +233,7 @@ for ax, m in zip(axes.ravel(), MA):
                        fontsize=7, rotation=0); ax.grid(axis="x", visible=False)
 for ax in axes.ravel()[len(MA):]: ax.axis("off")
 for ax in axes[:, 0]: ax.set_ylabel("accuracy RNA → ATAC")
-fig.suptitle("BMMC multiome (10 donors, 4 sites): each dot = one scenario (2,000 + 2,000 nuclei); bar = mean. Guide = 6 lineages.",
+fig.suptitle("BMMC multiome (11 libraries, 8 donors, 4 sites): each dot = one scenario (2,000 + 2,000 nuclei); bar = mean. Guide = 6 lineages.",
              fontsize=9, x=.01, ha="left")
 fig.tight_layout(rect=(0, 0, 1, .97)); fig.savefig(f"{F}/A_donor_scenarios.png"); plt.close(fig)
 

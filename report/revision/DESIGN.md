@@ -24,7 +24,7 @@ Workflow: `workflow/revision.smk` (target `revision`), config block `revision:` 
 
 ## 2. Scenarios (a scenario = RNA cell set + ATAC cell set)
 
-For each of the 11 BMMC batches with ≥ 4,000 nuclei two **disjoint** random sets S1, S2 of 2,000 nuclei are drawn (seed 42 + CRC32(batch)).
+For each of the 11 BMMC batches with ≥ 4,000 nuclei (8 donors: 1, 2, 3, 4, 5, 8, 9, 10; s3d6 and s3d7, i.e. donors 6 and 7, are excluded for size; note added 2026-12-09) two **disjoint** random sets S1, S2 of 2,000 nuclei are drawn (seed 42 + CRC32(batch)).
 
 | Class | RNA | ATAC | n |
 |---|---|---|---|
