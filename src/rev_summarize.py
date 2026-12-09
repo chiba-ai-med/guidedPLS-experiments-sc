@@ -41,8 +41,21 @@ for item in filter(None, a.bmmc_classes.split(";")):
 met["scenario_class"] = met["scenario"].map(lambda s: cls[s][0] if s in cls else "PBMC")
 met["rna_batch"] = met["scenario"].map(lambda s: cls[s][1] if s in cls else "PBMC")
 met["atac_batch"] = met["scenario"].map(lambda s: cls[s][2] if s in cls else "PBMC")
-met.to_csv(f"{T}/all_metrics.csv", index=False)
-dims.to_csv(f"{T}/dims_sweep.csv", index=False)
+# Archived methods (dropped from the comparison on 2026-12-09; no longer workflow targets). Their existing
+# runs are written to tables/archive/ only and are filtered out of every active table and figure.
+# The filter is applied when a table is written, not before the bootstrap loops, so that the shared random
+# stream -- and therefore every confidence interval of the active methods -- stays identical to the tables
+# produced while those runs were still part of the comparison.
+ARCHIVED = ("gcca",)
+def active(df):
+    return df[~df["method"].str.split("@").str[0].isin(ARCHIVED)]
+_arch_m, _arch_d = met[~met.index.isin(active(met).index)], dims[~dims.index.isin(active(dims).index)]
+if len(_arch_m):
+    os.makedirs(f"{T}/archive", exist_ok=True)
+    _arch_m.to_csv(f"{T}/archive/gcca_all_metrics.csv", index=False)
+    _arch_d.to_csv(f"{T}/archive/gcca_dims_sweep.csv", index=False)
+active(met).to_csv(f"{T}/all_metrics.csv", index=False)
+active(dims).to_csv(f"{T}/dims_sweep.csv", index=False)
 rank.to_csv(f"{T}/rank_spectrum.csv", index=False)
 
 # ---------------- scenarios ----------------
@@ -76,7 +89,7 @@ agg = (A.groupby(["scenario_class", "method"])[[k for k in KEY if k in A]]
 agg.columns = ["_".join(c) for c in agg.columns]
 agg = agg.reset_index()
 agg["scenario_class"] = pd.Categorical(agg["scenario_class"], CLASS_ORDER, ordered=True)
-agg.sort_values(["scenario_class", "method"]).to_csv(f"{T}/A_donor_summary.csv", index=False)
+active(agg).sort_values(["scenario_class", "method"]).to_csv(f"{T}/A_donor_summary.csv", index=False)
 
 # paired differences: same query cells S2(b); reference = other batch vs the batch itself
 base = A[A.scenario_class == "same_donor_same_site"].set_index(["atac_batch", "method"])
@@ -105,7 +118,7 @@ for m in sorted(A.method.unique()):
                         "n_pairs": len(d), "mean_diff_vs_same_donor_split": d.mean(), "sd_diff": d.std(ddof=1),
                         "boot_ci_lo": np.quantile(bs, .025), "boot_ci_hi": np.quantile(bs, .975),
                         "n_pairs_worse": int((d < 0).sum())})
-pd.DataFrame(pd_rows).to_csv(f"{T}/A_donor_paired_diff.csv", index=False)
+active(pd.DataFrame(pd_rows)).to_csv(f"{T}/A_donor_paired_diff.csv", index=False)
 
 # each method minus the metadata-only baseline (meta_majority) on the same scenario
 piv = A.pivot(index=["scenario_class", "scenario"], columns="method", values="rna2atac_acc")
@@ -121,7 +134,7 @@ for c in CLASS_ORDER:
         mv.append({"scenario_class": c, "method": m, "n_scenarios": len(d), "mean_diff_vs_meta_majority": d.mean(),
                    "boot_ci_lo": np.quantile(bs, .025), "boot_ci_hi": np.quantile(bs, .975),
                    "n_scenarios_better": int((d > 0).sum())})
-pd.DataFrame(mv).to_csv(f"{T}/A_method_vs_metadata_only.csv", index=False)
+active(pd.DataFrame(mv)).to_csv(f"{T}/A_method_vs_metadata_only.csv", index=False)
 # Metadata-aggregated PCA minus guided-PLS on the same scenario (both directions)
 av = []
 for metric in ("rna2atac_acc", "atac2rna_acc", "rna2atac_bal_acc"):
@@ -140,7 +153,7 @@ for metric in ("rna2atac_acc", "atac2rna_acc", "rna2atac_bal_acc"):
 pd.DataFrame(av).to_csv(f"{T}/A_aggpca_vs_gpls.csv", index=False)
 
 # ---------------- B: PBMC methods ----------------
-B = met[(met.scenario == "PBMC_paired") & (met.guide == a.pbmc_guide)].copy()
+B = active(met[(met.scenario == "PBMC_paired") & (met.guide == a.pbmc_guide)]).copy()
 B["cell_subset"] = np.where(B.method.str.contains("@pamonacells") | B.method.str.startswith("pamona"),
                             "pamona_subset", "all_cells")
 cols = ["method", "cell_subset", "dims", "n_rna", "n_atac"] + [c for c in B.columns if c.startswith(("rna2atac_acc", "atac2rna_acc"))
@@ -158,7 +171,7 @@ rk = (rank[rank.class_norm == "sum"].groupby(["scenario", "guide"])
            rel_singular_values=("rel_singular_value", lambda v: ";".join(f"{x:.3g}" for x in v))).reset_index())
 gran_sc = ["PBMC_paired"] + sorted(s for s in met.scenario.unique() if s in ("BMMC_paired_s1d1", "BMMC_split_s1d1"))
 D = met[met.scenario.isin(gran_sc) & ~met.method.str.contains("@")]
-D = D[D.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "gcca", "pca_procrustes", "meta_majority",
+D = D[D.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "pca_procrustes", "meta_majority",
                      "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z", "gpls_raw"])]
 D = D.merge(rk, on=["scenario", "guide"], how="left")
 D[["scenario", "guide", "n_guide_categories", "method", "dims", "rna2atac_acc", "rna2atac_acc_lo", "rna2atac_acc_hi",

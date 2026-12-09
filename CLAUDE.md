@@ -84,7 +84,7 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
   - PBMC は単一ドナー・同一核。guide のみの多数決 baseline が 0.566、gPLS 0.614 (null 成分を除くと 0.644)、Pamona (guide prior, 3,000 細胞) 0.767、Seurat 0.867。
   - BMMC: 同一ライブラリ内では gPLS 0.65 で guide のみ (0.62) をわずかに上回るが、別ライブラリ (別施設 / 別ドナー) では 0.40〜0.48 に落ち、guide のみ (0.49〜0.56) を下回る。Seurat は全条件で上。
   - `guidedPLS()` は I クラスに対し I 成分を返すが rank は I−1 (最後の成分は任意方向)。class sum 集約のため大クラスが支配的。
-- 比較方針の変更 (2026-12-09, sim での追加実験を受けて): guided-CCA は比較対象から除外 (既存の `gcca` 結果とコードは保存、追加作業はしない)。Multi-block PLS は実施しない。**Metadata-aggregated PCA (`aggpca`, `aggpca_ls`) を追加** — sim の `fit_aggpca()` と同じ定式化 (数値一致を確認)。
+- 比較方針の変更 (2026-12-09, sim での追加実験を受けて): guided-CCA は比較対象から除外 (既存の `gcca` 結果とコードは保存、追加作業はしない)。`gcca` は `workflow/revision.smk` のどの手法リストにも入っておらず (`ARCHIVED`)、`revision` / `revision_runs` では実行されない。12/8 実行分は `output/revision/runs/*/*/gcca*` にそのまま残し、数値は `report/revision/tables/archive/gcca_*.csv` に内部記録として分離 (比較表・図には含めない)。12/9 の再実行では gcca は走っていない (出力・ログとも 12/8 のまま)。`gcca` を手法リストに戻さないこと。Multi-block PLS は実施しない。**Metadata-aggregated PCA (`aggpca`, `aggpca_ls`) を追加** — sim の `fit_aggpca()` と同じ定式化 (数値一致を確認)。
   - 後処理を揃えた 2×2 (生スコア / モダリティ別 z-score) も実施 (`gpls_raw`, `aggpca_ls_z`)。どちらの後処理でも aggpca_ls ≥ gPLS。z-score なしの gPLS は全条件で guide のみを下回る。
   - Response to Reviewers の英語案と内部メモ: `report/revision/RESPONSE_DRAFT.md`。
   - 結果: PBMC では gPLS と同等 (aggpca_ls 0.633 vs gpls_rank 0.644、逆方向・balanced accuracy・FOSCTTM は aggpca が上)。BMMC の別ライブラリ条件では aggpca_ls が gPLS より +0.10〜0.12 高く、guide のみと同等以上。計算時間は約 1/14。

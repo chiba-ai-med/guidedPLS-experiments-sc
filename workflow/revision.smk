@@ -53,10 +53,14 @@ PBMC_VARIANTS = REV["pbmc"]["variants"]            # name -> {mode, value}
 PBMC_SC = ["PBMC_paired"] + [f"PBMC_{v}" for v in PBMC_VARIANTS]
 
 G_PBMC, G_BMMC = REV["pbmc"]["main_guide"], REV["bmmc"]["main_guide"]
-# gcca: archived 2026-12-09 (dropped from the comparison; runs kept for the record)
+# gcca (our PC-space guided-CCA derivative) was dropped from the comparison on 2026-12-09 and is NOT an
+# active target any more: it is in none of the method lists below, so `revision` / `revision_runs` never
+# schedule it. The 2026-12-08 runs under output/revision/runs/*/*/gcca* and the code path in
+# src/rev_linear_methods.R are kept untouched as an archive (see report/revision/tables/archive/).
+ARCHIVED = ["gcca"]
 # Metadata-aggregated PCA (as in guidedPLS-experiments-sim) + guided-PLS under the same post-processing (gpls_raw)
 AGGPCA   = ["aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z", "gpls_raw"]
-LINEAR   = ["gpls", "centroid", "pca_procrustes", "gcca"] + AGGPCA
+LINEAR   = ["gpls", "centroid", "pca_procrustes"] + AGGPCA
 BASELINE = ["seurat", "harmony", "scanorama"]
 
 def rev_runs():
@@ -75,7 +79,7 @@ def rev_runs():
         runs.append(("PBMC_paired", G_PBMC, m + "@pamonacells"))
     # --- D: metadata granularity / class imbalance ---
     for g in REV["pbmc"]["guides"]:
-        for m in ["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "gcca",
+        for m in ["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid",
                   "pca_procrustes", "meta_majority"] + AGGPCA:
             runs.append(("PBMC_paired", g, m))
     for v in PBMC_VARIANTS:
@@ -85,7 +89,9 @@ def rev_runs():
         for g in REV["bmmc"]["guides"]:
             for m in ["gpls", "gpls_rank", "gpls_classmean", "meta_majority"] + AGGPCA:
                 runs.append((s, g, m))
-    return sorted(set(runs))
+    runs = sorted(set(runs))
+    assert not [r for r in runs if r[2].split("@")[0] in ARCHIVED], "archived method in the active targets"
+    return runs
 
 def rev_rank_targets():
     t = [("PBMC_paired", g) for g in REV["pbmc"]["guides"]]
@@ -214,7 +220,7 @@ rule rev_linear:
         z1=RO + "/runs/{scenario}/{guide}/{method}/Z1.csv",
         z2=RO + "/runs/{scenario}/{guide}/{method}/Z2.csv",
         info=RO + "/runs/{scenario}/{guide}/{method}/info.json",
-    wildcard_constraints:
+    wildcard_constraints:      # gcca stays matchable only so that the archived runs remain reproducible on explicit request
         method="gpls|gpls_classmean|gpls_classsqrt|gpls_gam|centroid|pca|pca_procrustes|gcca|aggpca|aggpca_ls|aggpca_z|aggpca_ls_z|gpls_raw"
     benchmark: RO + "/benchmark/{scenario}__{guide}__{method}.tsv"
     threads: 2

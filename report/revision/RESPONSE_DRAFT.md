@@ -153,7 +153,7 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 - 記述の根拠はすべて sim リポジトリ(11 節の「guided-CCA の説明に使える根拠」、4.1/4.4/4.5 節)。数値(0.73 / 0.99、526 秒・4.2 GB、1.7 秒、0.2 秒)は投稿前に sim の表と照合すること。
 - 「chance-level」はパッケージ v1.2.1 の `sumcor=TRUE` をそのまま使った場合。v1.2.0 は実行時エラーで停止する。Response では「naive selection」と表現し、パッケージの不具合である旨をどこまで書くかは要判断(パッケージ側を直すかどうかと連動)。
 - 「there is no principled, label-free way to choose λ」は sim で「λ は評価ラベルで選ばず全水準を報告した」ことに基づく表現。一般的な CV 等による選択を試したわけではないので、強すぎると感じたら「we did not find …」に弱める。
-- 本リポジトリには 12/8 に実行した PC 空間版 `gcca`(独自派生、PBMC 0.528、BMMC 0.571〜0.382)が残っている。パッケージの定式化とは別物なので Response では引用しない方針。結果とコードは保存(`tables/all_metrics.csv`、`src/rev_linear_methods.R`)。
+- 本リポジトリには 12/8 に実行した PC 空間版 `gcca`(独自派生、PBMC 0.528、BMMC 0.571〜0.382)が残っている。パッケージの定式化とは別物なので Response では引用しない方針。結果とコードは保存(`tables/archive/gcca_all_metrics.csv`、`src/rev_linear_methods.R`)。ワークフローの実行対象からは外してあり、比較表・図には含まれない。
 - 「Reviewer 2 は候補として例示しただけ」という点は回答文には直接書いていない(査読者に対して言う内容ではないため)。必要なら冒頭に "among the comparators the reviewer suggested as examples" 程度を足す。
 
 ### 3. Multi-block PLS(1.3)
