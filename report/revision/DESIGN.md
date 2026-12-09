@@ -49,6 +49,7 @@ PBMC scenarios: `PBMC_paired` (= existing benchmark), `PBMC_balanced` (each guid
 | `pca` | HVG, peaks | no | no | per-modality PCA (30), unaligned; negative control |
 | `pca_procrustes` | HVG, peaks | yes | no | per-modality PCA + orthogonal Procrustes on class centroids |
 | `aggpca`, `aggpca_ls` (added 2026-12-09) | HVG, peaks | yes | no | Metadata-aggregated PCA, same formulation as guidedPLS-experiments-sim `fit_aggpca()`: category means → centre across categories → unit-Frobenius block scaling → SVD of [B1 B2] → projection with unit-norm loadings / least squares; d = K − 1, raw scores. `_z` variants: plus per-modality z-scoring |
+| `gpls_raw` (added 2026-12-09) | HVG, peaks | yes | no | `guidedPLS()` scores, K − 1 non-null components, **no** per-modality z-scoring (the post-processing of sim and of `aggpca*`); completes the 2 × 2 of method × post-processing |
 | `gcca` (**dropped from the comparison 2026-12-09**, runs kept) | HVG, peaks | yes | no | metadata-guided CCA on whitened per-modality PCs (guided-PLS objective under unit-variance constraints). The package's `sumcor=TRUE` path needs dense p×p covariances (3,000 + ~30,000 features) and is not feasible on raw features. |
 | `pamona` | 30 PCs / modality | yes (prior M, γ = 0.5) | no | Pamona 0.1.0 unmodified; `pamona_noprior` = M = None |
 | `seurat`, `harmony`, `scanorama` | HVG ∩ GAM | no | GAM | existing scripts, unchanged |

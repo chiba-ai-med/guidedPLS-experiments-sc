@@ -85,6 +85,8 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
   - BMMC: 同一ライブラリ内では gPLS 0.65 で guide のみ (0.62) をわずかに上回るが、別ライブラリ (別施設 / 別ドナー) では 0.40〜0.48 に落ち、guide のみ (0.49〜0.56) を下回る。Seurat は全条件で上。
   - `guidedPLS()` は I クラスに対し I 成分を返すが rank は I−1 (最後の成分は任意方向)。class sum 集約のため大クラスが支配的。
 - 比較方針の変更 (2026-12-09, sim での追加実験を受けて): guided-CCA は比較対象から除外 (既存の `gcca` 結果とコードは保存、追加作業はしない)。Multi-block PLS は実施しない。**Metadata-aggregated PCA (`aggpca`, `aggpca_ls`) を追加** — sim の `fit_aggpca()` と同じ定式化 (数値一致を確認)。
+  - 後処理を揃えた 2×2 (生スコア / モダリティ別 z-score) も実施 (`gpls_raw`, `aggpca_ls_z`)。どちらの後処理でも aggpca_ls ≥ gPLS。z-score なしの gPLS は全条件で guide のみを下回る。
+  - Response to Reviewers の英語案と内部メモ: `report/revision/RESPONSE_DRAFT.md`。
   - 結果: PBMC では gPLS と同等 (aggpca_ls 0.633 vs gpls_rank 0.644、逆方向・balanced accuracy・FOSCTTM は aggpca が上)。BMMC の別ライブラリ条件では aggpca_ls が gPLS より +0.10〜0.12 高く、guide のみと同等以上。計算時間は約 1/14。
 - 残作業 (解析ではなく判断・執筆):
   - 本文 / Response の主張の調整 (支持されるのは「feature link 不要」まで。「高精度」は不可、Metadata-aggregated PCA が同等以上かつ軽量である点への立場表明が必要)。

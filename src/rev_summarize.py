@@ -130,7 +130,7 @@ for metric in ("rna2atac_acc", "atac2rna_acc", "rna2atac_bal_acc"):
         if c not in pv.index.get_level_values(0): continue
         P = pv.loc[c]
         for m in [x for x in ("aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z") if x in P]:
-            for ref in ("gpls", "gpls_rank"):
+            for ref in ("gpls", "gpls_rank", "gpls_raw"):
                 d = (P[m] - P[ref]).dropna().values
                 if len(d) < 2: continue
                 bs = np.array([rng.choice(d, len(d)).mean() for _ in range(2000)])
@@ -159,7 +159,7 @@ rk = (rank[rank.class_norm == "sum"].groupby(["scenario", "guide"])
 gran_sc = ["PBMC_paired"] + sorted(s for s in met.scenario.unique() if s in ("BMMC_paired_s1d1", "BMMC_split_s1d1"))
 D = met[met.scenario.isin(gran_sc) & ~met.method.str.contains("@")]
 D = D[D.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "centroid", "gcca", "pca_procrustes", "meta_majority",
-                     "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z"])]
+                     "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z", "gpls_raw"])]
 D = D.merge(rk, on=["scenario", "guide"], how="left")
 D[["scenario", "guide", "n_guide_categories", "method", "dims", "rna2atac_acc", "rna2atac_acc_lo", "rna2atac_acc_hi",
    "atac2rna_acc", "rna2atac_bal_acc", "rna2atac_guide_level_acc", "foscttm", "numerical_rank", "effective_rank",
@@ -167,7 +167,7 @@ D[["scenario", "guide", "n_guide_categories", "method", "dims", "rna2atac_acc", 
   .sort_values(["scenario", "n_guide_categories", "method"]).to_csv(f"{T}/D_granularity.csv", index=False)
 I = met[met.scenario.isin(["PBMC_paired", "PBMC_balanced", "PBMC_mismatchT"]) & (met.guide == a.pbmc_guide)
         & met.method.isin(["gpls", "gpls_rank", "gpls_classmean", "gpls_classsqrt", "meta_majority",
-                           "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z"])]
+                           "aggpca", "aggpca_ls", "aggpca_z", "aggpca_ls_z", "gpls_raw"])]
 rk3 = rank.groupby(["scenario", "guide", "class_norm"]).agg(
     effective_rank=("effective_rank", "first"), n_informative=("n_informative", "first"),
     rel_singular_values=("rel_singular_value", lambda v: ";".join(f"{x:.3g}" for x in v)),
@@ -183,7 +183,7 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
                      "axes.grid": True, "grid.color": "#e6e6e6", "grid.linewidth": .6, "axes.axisbelow": True,
                      "axes.edgecolor": "#9c9c9c", "savefig.dpi": 200, "savefig.bbox": "tight"})
 C = {"guided": "#257de0", "agg": "#6a4ce2", "meta": "#f47230", "linked": "#00b894", "other": "#9c9c9c"}
-FAM = {"gpls": "guided", "gpls_rank": "guided", "gpls_gam": "linked", "meta_majority": "meta", "centroid": "meta",
+FAM = {"gpls": "guided", "gpls_rank": "guided", "gpls_raw": "guided", "gpls_gam": "linked", "meta_majority": "meta", "centroid": "meta",
        "pca_procrustes": "meta", "pamona": "meta", "aggpca": "agg", "aggpca_ls": "agg", "pamona_noprior": "other", "pca": "other",
        "seurat": "linked", "harmony": "linked", "scanorama": "linked"}
 FAMLAB = {"guided": "guided-PLS", "agg": "metadata-aggregated PCA", "meta": "other metadata-guided / metadata-only", "linked": "uses gene-activity link",
@@ -207,7 +207,7 @@ ax.grid(axis="y", visible=False); legend(ax, ["guided", "agg", "meta", "linked",
 fig.savefig(f"{F}/B_pbmc_methods.png"); plt.close(fig)
 
 # Fig A: donor classes
-MA = ["gpls_rank", "gpls", "aggpca_ls", "aggpca", "meta_majority", "centroid", "pca_procrustes", "pamona", "gpls_gam", "seurat", "harmony", "scanorama"]
+MA = ["gpls_rank", "gpls_raw", "aggpca_ls", "aggpca", "meta_majority", "centroid", "pca_procrustes", "pamona", "gpls", "seurat", "harmony", "scanorama"]
 MA = [m for m in MA if m in set(A.method)]
 fig, axes = plt.subplots(3, 4, figsize=(12.5, 8.6), sharey=True)
 for ax, m in zip(axes.ravel(), MA):

@@ -10,6 +10,11 @@
 # method:
 #   gpls            guidedPLS::guidedPLS() exactly as in src/run_guidedpls.R
 #                   (all k = #categories components, per-modality column scaling)
+#   gpls_raw        the same guidedPLS() call; numerically null components dropped
+#                   (d = K - 1) and scores used WITHOUT the per-modality z-scoring,
+#                   i.e. the post-processing used in guidedPLS-experiments-sim and
+#                   for aggpca / aggpca_ls here (added 2026-12-09 so that guided-PLS
+#                   and aggregated PCA can be compared under identical post-processing)
 #   gpls_classmean  VARIANT (not the published definition): class sums replaced by
 #   gpls_classsqrt  class means (sum / n_c) or sum / sqrt(n_c) before the SVD
 #   gpls_gam        EXPLORATORY: gpls with X2 := gene-activity matrix (G2.rds)
@@ -89,9 +94,12 @@ info <- list(method = method, guide = guide, n_categories = length(lev),
              class_sizes_atac = as.list(setNames(colSums(Y2), lev)),
              n1 = nrow(X1), n2 = nrow(X2), p1 = ncol(X1), p2 = ncol(X2), seed = seed)
 
-if (method %in% c("gpls", "gpls_gam")) {
+if (method %in% c("gpls", "gpls_gam", "gpls_raw")) {
   out <- guidedPLS(X1 = X1, X2 = X2, Y1 = Y1, Y2 = Y2, cortest = FALSE, verbose = FALSE)
-  Z1 <- sc(out$scoreX1); Z2 <- sc(out$scoreX2)
+  if (method == "gpls_raw") {
+    keep <- which(out$res$d > 1e-8 * out$res$d[1])
+    Z1 <- as.matrix(out$scoreX1)[, keep, drop = FALSE]; Z2 <- as.matrix(out$scoreX2)[, keep, drop = FALSE]
+  } else { Z1 <- sc(out$scoreX1); Z2 <- sc(out$scoreX2) }
   info$singular_values <- out$res$d
   saveRDS(list(loadingYX1 = out$loadingYX1, loadingYX2 = out$loadingYX2, d = out$res$d,
                features1 = colnames(X1), features2 = colnames(X2)),
@@ -137,9 +145,13 @@ if (method %in% c("gpls", "gpls_gam")) {
     b  <- sqrt(sum(Ac^2))
     list(B = Ac / b, mu = mu, b = b)
   }
-  a1 <- prep(X1, Y1); a2 <- prep(X2, Y2)
+  # porting spec (sim docs/revision_simulation_summary.md section 11, item 6): categories
+  # present in only one modality are excluded from the means and the SVD
+  shared <- colSums(Y1) > 0 & colSums(Y2) > 0
+  info$n_categories_shared <- sum(shared)
+  a1 <- prep(X1, Y1[, shared, drop = FALSE]); a2 <- prep(X2, Y2[, shared, drop = FALSE])
   sv <- svd(cbind(a1$B, a2$B))                             # K x (p1 + p2)
-  k  <- min(length(lev) - 1L, sum(sv$d > 1e-8 * sv$d[1]))  # rank <= K - 1
+  k  <- min(sum(shared) - 1L, sum(sv$d > 1e-8 * sv$d[1]))  # rank <= K - 1
   p1 <- ncol(X1)
   project <- function(X, a, L) {                           # ((X - 1 mu') / b) %*% L~, X kept sparse
     Lk <- L[, seq_len(k), drop = FALSE]
@@ -148,6 +160,10 @@ if (method %in% c("gpls", "gpls_gam")) {
   }
   Z1 <- project(X1, a1, sv$v[seq_len(p1), , drop = FALSE])
   Z2 <- project(X2, a2, sv$v[p1 + seq_len(ncol(X2)), , drop = FALSE])
+  # sim test T6: with the LS projection the category centroids of both modalities coincide
+  cen <- function(Z, Y) crossprod(Y[, shared, drop = FALSE], Z) / colSums(Y)[shared]
+  info$max_centroid_diff <- max(abs(cen(Z1, Y1) - cen(Z2, Y2)))
+  if (grepl("_ls", method)) stopifnot(info$max_centroid_diff < 1e-6 * max(abs(Z1)))
   if (grepl("_z$", method)) { Z1 <- sc(Z1); Z2 <- sc(Z2) }
   info$singular_values <- sv$d; info$block_norm_rna <- a1$b; info$block_norm_atac <- a2$b
 } else stop("unknown method: ", method)
