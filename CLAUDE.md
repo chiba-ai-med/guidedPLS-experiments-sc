@@ -77,6 +77,21 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 - 設計は `report/revision/DESIGN.md`、結果は `report/revision/RESULTS.md`。パラメータと seed は `config/config.yaml` の `revision:`。
 - guidedPLS パッケージの定義は変更していない。class-size 正規化などの変法は `src/rev_linear_methods.R` 内の再実装 (`gpls_classmean` / `gpls_classsqrt`)。
 
+### 査読対応の現状メモ (2026-12-09 時点)
+
+- 解析 A〜D は完了・push 済 (commit `4e85d06`)。内部目標 2026-12-17、再投稿予定 2027-01-13。
+- 主な結果 (詳細は `report/revision/RESULTS.md`):
+  - PBMC は単一ドナー・同一核。guide のみの多数決 baseline が 0.566、gPLS 0.614 (null 成分を除くと 0.644)、Pamona (guide prior, 3,000 細胞) 0.767、Seurat 0.867。
+  - BMMC: 同一ライブラリ内では gPLS 0.65 で guide のみ (0.62) をわずかに上回るが、別ライブラリ (別施設 / 別ドナー) では 0.40〜0.48 に落ち、guide のみ (0.49〜0.56) を下回る。Seurat は全条件で上。
+  - `guidedPLS()` は I クラスに対し I 成分を返すが rank は I−1 (最後の成分は任意方向)。class sum 集約のため大クラスが支配的。
+- 残作業 (解析ではなく判断・執筆):
+  - 本文 / Response の主張の調整 (支持されるのは「feature link 不要・軽量」まで。「高精度」は不可)。
+  - `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ ~0.30」は 0.566 と合わないので要修正 (未修正)。
+  - null 成分を除く扱い (`gpls_rank`) を本文に採用するかの判断。
+  - Zenodo DOI、図の alt-text。
+  - 必要なら複数 seed での再実行 (現状 seed 42 のみ、約 1.5 時間 / seed)。
+- 未コミットのまま残してあるもの (査読対応とは無関係、触っていない): `plot/Figures/supplementary/PBMC/SuppFigS3〜S5` の変更、`src/fix_pbmc_gpls_titles.R`。
+
 ## 開発上の注意
 
 - 論文用に厳選した図は `plot/Figures/` に手動でコピーする予定 (まだ空)。`output/**/figures/` の自動生成図と区別する。
