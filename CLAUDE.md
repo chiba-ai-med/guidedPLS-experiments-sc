@@ -100,8 +100,9 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 ## guidedPLS 1.3.1 での差分再計算 (2026-12-22)
 
 - `workflow/v131.smk` (target `v131_runs`, `v131`)。コンテナ `ghcr.io/rikenbit/guidedpls:e6c1678` を `--use-singularity` で使用。出力は `output/v1.3.1/` と `report/v1.3.1/` のみ、旧結果 (`output/revision/`, `report/revision/`) は不変。
-- まとめは `report/v1.3.1/summary.md`。全成分を使う `gpls` / `gpls_gam` / 通常解析は null 成分の任意方向のため値が変わる (PBMC gpls 0.6141 → 0.6095)。`gpls_rank` と aggregated PCA は不変。
+- まとめは `report/v1.3.1/summary.md`、**報告事項と判断待ちの点は `report/v1.3.1/REPORT_NOTES.md`**。全成分を使う `gpls` / `gpls_gam` / 通常解析は null 成分の任意方向のため値が変わる (PBMC gpls 0.6141 → 0.6095)。`gpls_rank` と aggregated PCA は不変。
 - 旧結果の guidedPLS は 1.2.0 (ログに記録なし、推定)。
+- QR の実測: fit 関数 PBMC 27 倍 / BMMC 117 倍。上の「aggpca は計算時間 約 1/13」は QR では成り立たない (未修正、判断待ち)。
 
 ## 開発上の注意
 
