@@ -104,6 +104,11 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 - 旧結果の guidedPLS は 1.2.0 (ログに記録なし、推定)。
 - QR の実測: fit 関数 PBMC 27 倍 / BMMC 117 倍。上の「aggpca は計算時間 約 1/13」は QR では成り立たない (未修正、判断待ち)。
 
+## 論文上の位置づけ (2026-12-22, 著者確認)
+
+- 改訂中の原稿では **Metadata-aggregated PCA (`aggrPCA`) も提案手法側として扱う** (guidedPLS パッケージ 1.3.1 に収録)。したがって「aggregated PCA が gPLS と同等以上」は競合に負けたという話ではなく、提案手法群の中の比較。上の「立場表明が必要」というメモはこの方針で解消。
+- 残る論点は guide のみの baseline との差 (別ライブラリ条件では全成分 gPLS が下回る。aggpca_ls は同等以上)。
+
 ## 開発上の注意
 
 - 論文用に厳選した図は `plot/Figures/` に手動でコピーする予定 (まだ空)。`output/**/figures/` の自動生成図と区別する。
