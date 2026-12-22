@@ -8,10 +8,14 @@
 # Usage: Rscript src/rev_plot_pamona_umap.R <outfile.png>
 # =============================================================================
 suppressPackageStartupMessages({ library(uwot); library(ggplot2); library(RColorBrewer); library(patchwork) })
-outfile <- commandArgs(trailingOnly = TRUE)[1]
-sc <- "output/revision/scenarios/PBMC_paired"; run <- "output/revision/runs/PBMC_paired/g5"
+# Optional 2nd argument: run directory (default: the 3,000-nuclei revision run;
+#   output/pamona_full/PBMC_paired/g5 = all 10,000 + 10,000 nuclei).
+# Optional 3rd argument: "prior" to draw only the guide-prior column.
+args <- commandArgs(trailingOnly = TRUE); outfile <- args[1]
+sc <- "output/revision/scenarios/PBMC_paired"; run <- if (length(args) >= 2) args[2] else "output/revision/runs/PBMC_paired/g5"
 rna <- read.csv(file.path(sc, "rna_meta.csv")); atac <- read.csv(file.path(sc, "atac_meta.csv"))
 methods <- c("Pamona (guide prior)" = "pamona", "Pamona (no prior)" = "pamona_noprior")
+if (length(args) >= 3 && args[3] == "prior") methods <- methods[1]
 dfs <- lapply(names(methods), function(lab) {
   d <- file.path(run, methods[[lab]])
   z1 <- as.matrix(read.csv(file.path(d, "Z1.csv"))); z2 <- as.matrix(read.csv(file.path(d, "Z2.csv")))
@@ -36,5 +40,5 @@ row <- function(col, pal) ggplot(df, aes(UMAP1, UMAP2, colour = .data[[col]])) +
   facet_wrap(~method, nrow = 1, scales = "free") + scale_colour_manual(values = pal) + base_theme
 p <- row("modality", mod_pal) / row("broad", bl_pal) / row("celltype", ct_pal)
 dir.create(dirname(outfile), recursive = TRUE, showWarnings = FALSE)
-ggsave(outfile, p, width = 5 * length(methods), height = 5.3 * 3, dpi = 150, bg = "transparent")
+ggsave(outfile, p, width = (if (length(args) >= 2) 6 else 5) * length(methods), height = 5.3 * 3, dpi = 150, bg = "transparent")
 cat("wrote", outfile, "\n"); print(table(df$method, df$modality))

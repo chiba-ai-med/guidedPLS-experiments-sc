@@ -71,5 +71,20 @@ all$Organogenesis$accuracy <- sapply(pp, function(f) mean(ct2gl[read.csv(f)$pred
 ggsave(paste0(out$PBMC, "_accuracy_v1.3.1.png"), mk_bar(all$PBMC, "accuracy", "kNN accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
 ggsave(paste0(out$Organogenesis, "_accuracy_v1.3.1.png"), mk_bar(all$Organogenesis, "accuracy", "Germ-layer accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
 ggsave(paste0(out$BMMC, "_accuracy_v1.3.1.png"), mk_bar(all$BMMC, "accuracy", "kNN accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
+# PBMC with Pamona as a fifth method (guide as prior, all 10,000 + 10,000 nuclei; output/pamona_full,
+# /usr/bin/time wall and peak RSS of the embedding step, 4 threads; evaluated by src/rev_evaluate.py)
+pm <- read.csv("output/pamona_full/PBMC_paired/g5/pamona/metrics.csv"); pt <- scan("output/pamona_full/PBMC_paired/g5/logs/pamona.time", quiet = TRUE)
+methods5 <- c(methods, "Pamona"); colors <- setNames(brewer.pal(5, "Dark2"), methods5)
+pb5 <- rbind(transform(all$PBMC, method = as.character(method)),
+             data.frame(dataset = "PBMC", method = "Pamona", time_sec = pt[1], mem_gb = pt[2] / 1024^2, n_jobs = 1, accuracy = pm$rna2atac_acc[1]))
+pb5$method <- factor(pb5$method, levels = methods5)
+ggsave(paste0(out$PBMC, "_accuracy_v1.3.1_with_pamona.png"), mk_bar(pb5, "accuracy", "kNN accuracy", "%.3f"), width = 9.5, height = 6, dpi = 150, bg = "transparent")
+ggsave(paste0(out$PBMC, "_time_v1.3.1_with_pamona.png"), mk_bar(pb5, "time_sec", "Wall time (s)", "%.0f s"), width = 9.5, height = 6, dpi = 150, bg = "transparent")
+ggsave(paste0(out$PBMC, "_memory_v1.3.1_with_pamona.png"), mk_bar(pb5, "mem_gb", "Peak memory (GB)", "%.1f GB"), width = 9.5, height = 6, dpi = 150, bg = "transparent")
+lg <- ggplot(data.frame(method = factor(methods5, levels = methods5), x = 1, y = 1), aes(x, y, fill = method)) + geom_col() +
+  scale_fill_manual(values = colors, name = NULL) + theme_void(base_size = 16) +
+  theme(legend.text = element_text(size = 14), legend.background = element_rect(fill = "transparent", colour = NA))
+ggsave("plot/Figures/main/Fig3_method_legend_with_pamona.png", cowplot::ggdraw(cowplot::get_legend(lg)), width = 2.4, height = 2.6, dpi = 150, bg = "transparent")
+all$PBMC_with_pamona <- transform(pb5, dataset = "PBMC_with_pamona")
 dir.create("report/v1.3.1/figures", showWarnings = FALSE)
 res <- do.call(rbind, all); write.csv(res, "report/v1.3.1/figures/resource_values.csv", row.names = FALSE); print(res, digits = 4)
