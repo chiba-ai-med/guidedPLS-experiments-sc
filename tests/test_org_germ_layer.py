@@ -64,8 +64,57 @@ ok("duplicated ID raises", raises(lambda: og.join_by_id(ids[:-1] + ["c0"], pg, i
 ok("missing / extra ID raises", raises(lambda: og.join_by_id(ids[:-1] + ["zz"], pg, ids), ValueError, "differ"))
 ok("different number of rows raises", raises(lambda: og.join_by_id(ids[:-1], pg[:-1], ids), ValueError, "differ"))
 
+# --- earlier and current scoring must not depend on which dictionary the metadata's germ_layer column holds
+OLDM = {"Spinal cord": "Neuroectoderm", "Gut": "Unknown", "Somite": "Mesoderm", "Skin": "Unknown", "Yolk": "Endoderm", "Bipotent": "Mesoderm"}   # earlier: incomplete, 2 differing
+rna_ct = ["Spinal cord"] * 3 + ["Gut"] * 2 + ["Somite"] * 4 + ["Skin", "Yolk", "Bipotent"]
+meta_old = pd.DataFrame(dict(cell_id=[f"r{i}" for i in range(len(rna_ct))], celltype=rna_ct, germ_layer=[OLDM[c] for c in rna_ct]))   # cache preprocessed before the change
+meta_new = meta_old.assign(germ_layer=[M[c] for c in rna_ct])                                                                        # cache after a new preprocessing run
+meta_none = meta_old.drop(columns="germ_layer")
+predc = ["Gut", "Somite", "Yolk", "Skin", "Bipotent", "Spinal cord", "Somite", "Gut"]
+truthc = ["Endoderm", "Mesoderm", "ExE embryo", "Surface ectoderm", "Mesoderm", "Neuroectoderm", "Neuroectoderm", "Mesoderm"]
+def pair(meta): return og.score_old_new(predc, truthc, meta.celltype, OLDM, M)
+def same(x, y): return x[0][0] == y[0][0] and x[1][0] == y[1][0] and all(x[i][j].equals(y[i][j]) for i in (0, 1) for j in (1, 2))
+P_old, P_new, P_none = pair(meta_old), pair(meta_new), pair(meta_none)
+ok("old-style and new-style metadata give the identical pair (earlier scoring, current scoring)", same(P_old, P_new) and same(P_old, P_none))
+ok("known answer: earlier scoring 3 of 8 correct with 3 Unknown; current scoring 5 of 8 with 1 Unknown",
+   (P_old[0][0]["n_correct"], P_old[0][0]["n_predicted_unknown"], P_old[1][0]["n_correct"], P_old[1][0]["n_predicted_unknown"]) == (3, 3, 5, 1))
+def former_rule(meta): return og.score(pd.Series(predc).map(meta.groupby("celltype").germ_layer.first().to_dict()), truthc)[0]["n_correct"]   # what the scripts did before
+ok("control: the former rule (earlier mapping read from the metadata column) breaks with new-style metadata", former_rule(meta_old) == 3 and former_rule(meta_new) == 5)
+ok("mapped types / cells under each mapping come from the cell-type column only", og.mapping_counts(meta_new.celltype, OLDM) == og.mapping_counts(meta_old.celltype, OLDM)
+   and og.mapping_counts(meta_old.celltype, OLDM)["celltypes_mapped"] == 4 and og.mapping_counts(meta_old.celltype, OLDM)["cells_mapped"] == 9 and og.mapping_counts(meta_old.celltype, M)["cells_mapped"] == 11)
+ok("an RNA cell type missing from the earlier mapping is an error", raises(lambda: og.maps_for(rna_ct + ["Heart"], OLDM, {**M, "Heart": "Mesoderm"}), KeyError, "earlier mapping"))
+ok("an RNA cell type missing from the fixed table is an error", raises(lambda: og.maps_for(rna_ct + ["Heart"], {**OLDM, "Heart": "Mesoderm"}, M), KeyError, "fixed table"))
+ok("missing cell type in the metadata is an error", raises(lambda: og.maps_for(rna_ct + [None], OLDM, M), ValueError, "missing cell type"))
+import tempfile, os
+def old_file(rows, cols=("celltype", "germ_layer")):
+    f = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False); pd.DataFrame(rows, columns=list(cols)).to_csv(f.name, index=False); f.close(); return f.name
+f_ok = old_file(list(OLDM.items())); ok("archived earlier mapping loads by cell-type key", og.load_old_map(f_ok) == OLDM)
+ok("duplicated key in the earlier mapping (different assignments) is an error", raises(lambda: og.load_old_map(old_file(list(OLDM.items()) + [("Gut", "Endoderm")])), ValueError, "different assignments"))
+ok("duplicated key in the earlier mapping (same assignment) is an error", raises(lambda: og.load_old_map(old_file(list(OLDM.items()) + [("Gut", "Unknown")])), ValueError, "duplicated key"))
+ok("value outside the label system in the earlier mapping is an error", raises(lambda: og.load_old_map(old_file([("Gut", "Ectoderm")])), ValueError, "outside"))
+ok("earlier mapping file with other columns is an error", raises(lambda: og.load_old_map(old_file([("Gut", "Endoderm")], ("type", "layer"))), ValueError, "columns"))
+
+# --- stage-wise majority germ layer of the RNA cells (guide-only reference)
+# stage A: cell types Gut x3 (Endoderm), Somite x2 + Heart x2 (Mesoderm x4): the most frequent cell type is Gut, the most frequent germ layer is Mesoderm
+M2 = {**M, "Heart": "Mesoderm"}
+r_st = ["A"] * 7 + ["B"] * 3; r_ct = ["Gut"] * 3 + ["Somite"] * 2 + ["Heart"] * 2 + ["Spinal cord"] * 2 + ["Gut"]
+a_st = ["A", "A", "A", "B", "B"]; a_tr = ["Mesoderm", "Endoderm", "Mesoderm", "Neuroectoderm", "Mesoderm"]
+tb, sm, pr = og.stage_majority(r_st, r_ct, a_st, a_tr, M2)
+ok("stage majority, known answer: A -> Mesoderm (4 of 7), B -> Neuroectoderm (2 of 3); 3 of 5 ATAC cells correct",
+   dict(zip(tb.stage, tb.majority_germ_layer)) == {"A": "Mesoderm", "B": "Neuroectoderm"} and list(tb.n_rna_majority) == [4, 2] and sm["n_correct"] == 3 and sm["denominator"] == 5 and list(tb.n_atac_correct) == [2, 1])
+ct_first = {st: pd.Series([c for s_, c in zip(r_st, r_ct) if s_ == st]).value_counts().sort_index().idxmax() for st in ("A", "B")}
+ok("control: 'most frequent cell type per stage, converted afterwards' is a different rule (A -> Endoderm)", M2[ct_first["A"]] == "Endoderm" and tb.majority_germ_layer[0] != M2[ct_first["A"]])
+ok("control: not the largest class of the reference labels restricted to a stage (B: reference tie, RNA decides)", pr.tolist() == ["Mesoderm"] * 3 + ["Neuroectoderm"] * 2)
+ok("the result does not depend on the reference labels except for scoring", og.stage_majority(r_st, r_ct, a_st, ["Endoderm"] * 5, M2)[2].equals(pr))
+ok("a tie within a stage is an error", raises(lambda: og.stage_majority(["A", "A"], ["Gut", "Somite"], ["A"], ["Mesoderm"], M2), ValueError, "tie"))
+ok("an ATAC stage without RNA cells is an error", raises(lambda: og.stage_majority(r_st, r_ct, ["C"], ["Mesoderm"], M2), ValueError, "without RNA"))
+ok("unresolved RNA cells are counted and can be the majority", og.stage_majority(["A"] * 3, ["Bipotent", "Bipotent", "Gut"], ["A"], ["Mesoderm"], M2)[0].majority_germ_layer[0] == "Unknown")
+
 # --- the real table
 m, t = og.load_map()
 ok("pinned table loads and its hash matches the recorded version", len(m) == len(t))
+om = og.load_old_map()
+ok("archived earlier mapping: same keys as the fixed table and equal to its column old_germ_layer", set(om) == set(t.celltype) and all(om[c] == g for c, g in zip(t.celltype, t.old_germ_layer)))
+ok("archived earlier mapping: 28 of 67 types had a germ layer, none 'ExE embryo'", sum(v != "Unknown" for v in om.values()) == 28 and len(om) == 67 and "ExE embryo" not in om.values())
 ok("every confirmed entry is one of the five germ layers", set(t[t.status == "confirmed"].germ_layer) <= set(og.CLASSES))
 print(f"\n{n_ok} passed, {n_bad} failed"); sys.exit(1 if n_bad else 0)

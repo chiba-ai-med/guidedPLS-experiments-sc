@@ -19,7 +19,7 @@ import os, sys, json, shutil, numpy as np, pandas as pd
 from sklearn.neighbors import NearestNeighbors
 sys.path.insert(0, "src"); import org_germ_layer as og
 
-F = "output/final_v131"; TMP = f"{F}/Organogenesis/germ_layer_rescore"; PUB = "report/final_v131/tables"; OLD = f"{PUB}/figS6_old_mapping"
+F = "output/final_v131"; TMP = os.environ.get("ORG_RESCORE_OUT", f"{F}/Organogenesis/germ_layer_rescore"); PUB = "report/final_v131/tables"; OLD = f"{PUB}/figS6_old_mapping"
 os.makedirs(TMP, exist_ok=True)
 publish = "--publish" in sys.argv
 rds_order = sys.argv[sys.argv.index("--rds-order") + 1] if "--rds-order" in sys.argv else f"{TMP}/rds_cell_order.csv"
@@ -28,7 +28,8 @@ METHODS = {"gPLS": (f"{F}/Organogenesis/guidedpls/stage/predicted_labels.csv", f
            "Seurat": ("output/Organogenesis/comparison/seurat/predicted_labels.csv", "output/Organogenesis/comparison/seurat/embeddings.csv"),
            "Harmony": ("output/Organogenesis/comparison/harmony/predicted_labels.csv", "output/Organogenesis/comparison/harmony/embeddings.csv"),
            "Scanorama": ("output/Organogenesis/comparison/scanorama/predicted_labels.csv", "output/Organogenesis/comparison/scanorama/embeddings.csv")}
-RNA_META = "output/Organogenesis/preprocess/rna_metadata.csv"; ATAC_META = "output/Organogenesis/preprocess/atac_metadata.csv"
+RNA_META = os.environ.get("ORG_RNA_META", "output/Organogenesis/preprocess/rna_metadata.csv");   # override only to test another cache state
+ATAC_META = "output/Organogenesis/preprocess/atac_metadata.csv"
 
 checks = []
 def check(name, passed, detail=""):
@@ -88,13 +89,23 @@ for m, (pf, ef) in METHODS.items():
     pred[m] = p.predicted_celltype.reset_index(drop=True)
 
 # ----------------------------------------------------------------------------- 3. earlier scoring reproduced
-# earlier rule (src/build_org_fig4.R, src/final_tables.py at 99925f5): RNA cell type -> most frequent value of the germ_layer column of the RNA metadata
-old_map = rna.groupby("celltype").germ_layer.agg(lambda v: v.value_counts().sort_index().sort_values(ascending=False, kind="stable").index[0]).to_dict()
-check("earlier RNA germ-layer column is a function of the cell type (one value per type)", (rna.groupby("celltype").germ_layer.nunique() == 1).all())
+# The earlier rule (src/build_org_fig4.R, src/final_tables.py at 99925f5) took, for each RNA cell type, the germ_layer column of the
+# RNA metadata, which then held the dictionary of src/merge_rna.R. That mapping is archived by cell type (og.OLD_MAP_FILE) and is read
+# from there. The germ_layer column of the current metadata is NOT used: it holds the old dictionary in a cache preprocessed before
+# 2026-12-22 and the fixed table after a new preprocessing run, and the result must not depend on which of the two is on disk.
+old_all = og.load_old_map(); hashes[og.OLD_MAP_FILE] = og.sha256(og.OLD_MAP_FILE)
+old_map, new_present = og.maps_for(rna.celltype, old_all, mapping)
+check("earlier mapping (archived by cell type): keys unique and exactly the RNA cell types of the metadata", set(old_all) == set(rna.celltype), f"{len(old_all)} keys")
+check("earlier mapping = column old_germ_layer of the fixed table, for every cell type", all(table.set_index("celltype").old_germ_layer[c] == g for c, g in old_all.items()) and set(old_all) == set(table.celltype))
+if "germ_layer" in rna.columns:
+    col = rna.groupby("celltype").germ_layer.agg(lambda v: "|".join(sorted(set(v)))).to_dict()
+    state = "earlier dictionary" if col == old_map else "fixed table" if col == new_present else "neither"
+else: state = "absent"
+print(f"NOTE  germ_layer column of {RNA_META}: {state} (informational; not used for any score)")
 old_tab = pd.read_csv(f"{OLD}/figS6_organogenesis_methods.csv").set_index("method"); old_f1 = pd.read_csv(f"{OLD}/figS6_organogenesis_per_germ_layer_f1.csv")
 res, cms, f1s = [], [], []
 for m in METHODS:
-    so, cmo, pero = og.score(pred[m].map(old_map), truth); sn, cmn, pern = og.score(og.apply_map(pred[m], mapping), truth)
+    (so, cmo, pero), (sn, cmn, pern) = og.score_old_new(pred[m], truth, rna.celltype, old_all, mapping)
     check(f"{m}: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",
           so["n_correct"] == old_tab.loc[m, "n_correct"] and so["denominator"] == old_tab.loc[m, "denominator"] and so["n_predicted_unknown"] == old_tab.loc[m, "n_predicted_germ_layer_Unknown"],
           f"{so['n_correct']} / {so['denominator']}, Unknown {so['n_predicted_unknown']}")
@@ -116,9 +127,12 @@ res = pd.DataFrame(res); cms = pd.concat(cms); f1s = pd.concat(f1s)
 check("cost columns are copied unchanged from the archived table (no re-measurement)", res.set_index("method")[["wall_s", "peak_memory_gb", "cost_scope"]].equals(old_tab.loc[list(METHODS), ["wall_s", "peak_memory_gb", "cost_scope"]]))
 
 # ----------------------------------------------------------------------------- 4. RNA side: what is mapped
-cur = table.assign(n=table.rna_cells.astype(int)); cur = cur[cur.n > 0]
+# counts come from the cell-type column of the metadata (not from the rna_cells column of the table, not from a germ_layer column)
+nct = rna.celltype.value_counts()
+check("cell counts per type in the table = counts in the RNA metadata", all(int(r_.rna_cells) == int(nct.get(r_.celltype, 0)) for r_ in table.itertuples()))
+cur = table.assign(n=table.celltype.map(nct).fillna(0).astype(int), old_from_archive=table.celltype.map(old_all)); cur = cur[cur.n > 0]
 summ = []
-for lab, col in (("old", "old_germ_layer"), ("new", "germ_layer")):
+for lab, col in (("old", "old_from_archive"), ("new", "germ_layer")):
     mp = cur[cur[col] != og.UNKNOWN]
     summ.append(dict(mapping=lab, rna_celltypes=len(cur), rna_cells=int(cur.n.sum()), celltypes_mapped=len(mp), cells_mapped=int(mp.n.sum()), celltypes_unknown=len(cur) - len(mp), cells_unknown=int(cur.n.sum() - mp.n.sum()),
                      **{f"celltypes_{c}": int((mp[col] == c).sum()) for c in og.CLASSES}, **{f"cells_{c}": int(mp.n[mp[col] == c].sum()) for c in og.CLASSES}))
@@ -138,12 +152,19 @@ for lab, ch in alts.items():
     for m in METHODS:
         sc_, _, _ = og.score(pred[m].map(mp), truth)
         sens.append(dict(variant=lab, method=m, n_correct=sc_["n_correct"], denominator=sc_["denominator"], accuracy=sc_["accuracy"], n_predicted_unknown=sc_["n_predicted_unknown"]))
+# stage-wise majority germ layer of the RNA cells (guide-only reference at the germ-layer level); reference labels only for scoring
+st_tab, st_sum, st_pred = og.stage_majority(rna.Stage, rna.celltype, atac.Stage, truth, mapping)
+st_tab = st_tab.assign(rule="per stage: most frequent germ layer among the RNA cells (fixed table applied to each RNA cell); assigned to all ATAC cells of the stage",
+                       n_correct_total=st_sum["n_correct"], denominator_total=st_sum["denominator"], accuracy_total=st_sum["accuracy"])
+check("stage-wise majority: every ATAC cell received a label and all cells are in the denominator", st_sum["denominator"] == len(atac) and st_tab.n_atac.sum() == len(atac) and st_tab.n_atac_correct.sum() == st_sum["n_correct"])
+sens.append(dict(variant="reference: stage-wise majority germ layer of the RNA cells, assigned to the ATAC cells of the same stage", method="(guide only)", n_correct=st_sum["n_correct"], denominator=st_sum["denominator"], accuracy=st_sum["accuracy"], n_predicted_unknown=st_sum["n_predicted_unknown"]))
 maj = truth.value_counts().sort_index().idxmax(); sc_, _, _ = og.score([maj] * len(truth), truth)
-sens.append(dict(variant=f"reference: every cell predicted as the largest class ({maj})", method="(constant)", n_correct=sc_["n_correct"], denominator=sc_["denominator"], accuracy=sc_["accuracy"], n_predicted_unknown=0))
+sens.append(dict(variant=f"reference: every cell predicted as the largest class of the ATAC reference labels ({maj}; uses the reference, shown for comparison only)", method="(constant)", n_correct=sc_["n_correct"], denominator=sc_["denominator"], accuracy=sc_["accuracy"], n_predicted_unknown=0))
 sens = pd.DataFrame(sens)
 
 # ----------------------------------------------------------------------------- outputs
 sens.to_csv(f"{TMP}/figS6_diagnostics_not_used.csv", index=False)
+st_tab.to_csv(f"{TMP}/figS6_stage_majority_baseline.csv", index=False)
 res.to_csv(f"{TMP}/figS6_organogenesis_methods.csv", index=False)
 f1s[["method", "germ_layer", "f1", "precision", "recall", "n_true", "n_predicted", "tp", "old_f1", "old_n_predicted"]].to_csv(f"{TMP}/figS6_organogenesis_per_germ_layer_f1.csv", index=False)
 cms.to_csv(f"{TMP}/figS6_organogenesis_confusion.csv", index=False)
@@ -157,10 +178,10 @@ assert after == hashes, "an input file changed during the run"
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)
 print(summ[["mapping", "celltypes_mapped", "cells_mapped", "celltypes_unknown", "cells_unknown"]].to_string(index=False))
 print(res[["method", "old_n_correct", "n_correct", "denominator", "old_germ_layer_accuracy", "germ_layer_accuracy", "old_n_predicted_germ_layer_Unknown", "n_predicted_germ_layer_Unknown", "aux_accuracy_among_mapped_predictions", "n_mapped_predictions"]].round(4).to_string(index=False))
-print(sens.round(4).to_string(index=False))
+print(sens.round(4).to_string(index=False)); print(st_tab.drop(columns='rule').to_string(index=False))
 print(f1s.pivot(index="germ_layer", columns="method", values="f1")[list(METHODS)].round(3).to_string())
 if publish:
     for f in ("figS6_organogenesis_methods.csv", "figS6_organogenesis_per_germ_layer_f1.csv", "figS6_organogenesis_confusion.csv", "figS6_celltype_to_germ_layer_map.csv",
-              "figS6_rna_mapping_summary.csv", "figS6_prediction_row_order_checks.csv", "figS6_rescore_checks.csv", "figS6_diagnostics_not_used.csv"):
+              "figS6_rna_mapping_summary.csv", "figS6_prediction_row_order_checks.csv", "figS6_rescore_checks.csv", "figS6_diagnostics_not_used.csv", "figS6_stage_majority_baseline.csv"):
         shutil.copyfile(f"{TMP}/{f}", f"{PUB}/{f}")
     print("published to", PUB)

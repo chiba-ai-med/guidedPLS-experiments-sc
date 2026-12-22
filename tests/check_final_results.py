@@ -77,9 +77,11 @@ s6 = pd.read_csv(f"{T}/figS6_organogenesis_methods.csv").set_index("method"); s6
 orna = pd.read_csv("output/Organogenesis/preprocess/rna_metadata.csv"); oatac = pd.read_csv("output/Organogenesis/preprocess/atac_metadata.csv")
 OPRED = {"gPLS": f"{F}/Organogenesis/guidedpls/stage/predicted_labels.csv", "Seurat": "output/Organogenesis/comparison/seurat/predicted_labels.csv",
          "Harmony": "output/Organogenesis/comparison/harmony/predicted_labels.csv", "Scanorama": "output/Organogenesis/comparison/scanorama/predicted_labels.csv"}
-ct2gl = {}
-for ct, g in orna.groupby("celltype"):
-    c = collections.Counter(g.germ_layer); m = max(c.values()); ct2gl[ct] = min(l for l, v in c.items() if v == m)
+# earlier mapping: the archived table, by cell type. The germ_layer column of the RNA metadata is not used anywhere below
+# (it holds the earlier dictionary or the fixed table, depending on when the preprocessing was run).
+with open(f"{T}/figS6_old_mapping/figS6_celltype_to_germ_layer_map.csv", newline="") as fh: old_rows = list(csv.DictReader(fh))
+check("Organogenesis, earlier mapping (archived): keys unique and exactly the 67 RNA cell types", len({r_["celltype"] for r_ in old_rows}) == len(old_rows) == 67 and {r_["celltype"] for r_ in old_rows} == set(orna.celltype))
+ct2gl = {r_["celltype"]: r_["germ_layer"] for r_ in old_rows}
 def germ_acc(f, mp=ct2gl):
     p = pd.read_csv(f).predicted_celltype.values; t = oatac["Germ.layer"].values; n = ok = unk = 0
     for a_, b_ in zip(p, t):
@@ -97,7 +99,7 @@ for lab, f in OPRED.items():
           and unkv == s6old.loc[lab, "n_predicted_germ_layer_Unknown"] and okv == s6.loc[lab, "old_n_correct"], f"{okv} / {nv}, Unknown {unkv}")
     check(f"Organogenesis {lab}, earlier scoring: equals the reference counts", (okv, unkv) == OLD_REF[lab], f"{okv}, {unkv}")
 check("Organogenesis, earlier dictionary: 28 of 67 RNA cell types (4,798 of 10,000 cells) had a germ layer; none was 'ExE embryo'",
-      sum(v != "Unknown" for v in ct2gl.values()) == 28 and len(ct2gl) == 67 and int((orna.germ_layer != "Unknown").sum()) == 4798 and "ExE embryo" not in set(ct2gl.values()))
+      sum(v != "Unknown" for v in ct2gl.values()) == 28 and len(ct2gl) == 67 and sum(ct2gl[c] != "Unknown" for c in orna.celltype) == 4798 and "ExE embryo" not in set(ct2gl.values()))
 # --- (b) current scoring
 with open("config/organogenesis_celltype_germ_layer.tsv", newline="") as fh: rows_ = list(csv.DictReader(fh, delimiter="\t"))
 keys = [r_["celltype"] for r_ in rows_]; newmap = {r_["celltype"]: r_["germ_layer"] for r_ in rows_}
@@ -108,6 +110,26 @@ check("Organogenesis table: covers exactly the 67 RNA cell types; values are the
 unres = sorted(k for k, v in newmap.items() if v == "Unknown"); ncell = orna.celltype.map(newmap)
 check("Organogenesis table: 65 types / 9,693 cells mapped, 2 types / 307 cells unresolved", len(unres) == 2 and int((ncell != "Unknown").sum()) == 9693 and int((ncell == "Unknown").sum()) == 307, unres)
 check("Organogenesis table: every reference class can be predicted (has an RNA cell type)", set(oatac["Germ.layer"]) <= set(newmap.values()))
+check("Organogenesis table: its column old_germ_layer equals the archived earlier mapping", all(r_["old_germ_layer"] == ct2gl[r_["celltype"]] for r_ in rows_))
+# both scorings recomputed twice: with the metadata as it is, and with its germ_layer column replaced by the other dictionary (in memory)
+def pair_counts(meta):
+    out = []
+    for f in OPRED.values():
+        p_ = pd.read_csv(f).predicted_celltype; assert set(meta.celltype) >= set(p_)
+        out.append((int((p_.map(ct2gl).values == oatac["Germ.layer"].values).sum()), int((p_.map(newmap).values == oatac["Germ.layer"].values).sum())))
+    return out
+alt_old = orna.assign(germ_layer=orna.celltype.map(ct2gl)); alt_new = orna.assign(germ_layer=orna.celltype.map(newmap))
+check("Organogenesis: (earlier, current) correct counts identical for old-style and new-style RNA metadata", pair_counts(alt_old) == pair_counts(alt_new) == pair_counts(orna) == [(2662, 4158), (4807, 8601), (2253, 7275), (2952, 7021)], pair_counts(orna))
+# stage-wise majority germ layer of the RNA cells, recomputed with explicit loops (reference labels only for scoring)
+stg = {}
+for st_, ct_ in zip(orna.Stage, orna.celltype): stg.setdefault(st_, collections.Counter())[newmap[ct_]] += 1
+maj_st = {st_: max(sorted(c_), key=lambda k_: c_[k_]) for st_, c_ in stg.items()}
+n_ok_st = sum(maj_st[st_] == g_ for st_, g_ in zip(oatac.Stage, oatac["Germ.layer"])); smt = pd.read_csv(f"{T}/figS6_stage_majority_baseline.csv").set_index("stage")
+check("Organogenesis stage-wise majority: no tie; Mesoderm at each stage with 1377 / 1022 / 2485 RNA cells (reference counts)",
+      all(sorted(c_.values())[-1] > sorted(c_.values())[-2] for c_ in stg.values()) and maj_st == {"E8.5": "Mesoderm", "E9.5": "Mesoderm", "E10.5": "Mesoderm"}
+      and [stg[s_]["Mesoderm"] for s_ in ("E8.5", "E9.5", "E10.5")] == [1377, 1022, 2485], {s_: dict(c_) for s_, c_ in stg.items()})
+check("Organogenesis stage-wise majority: 6487 / 9977 = 0.650 and equal to the table", n_ok_st == 6487 == int(smt.n_correct_total.iloc[0]) and len(oatac) == 9977 == int(smt.denominator_total.iloc[0])
+      and all(smt.loc[s_, "majority_germ_layer"] == maj_st[s_] and smt.loc[s_, "n_rna_majority"] == stg[s_][maj_st[s_]] for s_ in maj_st), f"{n_ok_st / len(oatac):.4f}")
 f1t = pd.read_csv(f"{T}/figS6_organogenesis_per_germ_layer_f1.csv"); cmt = pd.read_csv(f"{T}/figS6_organogenesis_confusion.csv"); classes = sorted(set(oatac["Germ.layer"]))
 for lab, f in OPRED.items():
     av, nv, okv, unkv = germ_acc(f, newmap)

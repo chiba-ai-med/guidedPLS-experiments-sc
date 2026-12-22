@@ -1,0 +1,4 @@
+stage,n_rna,majority_germ_layer,n_rna_majority,n_rna_Endoderm,n_rna_ExE embryo,n_rna_Mesoderm,n_rna_Neuroectoderm,n_rna_Surface ectoderm,n_rna_Unknown,n_atac,n_atac_correct,rule,n_correct_total,denominator_total,accuracy_total
+E10.5,4934,Mesoderm,2485,37,0,2485,2200,212,0,4390,2704,per stage: most frequent germ layer among the RNA cells (fixed table applied to each RNA cell); assigned to all ATAC cells of the stage,6487,9977,0.650195449533928
+E8.5,3003,Mesoderm,1377,83,22,1377,1004,239,278,2902,1745,per stage: most frequent germ layer among the RNA cells (fixed table applied to each RNA cell); assigned to all ATAC cells of the stage,6487,9977,0.650195449533928
+E9.5,2063,Mesoderm,1022,30,2,1022,818,162,29,2685,2038,per stage: most frequent germ layer among the RNA cells (fixed table applied to each RNA cell); assigned to all ATAC cells of the stage,6487,9977,0.650195449533928

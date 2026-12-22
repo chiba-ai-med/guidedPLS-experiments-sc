@@ -114,7 +114,7 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 ## Fig. S6 の胚葉再採点と査読回答の整合 (2026-12-22, commit `99925f5` の後)
 
 - RNA 側の germ layer は配布メタデータではなく cell type から作る。対応表は **`config/organogenesis_celltype_germ_layer.tsv`** (版 1、ハッシュは `.version.json`、出典は RNA atlas 著者の `tome_code` の群分け)。Python は `src/org_germ_layer.py`、R は `src/org_germ_layer.R` で同じ表を読む。表を書き換えたら版とハッシュも更新すること。予測成績を見て割当を変えない。
-- 新しい値 (分母 9,977): gPLS 0.4168、Seurat 0.8621、Harmony 0.7292、Scanorama 0.7037。gPLS は 4 手法中最下位で、全細胞 Mesoderm の 0.650 も下回る。未確定は Neuromesodermal progenitors と Primordial germ cells の 2 型。
+- 新しい値 (分母 9,977): gPLS 0.4168、Seurat 0.8621、Harmony 0.7292、Scanorama 0.7037。gPLS は 4 手法中最下位で、stage ごとの RNA の最頻胚葉 (3 時点とも Mesoderm) を割り当てた 0.650 も下回る。旧採点の対応は `report/final_v131/tables/figS6_old_mapping/figS6_celltype_to_germ_layer_map.csv` で定義し、`rna_metadata.csv` の `germ_layer` 列は採点に使わない。未確定は Neuromesodermal progenitors と Primordial germ cells の 2 型。
 - 再採点: `python3 src/final_tables.py s6`、図: `Rscript src/final_figures.R figS6_scoring`。旧い表は `report/final_v131/tables/figS6_old_mapping/`。
 - `output/Organogenesis/preprocess/rna_metadata.csv` の `germ_layer` 列は旧辞書のまま (前処理は再実行していない)。採点と図はこの列を使わない。
 - PBMC のクラスサイズ補正 (有効成分 4 列) と回答書用の参照表: `src/pbmc_reference_tables.py`。`report/revision/RESPONSE_DRAFT.md` Part 1 は 12/22 に書き直し済み。詳細は `docs/final_revision_v131.md` §10。

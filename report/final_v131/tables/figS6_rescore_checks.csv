@@ -31,7 +31,8 @@ Scanorama: predicted labels are RNA cell types of the mapping table,PASS,59 type
 Scanorama: embedding rows are in metadata order (RNA and ATAC),PASS,
 Scanorama: cell types stored with the embedding equal the metadata (joined by ID),PASS,
 Scanorama: labels recomputed from the saved embedding (rows identified by cell ID) equal the stored file,PASS,0 of 9977 differ; 0.067 after shuffling
-earlier RNA germ-layer column is a function of the cell type (one value per type),PASS,
+earlier mapping (archived by cell type): keys unique and exactly the RNA cell types of the metadata,PASS,67 keys
+"earlier mapping = column old_germ_layer of the fixed table, for every cell type",PASS,
 "gPLS: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",PASS,"2662 / 9977, Unknown 4139"
 gPLS: earlier per-germ-layer F1 reproduced,PASS,
 "gPLS: confusion matrix (new) sums to all ATAC cells, diagonal = correct",PASS,
@@ -45,5 +46,7 @@ Harmony: earlier per-germ-layer F1 reproduced,PASS,
 Scanorama: earlier per-germ-layer F1 reproduced,PASS,
 "Scanorama: confusion matrix (new) sums to all ATAC cells, diagonal = correct",PASS,
 cost columns are copied unchanged from the archived table (no re-measurement),PASS,
+cell counts per type in the table = counts in the RNA metadata,PASS,
 RNA germ layer from the table equals the table counts (cells),PASS,
 every reference class has at least one RNA cell type mapped to it (otherwise it cannot be predicted),PASS,all five
+stage-wise majority: every ATAC cell received a label and all cells are in the denominator,PASS,

@@ -82,7 +82,7 @@ guide = stage(3 カテゴリ)、評価 = germ layer。予測された cell type 
 Surface ectoderm 0.040 / 0.751 / 0.261 / 0.298(322)、ExE embryo 0.000 / 0.447 / 0.624 / 0.482(120)、Endoderm 0.000 / 0.367 / 0.035 / 0.103(68)。
 混同行列("Unknown" 列つき、新旧)は `figS6_organogenesis_confusion.csv`。
 
-- **gPLS は 4 手法中で最も低く、全細胞を最大クラス(Mesoderm)とした場合の 0.650 も下回る。** 旧採点では Harmony・Scanorama の予測の約 7 割が対応表にない型で誤り扱いになっており、順位が入れ替わって見えていた。
+- **gPLS は 4 手法中で最も低く、stage ごとの RNA の最頻胚葉を割り当てた場合の 0.650 も下回る。** この 0.650 は、RNA の各細胞を改訂対応表で胚葉に直し、stage ごとに最頻値をとったもの(E8.5 / E9.5 / E10.5 とも Mesoderm、1,377 / 1,022 / 2,485 細胞)を同じ stage の ATAC 細胞に割り当てた値(6,487 / 9,977、`figS6_stage_majority_baseline.csv`)。ATAC の正解は採点にだけ使う。「ATAC の正解で最大のクラスを返す」診断(同じ 0.650)や、「stage ごとの最頻 cell type を後から変換する」規則とは導出が別。なお 0.267 → 0.417 は同じ 2 成分の予測を旧表・新表で採点した比較で、初稿の 0.271(3 成分、旧表)とは別の値。 旧採点では Harmony・Scanorama の予測の約 7 割が対応表にない型で誤り扱いになっており、順位が入れ替わって見えていた。
 - 補助診断(図には不使用): 対応表で胚葉が決まった予測だけを分母にした精度は gPLS 0.4264(9,752)、Seurat 0.8799(9,775)、Harmony 0.7292(9,977)、Scanorama 0.7039(9,975)。
 - 評価できない正解クラスはない(5 つの胚葉すべてに RNA 側の型が対応する)。
 
@@ -177,8 +177,8 @@ Snakemake のルールには組み込んでいない(直接実行)。
 ## 7. テストと検算
 
 - `tests/test_final_rank.R`: 全項目合格。選択規則(特異値 0 が 2 つある場合、境界値を含む)、先頭特異値 0・非有限値・並び順の異常でエラー、行 ID の入れ替え・長さ違い・重複の検出、既知解の一致、**特異値 0 の列だけを変えても使用列・近傍・予測が変わらない**こと、全列を使う版では近傍が変わる(=取り違えを検出できる)こと、参照行を入れ替えると予測が変わること、定数列でエラー。
-- `tests/test_org_germ_layer.py`(30 項目)、`tests/test_org_germ_layer.R`: 対応表と採点の小さい既知解と、誤った実装なら落ちる対照(§10)。
-- `tests/check_final_results.py`: **89 項目合格、不合格 0**(2026-12-22 の S6 採点・PBMC 補正別の項目を追加後。下の「主な内容」は 1 回目の時点の記述で、Organogenesis の項は §10 に置き換わる)。1 回目は 54 項目(`report/final_v131/verification.csv`)。R と独立に numpy の総当たり kNN で予測を作り直して照合。主な内容:
+- `tests/test_org_germ_layer.py`(51 項目。§11 の修正前は 30)、`tests/test_org_germ_layer.R`: 対応表と採点の小さい既知解と、誤った実装なら落ちる対照(§10)。
+- `tests/check_final_results.py`: **94 項目合格、不合格 0**(§11 の修正後。`368278f` の時点では 89)。以下は当時の記述: 89 項目(2026-12-22 の S6 採点・PBMC 補正別の項目を追加後。下の「主な内容」は 1 回目の時点の記述で、Organogenesis の項は §10 に置き換わる)。1 回目は 54 項目(`report/final_v131/verification.csv`)。R と独立に numpy の総当たり kNN で予測を作り直して照合。主な内容:
   - PBMC: 有効成分のラベルが改訂解析の `gpls_rank` と **ラベル単位・混同行列とも一致**。conda 環境の fit とコンテナの fit で有効成分のラベルは完全一致(全成分のラベルは一致しない)。
   - 差が最初に生じる段階: fit の特異値と有効成分のスコアは一致し、違いは「どの列を kNN に渡すか」で生じる(PBMC では 10,000 中 1,884 細胞の予測が全成分版と異なる)。
   - Organogenesis: 同じ採点規則で旧値(0.2801、0.2706)を再現したうえで、2 成分の値を計算。
@@ -208,7 +208,7 @@ Snakemake のルールには組み込んでいない(直接実行)。
 
 > On the PBMC data, guided-PLS with the coarse lineage metadata (five categories, four components) transferred the 11 cell-type labels from RNA to ATAC with an accuracy of 0.644 (95% CI 0.635–0.653), compared with 0.867 for Seurat, 0.317 for Harmony, 0.476 for Scanorama and 0.679 for Pamona given the same metadata as a prior (Fig. 4). A predictor that uses the metadata alone, assigning the most frequent cell type of each category, reached 0.566, and Metadata-aggregated PCA reached 0.611 (unit projection) and 0.633 (least-squares projection). The guided-PLS job, from reading the prepared matrices to the written output, took 47 s and 2.8 GB; the embedding step of Pamona alone took 1,595 s and 19.8 GB (different measured intervals; Fig. 4b).
 
-> On the organogenesis data, with developmental stage as the metadata (three categories, two components), germ-layer accuracy was 0.417 for guided-PLS, 0.862 for Seurat, 0.729 for Harmony and 0.704 for Scanorama (Fig. S6); assigning every cell to the largest germ layer would give 0.650. Developmental stage carries little information about germ layer, and guided-PLS was the least accurate method on this data set.
+> On the organogenesis data, with developmental stage as the metadata (three categories, two components), germ-layer accuracy was 0.417 for guided-PLS, 0.862 for Seurat, 0.729 for Harmony and 0.704 for Scanorama (Fig. S6); guided-PLS was the least accurate method on this data set. The most frequent germ layer among RNA cells was mesoderm at each of the three developmental stages. Assigning the corresponding stage-wise majority label to ATAC cells yielded an accuracy of 0.650, compared with 0.417 for guided-PLS.
 
 > On the bone-marrow data, guided-PLS reached a mean accuracy of 0.65 when RNA and ATAC came from the same library (same nuclei, or different nuclei of the same donor and site), above the metadata-only predictor (0.62). When they came from different libraries, its accuracy decreased to 0.48 (same donor at another site), 0.48 (another donor at the same site) and 0.40 (another donor at another site), below the metadata-only predictor (0.56, 0.56 and 0.49). Metadata-aggregated PCA with the least-squares projection stayed at or above the metadata-only predictor in all five groups (0.67, 0.67, 0.58, 0.58 and 0.52), and Seurat was the most accurate throughout (0.76, 0.76, 0.67, 0.61 and 0.55) (Fig. S7).
 
@@ -216,7 +216,7 @@ Snakemake のルールには組み込んでいない(直接実行)。
 
 > **Fig. 4. Integration of single-cell RNA and ATAC profiles of PBMCs.** (a) UMAP of the embeddings of guided-PLS (gPLS; four components), Seurat, Harmony, Scanorama and Pamona (metadata as prior) for 10,000 RNA and 10,000 ATAC profiles, coloured by modality (top), by coarse-grained cell type, which is the metadata given to gPLS and Pamona (middle), and by cell type (bottom). (b) Label transfer accuracy from RNA to ATAC for the 11 cell types, wall time and peak memory. Labels were transferred with `TransferData` for Seurat and with k-nearest neighbours (k = 11) in the embedding for the other methods. Time and memory: gPLS, whole job, median of three runs; ‡ whole job, a single earlier run; † embedding step only (principal component analysis and label transfer not included).
 
-> **Fig. S6. Integration of single-cell RNA and ATAC profiles of mouse organogenesis.** (a) UMAP of the embeddings of gPLS (metadata: developmental stage; two components), Seurat, Harmony and Scanorama for 10,000 RNA and 9,977 ATAC cells, coloured by modality, stage and germ layer. (b) Germ-layer accuracy, wall time and peak memory; F1 score per germ layer. Each transferred cell-type label was converted to a germ layer with the cell-type grouping of the RNA atlas and compared with the germ-layer annotation distributed with the ATAC data; all 9,977 ATAC cells were scored, and the two cell types without an assigned germ layer (neuromesodermal progenitors, primordial germ cells) were counted as errors when predicted. Time and memory: gPLS, from reading the prepared matrices to the written output, median of three runs; ‡ from reading the preprocessed objects to the written output, a single earlier run.
+> **Fig. S6. Integration of single-cell RNA and ATAC profiles of mouse organogenesis.** (a) UMAP of the embeddings of gPLS (metadata: developmental stage; two components), Seurat, Harmony and Scanorama for 10,000 RNA and 9,977 ATAC cells, coloured by modality, stage and germ layer. (b) Germ-layer accuracy, wall time and peak memory. Each transferred cell-type label was converted to a germ layer with the cell-type grouping of the RNA atlas and compared with the germ-layer annotation distributed with the ATAC data; all 9,977 ATAC cells were scored, and the two cell types without an assigned germ layer (neuromesodermal progenitors, primordial germ cells) were counted as errors when predicted. Time and memory: gPLS, from reading the prepared matrices to the written output, median of three runs; ‡ from reading the preprocessed objects to the written output, a single earlier run.
 
 > **Fig. S7. Label transfer across libraries, sites and donors in bone-marrow mononuclear cells.** Accuracy of label transfer from RNA to ATAC in 70 scenarios (2,000 + 2,000 nuclei each; metadata with six categories), grouped by the relation between the RNA and the ATAC nuclei. Points, scenarios; black bars and numbers, arithmetic mean within the group. gPLS, guided-PLS; aggrPCA, Metadata-aggregated PCA with unit or least-squares (LS) projection; Guide only, the most frequent cell type of each metadata category. Scenarios share donors and sites and are not independent replicates.
 
@@ -243,7 +243,7 @@ Snakemake のルールには組み込んでいない(直接実行)。
 
 | ファイル | 内容 |
 |---|---|
-| `config/organogenesis_celltype_germ_layer.tsv`、`.version.json` | 固定した対応表(67 型)と版・ハッシュ |
+| `config/organogenesis_celltype_germ_layer.tsv`、`.version.json` | 固定した対応表(67 型)と版・ハッシュ。旧採点の対応は `report/final_v131/tables/figS6_old_mapping/figS6_celltype_to_germ_layer_map.csv`(型名キー)で定義し、メタデータの `germ_layer` 列は使わない |
 | `src/org_build_germ_layer_table.py` | 著者の群分けファイル(ダウンロードしたもの。リポジトリには入れない)から対応表を作る |
 | `src/org_germ_layer.py`、`src/org_germ_layer.R` | 表の読み込み・検査・適用、ID 結合、採点(Python と R で同じ表を読む) |
 | `src/org_rescore_germ_layer.py`、`src/org_rds_cell_order.R` | 行順の確認、旧採点の再現、新採点。`--publish` で `report/final_v131/tables/` に反映 |
@@ -293,3 +293,13 @@ Rscript src/final_figures.R fig4_legend              # Fig. 4 の手法凡例だ
 - 前処理、4 手法の fit、Pamona、時間・メモリ測定の再実行(依頼どおり不要)。
 - Seurat の予測ファイルの行順の完全な再現(TransferData の再実行が必要)。
 - クラスサイズ補正の 1.3.1 での再 fit(再実装のためパッケージ版とは無関係)。balanced accuracy 以外の区間は `pbmc_class_size_variants_valid_components.csv` にある(bootstrap、固定した予測に対する区間)。
+
+## 11. 2026-12-22 追記(2): 旧採点の定義と原稿用メモの修正(commit `368278f` の後、未 commit)
+
+- **前処理の新旧に依存しないようにした。** 旧採点は保管済みの表(型名キー)から、新採点は固定した TSV から読む。`rna_metadata.csv` の `germ_layer` 列(現在のキャッシュでは旧辞書、前処理をやり直すと新辞書)は採点・件数・表の再構築のどこにも使わない(`src/org_germ_layer.py` の `load_old_map` / `maps_for` / `score_old_new`、`src/org_rescore_germ_layer.py`、`src/org_build_germ_layer_table.py`、`tests/check_final_results.py`)。`src/build_org_fig4.R` は旧図用の旧スクリプトで、この列を使ったまま(現行の図表では使っていない)。
+- 検算: 実データで `germ_layer` 列を新辞書に書き換えた一時コピーに対して再採点し、出力 7 表が現行とバイト一致。表の再構築も確定版とバイト一致。数値は commit `368278f` から不変(旧 28 型・4,798 細胞、新 65 型・9,693 細胞、未確定 2 型・307 細胞。正解数 旧 2,662 / 4,807 / 2,253 / 2,952、新 4,158 / 8,601 / 7,275 / 7,021。F1 と混同行列の表もバイト一致)。
+- stage ごとの RNA の最頻胚葉(§2)を追加。図は追加していない。
+- 図: `FigS6_organogenesis_umap_legend_stage` と合成図の stage の凡例を E8.5 → E9.5 → E10.5 の順にした(色は時点の名前に固定で以前と同じ)。UMAP の 2 ファイル(別案を含む)、精度、F1、他の凡例は全画素一致。合成図で変わったのは凡例の部分だけ。座標は保存済みのものを使用。
+- 図の構成: 合成図の b は精度・時間・メモリの 3 図。胚葉別 F1(`FigS6_organogenesis_per_class_f1_heatmap`)は合成図に入っていない別ファイル。§8 の図注案から F1 を外した。F1 を論文に載せる場合は別パネルとして図注に足す。
+- Seurat の予測は ID の列がなく、行順は間接確認のまま(§2)。
+- 再現: `python3 tests/test_org_germ_layer.py`、`python3 src/final_tables.py s6`、`python3 tests/check_final_results.py`、`Rscript src/final_figures.R figS6_scoring figS6_stage_legend`。別のキャッシュ状態の確認は `ORG_RNA_META=<一時コピー> ORG_RESCORE_OUT=<一時出力先> python3 src/org_rescore_germ_layer.py`。

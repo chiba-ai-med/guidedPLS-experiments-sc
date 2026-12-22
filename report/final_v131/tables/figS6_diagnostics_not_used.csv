@@ -11,4 +11,5 @@ diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC m
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Seurat,8768,9977,0.8788212889646186,0
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Harmony,7275,9977,0.7291771073468979,0
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Scanorama,7023,9977,0.7039190137315826,0
-reference: every cell predicted as the largest class (Mesoderm),(constant),6487,9977,0.650195449533928,0
+"reference: stage-wise majority germ layer of the RNA cells, assigned to the ATAC cells of the same stage",(guide only),6487,9977,0.650195449533928,0
+"reference: every cell predicted as the largest class of the ATAC reference labels (Mesoderm; uses the reference, shown for comparison only)",(constant),6487,9977,0.650195449533928,0

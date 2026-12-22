@@ -21,6 +21,7 @@ Pamona: independent kNN accuracy = figure value,PASS,0.6790 vs 0.6790
 "Fig. 4b: five methods in the order gPLS, Seurat, Harmony, Scanorama, Pamona",PASS,
 Fig. 4b: only the Pamona cost is embedding-only and is flagged,PASS,
 "3,000-nuclei subset kept in a separate table only",PASS,
+"Organogenesis, earlier mapping (archived): keys unique and exactly the 67 RNA cell types",PASS,
 Organogenesis: 2 of 3 components used (d_i/d_1 > 1e-8),PASS,"[1.0, 0.446736, 0.0]"
 "Organogenesis, earlier scoring: reproduces the earlier all-component values (0.2801, 0.2706)",PASS,"0.2801, 0.2706"
 "Organogenesis gPLS, earlier scoring: archived table reproduced from the unchanged prediction file",PASS,"2662 / 9977, Unknown 4139"
@@ -37,6 +38,10 @@ Organogenesis table: file hash = pinned version = version recorded in the Fig. S
 Organogenesis table: covers exactly the 67 RNA cell types; values are the five reference classes or Unknown,PASS,
 "Organogenesis table: 65 types / 9,693 cells mapped, 2 types / 307 cells unresolved",PASS,"['Neuromesodermal progenitors', 'Primordial germ cells']"
 Organogenesis table: every reference class can be predicted (has an RNA cell type),PASS,
+Organogenesis table: its column old_germ_layer equals the archived earlier mapping,PASS,
+"Organogenesis: (earlier, current) correct counts identical for old-style and new-style RNA metadata",PASS,"[(2662, 4158), (4807, 8601), (2253, 7275), (2952, 7021)]"
+Organogenesis stage-wise majority: no tie; Mesoderm at each stage with 1377 / 1022 / 2485 RNA cells (reference counts),PASS,"{'E8.5': {'Mesoderm': 1377, 'Unknown': 278, 'Neuroectoderm': 1004, 'Surface ectoderm': 239, 'Endoderm': 83, 'ExE embryo': 22}, 'E9.5': {'Mesoderm': 1022, 'Neuroectoderm': 818, 'Surface ectoderm': 162, 'Endoderm': 30, 'Unknown': 29, 'ExE embryo': 2}, 'E10.5': {'Mesoderm': 2485, 'Neuroectoderm': 2200, 'Surface ectoderm': 212, 'Endoderm': 37}}"
+Organogenesis stage-wise majority: 6487 / 9977 = 0.650 and equal to the table,PASS,0.6502
 "Organogenesis gPLS: germ-layer accuracy re-computed = table (all 9,977 cells in the denominator)",PASS,"4158 / 9977 = 0.4168, Unknown 225"
 "Organogenesis gPLS: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977, diagonal = correct",PASS,
 Organogenesis gPLS: time and memory are the archived values (not re-measured),PASS,

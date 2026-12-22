@@ -44,8 +44,9 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 > 17 of 20 and 18 of 20 scenarios). The scenarios share donors and sites, so we report these counts and no test.
 >
 > We therefore do not claim that guided-PLS is more accurate than simpler metadata-driven analyses. The
-> revised manuscript reports these analyses next to guided-PLS in Fig. 4 and Fig. S7, states that a large part
-> of the accuracy is attributable to the metadata itself, and presents guided-PLS and Metadata-aggregated PCA
+> revised manuscript reports these analyses next to guided-PLS: for the bone-marrow data in Fig. S7, and for the
+> PBMC data in the Results text (the bars of Fig. 4 show guided-PLS, Seurat, Harmony, Scanorama and Pamona only).
+> It states that a large part of the accuracy is attributable to the metadata itself, and presents guided-PLS and Metadata-aggregated PCA
 > as two members of a family of metadata-guided linear integration methods that require no feature
 > correspondence.
 
@@ -194,12 +195,15 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 > the unchanged predictions of the four methods. Two cell types were left unassigned and count as errors when
 > predicted: neuromesodermal progenitors (306 RNA cells), which that table places in the neuroectoderm whereas
 > the ATAC annotation lists the same cell type under mesoderm, and primordial germ cells (1 cell), which the
-> table places in no germ layer. All 9,977 ATAC cells are in the denominator. Germ-layer accuracy changed from
-> 0.267 to 0.417 for guided-PLS (developmental stage as metadata, two components), from 0.482 to 0.862 for
-> Seurat, from 0.226 to 0.729 for Harmony and from 0.296 to 0.704 for Scanorama. With the complete table
-> guided-PLS is the least accurate of the four methods on this data set, and below the value obtained by
-> assigning every cell to the largest germ layer (mesoderm, 0.650); developmental stage carries little
-> information about germ layer. We report this in Fig. S6 as a limitation.
+> table places in no germ layer. All 9,977 ATAC cells are in the denominator. Scoring the same predictions with
+> the earlier and with the revised mapping, germ-layer accuracy changed from 0.267 to 0.417 for guided-PLS
+> (developmental stage as metadata, two components), from 0.482 to 0.862 for Seurat, from 0.226 to 0.729 for
+> Harmony and from 0.296 to 0.704 for Scanorama. (The value 0.271 in the original submission was obtained with
+> the earlier mapping and all three returned components; with the two components that have non-zero singular
+> values and the earlier mapping it is 0.267.) With the revised mapping guided-PLS is the least accurate of the
+> four methods on this data set. The most frequent germ layer among RNA cells was mesoderm at each of the three
+> developmental stages. Assigning the corresponding stage-wise majority label to ATAC cells yielded an accuracy
+> of 0.650, compared with 0.417 for guided-PLS. We report this in Fig. S6 as a limitation.
 
 ---
 
@@ -219,6 +223,7 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 | 1.7 | 「paired differences の bootstrap 区間」を削除。PBMC の bootstrap は固定した予測に対する区間でドナー水準の不確かさではないと明記。Seurat の順方向 = TransferData、逆方向 = 埋め込み kNN と明記 | 実装(`src/rev_evaluate.py`)と一致させた |
 | 1.8 | 「all single-cell settings」を、確認した集計単位(PBMC、Organogenesis、BMMC 5 群の平均、70 シナリオ中 67)に限定。PBMC の注釈と guide の作り方の事実を追加 | BMMC では 3 シナリオで gPLS が Seurat 以上。Seurat に有利とは断定しない |
 | 1.9(新規) | Fig. S6 の胚葉採点の訂正 | 対応表の不備(下記 0b) |
+| 1.1、1.9(2 回目の修正) | 1.1: PBMC の guide のみ・aggrPCA は Fig. 4 の棒にないので「Results 本文」に(数値の出典は `report/final_v131/tables/fig4_pbmc_additional_comparisons.csv`。論文の表番号は未定のため書いていない)。1.9: “complete table” → “revised mapping”、0.267 → 0.417 は同じ 2 成分の予測を旧表・新表で採点した比較で初稿の 0.271(3 成分)とは別と明記、「stage は胚葉の情報をほとんど含まない」を削除、0.650 を stage ごとの RNA の最頻胚葉から導いた値として記述 | 未確定の 2 型が残るので “complete” ではない。情報量は今回の精度だけからは言えない |
 
 クラスサイズ補正の値の由来: `gpls_classmean` / `gpls_classsqrt` は `src/rev_linear_methods.R` 内の再実装で、スコアは 2026-12-08 の実行のもの
 (`output/revision/runs/PBMC_paired/g5/gpls_class*/`、5 列、base R の SVD)。**1.3.1 では再 fit していない**(パッケージの関数ではないため)。
@@ -231,7 +236,7 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 - 新しい表 `config/organogenesis_celltype_germ_layer.tsv`(版 1、sha256 は同名の `.version.json`)。出典は RNA atlas 著者のコード(ChengxiangQiu/tome_code、`help_code/mouse_celltype_group.txt`、群の定義は `help_code/create_map.py`)。予測や ATAC の頻度は使っていない。ATAC 側の名称体系は「同じ cell type 名が別の胚葉に入っていないか」の照合にだけ使い、食い違った 1 型は未確定にした。
 - 1.9 の "published … with their analysis code" はこのコードリポジトリを指す。論文本文の表ではないので、引用の仕方(URL、commit)は投稿前に確認。
 - 診断(図には不使用、`figS6_diagnostics_not_used.csv`): Neuromesodermal progenitors を Neuroectoderm にすると gPLS 0.434 / Seurat 0.865、Mesoderm にすると gPLS 0.422。順位は変わらない。
-- gPLS 0.417 は「全細胞を Mesoderm とする」0.650 を下回る。不利な結果だが 1.9 に書いた。
+- gPLS 0.417 は 0.650 を下回る。不利な結果だが 1.9 に書いた。0.650 の導出: RNA の各 stage で、細胞ごとに改訂対応表で胚葉に直してから最頻値をとると、E8.5・E9.5・E10.5 とも Mesoderm(1,377 / 1,022 / 2,485 細胞)。それを同じ stage の ATAC 細胞に割り当てると 6,487 / 9,977。ATAC の正解は採点にだけ使う(`figS6_stage_majority_baseline.csv`)。「ATAC の正解で最大のクラスを返す」診断とは数値は同じだが導出が別。「stage ごとの最頻 cell type を後から胚葉に直す」規則とも別。
 
 ### 1. 最大の論点:Metadata-aggregated PCA に対する位置づけ(著者判断が必要)
 

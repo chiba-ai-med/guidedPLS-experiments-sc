@@ -8,7 +8,8 @@
 # Panels keep the existing grammar (Dark2 method colours, method order, points
 # only / no x labels, transparent, legends as separate files); a labelled
 # composite is written next to them. Every panel: 300 dpi PNG + PDF.
-# Usage: Rscript src/final_figures.R [fig4|figS6|figS6_scoring|figS7|pbmc_supp|all]
+# Usage: Rscript src/final_figures.R [fig4|fig4_legend|figS6|figS6_scoring|figS6_stage_legend|figS7|pbmc_supp|all]
+#   figS6_stage_legend: as figS6_scoring, plus the stage legend file.
 #   figS6_scoring: only the Fig. S6 files that depend on the germ-layer scoring (UMAP germ-layer colours,
 #   accuracy, F1, germ-layer legend, composite); the time / memory panels and the other legends are left untouched.
 # =============================================================================
@@ -147,7 +148,7 @@ if (do("pbmc_supp")) {
 }
 
 # ============================================================================= Fig. S6 (Organogenesis)
-if (do("figS6") || "figS6_scoring" %in% what) {
+if (do("figS6") || any(c("figS6_scoring", "figS6_stage_legend") %in% what)) {
   full6 <- do("figS6")                                  # FALSE: write only the files that depend on the germ-layer scoring
   source("src/org_germ_layer.R"); gl_map <- load_germ_layer_map()
   t6 <- read.csv(file.path(TB, "figS6_organogenesis_methods.csv"), stringsAsFactors = FALSE); methods <- t6$method
@@ -176,7 +177,9 @@ if (do("figS6") || "figS6_scoring" %in% what) {
   if (is.null(cache)) write.csv(bind_rows(um)[, c("method", "cell_id", "UMAP1", "UMAP2")], coord_f, row.names = FALSE)
   stopifnot(chk$gPLS$n_dims_used == t6$n_components[1])
   A <- bind_rows(um); A$method <- factor(A$method, levels = methods)
-  st <- sort(unique(A$stage)); st_pal <- setNames(brewer.pal(max(3, length(st)), "YlOrRd")[seq_along(st)], st)
+  # stage: colours fixed by name (the same colour per stage as before); order of the legend = developmental order, not string order
+  st_pal <- c("E8.5" = "#FEB24C", "E9.5" = "#F03B20", "E10.5" = "#FFEDA0"); stopifnot(setequal(unique(A$stage), names(st_pal)), identical(unname(st_pal[c("E10.5", "E8.5", "E9.5")]), brewer.pal(3, "YlOrRd")))
+  A$stage <- factor(A$stage, levels = names(st_pal))
   gl_pal <- setNames(brewer.pal(6, "Dark2"), c(ORG_GERM_LAYER_CLASSES, "Unknown")); stopifnot(all(A$germ_layer %in% names(gl_pal)))   # colours fixed by name
   row <- function(col, pal) ggplot(A, aes(UMAP1, UMAP2, colour = .data[[col]])) + geom_point(size = 0.3, alpha = 0.55) + facet_wrap(~method, nrow = 1, scales = "free") + scale_colour_manual(values = pal) + umap_theme
   save2(file.path(SO, "FigS6_organogenesis_method_umap"), (row("modality", mod_pal) / row("stage", st_pal) / row("germ_layer", gl_pal)) & theme(plot.background = TR), 6 * length(methods), 16, raster_pdf = TRUE)
@@ -199,8 +202,9 @@ if (do("figS6") || "figS6_scoring" %in% what) {
   save2(file.path(SO, "FigS6_organogenesis_per_class_f1_heatmap"), ph, 9, 5)
   if (full6) {
     save2(file.path(SO, "FigS6_organogenesis_method_legend"), v_legend(COL[methods], NULL, ncol = 2), 5, 1.8)
-    save2(file.path(SO, "FigS6_organogenesis_umap_legend_modality"), v_legend(mod_pal, "Modality"), 4, 1.6); save2(file.path(SO, "FigS6_organogenesis_umap_legend_stage"), v_legend(st_pal, "Stage"), 4, 2)
+    save2(file.path(SO, "FigS6_organogenesis_umap_legend_modality"), v_legend(mod_pal, "Modality"), 4, 1.6)
   }
+  if (full6 || "figS6_stage_legend" %in% what) save2(file.path(SO, "FigS6_organogenesis_umap_legend_stage"), v_legend(st_pal, "Stage"), 4, 2)
   save2(file.path(SO, "FigS6_organogenesis_umap_legend_germlayer"), v_legend(gl_pal, "Germ layer"), 4, 3.4)
   strip <- theme(strip.text = element_text(size = 26, face = "bold", margin = margin(b = 8)))
   ra <- function(col, pal, name, first = FALSE) row(col, pal) + (if (first) strip else theme()) + scale_colour_manual(values = pal, name = name) + guides(colour = guide_legend(override.aes = list(size = 6, alpha = 1), ncol = 1)) +

@@ -10,7 +10,7 @@
 # per-cell ATAC labels. The cell-type -> germ-layer nomenclature of the ATAC metadata file is read
 # for one purpose only: a type whose assignment there contradicts the RNA authors' table is left
 # unresolved (the two label systems cannot be aligned for it).
-# Usage: org_build_germ_layer_table.py <downloaded mouse_celltype_group.txt>
+# Usage: org_build_germ_layer_table.py <downloaded mouse_celltype_group.txt> [output.tsv]
 #   (the source file is not redistributed here; its sha256 is checked)
 # =============================================================================
 import sys, json, datetime, pandas as pd
@@ -38,8 +38,9 @@ ds_of = raw.groupby("celltype").dataset.agg(lambda s: "; ".join(sorted(set(s))))
 st_of = raw.groupby("celltype").development_stage.agg(lambda s: "; ".join("E" + x for x in sorted(set(s), key=float)))
 rna = pd.read_csv("output/Organogenesis/preprocess/rna_metadata.csv", dtype=str, keep_default_na=False)
 n_all = rna.celltype.value_counts(); n_st = pd.crosstab(rna.celltype, rna.Stage)
-old_col = rna.groupby("celltype").germ_layer.agg(lambda s: "|".join(sorted(set(s))))          # value in the existing metadata (old dictionary)
-assert not old_col.str.contains("|", regex=False).any()
+# earlier mapping: from the archived table (by cell type), not from the germ_layer column of the metadata, which holds the
+# earlier dictionary or the fixed table depending on when the preprocessing was run. The current TSV is not read either.
+old_col = og.load_old_map(); assert set(old_col) == set(rna.celltype), "archived earlier mapping and RNA cell types differ"
 atac = pd.read_csv("data/Organogenesis/CNP0003941_scATAC/mouse.embryo.E8.5.E9.5-E10.5.metadata.upload.txt", sep="\t", dtype=str)
 atac_nom = atac.groupby("celltype")["Germ.layer"].agg(lambda s: "|".join(sorted(set(s))))        # nomenclature only (one value per name)
 assert not atac_nom.str.contains("|", regex=False).any()
@@ -61,8 +62,10 @@ for ct in sorted(set(raw.celltype)):
                      old_germ_layer=old_col.get(ct, "(not in the current subsample)"), source_group_code=code, source_group=CODE_NAME[code],
                      germ_layer=gl, status=status, basis=basis, source=SRC, same_name_in_atac_metadata=a if a else "(name not used in the ATAC metadata)", note=note))
 t = pd.DataFrame(rows); og.validate_table(t)
-t.to_csv(og.TABLE, sep="\t", index=False, lineterminator="\n")
-json.dump(dict(version="1", fixed_on=datetime.date.today().isoformat(), sha256=og.sha256(og.TABLE), n_celltypes=len(t), n_in_current_rna=int((t.rna_cells > 0).sum()),
+OUT = sys.argv[2] if len(sys.argv) > 2 else og.TABLE                 # a second argument writes a copy elsewhere (to compare with the pinned file)
+t.to_csv(OUT, sep="\t", index=False, lineterminator="\n")
+if OUT != og.TABLE: print("written:", OUT, og.sha256(OUT)); sys.exit(0)
+json.dump(dict(version="1", fixed_on="2026-12-22", sha256=og.sha256(og.TABLE), n_celltypes=len(t), n_in_current_rna=int((t.rna_cells > 0).sum()),
                rule="germ layer = group of the RNA atlas authors' table; 'other' and types whose group contradicts the ATAC nomenclature stay Unknown (unresolved)",
                source=SRC, source_sha256=SRC_SHA), open(og.VERSION_FILE, "w"), indent=1)
 cur = t[t.rna_cells > 0]
