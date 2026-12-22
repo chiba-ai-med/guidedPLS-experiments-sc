@@ -1,0 +1,1 @@
+not idle: a second session on this machine kept a load of about 2 (of 32 cores) for 20 min; the benchmark was started anyway at 2026-12-22 13:32:21 with load 2.06 2.34 4.35 3/1040 438576
