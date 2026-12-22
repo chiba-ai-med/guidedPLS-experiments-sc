@@ -1,0 +1,41 @@
+scenario_class,class_label,method,method_label,n_scenarios_expected,n_scenarios,n_missing,missing_reason,mean_accuracy,sd,min,max,median_wall_s,median_peak_memory_gb,n_with_cost
+same_cells,Same cells,gpls_rank,gPLS,11,11,0,,0.6485909090909091,0.06291773127736655,0.5215,0.759,2.169,0.269482421875,11
+same_cells,Same cells,aggpca,aggrPCA (unit),11,11,0,,0.6454545454545454,0.05053140337723391,0.5825,0.754,1.9333,0.23423828125,11
+same_cells,Same cells,aggpca_ls,aggrPCA (LS),11,11,0,,0.6720909090909091,0.04047457114153169,0.627,0.757,1.8928,0.2641796875,11
+same_cells,Same cells,meta_majority,Guide only,11,11,0,,0.618,0.06614982993175417,0.5405,0.7255,,,0
+same_cells,Same cells,seurat,Seurat,11,11,0,,0.763409090909091,0.03868515101548539,0.7,0.8295,24.1476,1.168232421875,11
+same_cells,Same cells,harmony,Harmony,11,11,0,,0.5518636363636363,0.11828273139158796,0.3025,0.762,16.9682,1.221279296875,11
+same_cells,Same cells,scanorama,Scanorama,11,11,0,,0.5392272727272727,0.12454986223122923,0.2925,0.716,30.1167,1.038310546875,11
+same_cells,Same cells,pamona,Pamona,11,11,0,,0.609,0.07540888541809909,0.493,0.727,62.6247,0.62296875,11
+same_donor_same_site,"Same donor, same site",gpls_rank,gPLS,11,11,0,,0.6496363636363637,0.05224561747605769,0.565,0.7585,2.2282,0.3139453125,11
+same_donor_same_site,"Same donor, same site",aggpca,aggrPCA (unit),11,11,0,,0.6352272727272729,0.04302694715893962,0.558,0.7195,1.9361,0.2303515625,11
+same_donor_same_site,"Same donor, same site",aggpca_ls,aggrPCA (LS),11,11,0,,0.6703636363636363,0.03785042331935729,0.6295,0.7425,1.9705,0.217744140625,11
+same_donor_same_site,"Same donor, same site",meta_majority,Guide only,11,11,0,,0.6172727272727273,0.0666627195801235,0.535,0.7245,,,0
+same_donor_same_site,"Same donor, same site",seurat,Seurat,11,11,0,,0.7562727272727273,0.0390450788425146,0.6795,0.828,28.3778,1.16365234375,11
+same_donor_same_site,"Same donor, same site",harmony,Harmony,11,11,0,,0.5285454545454544,0.12775023572296346,0.337,0.7525,17.7247,1.186376953125,11
+same_donor_same_site,"Same donor, same site",scanorama,Scanorama,11,11,0,,0.5152272727272726,0.1412185121781779,0.3475,0.7515,29.1358,1.05041015625,11
+same_donor_same_site,"Same donor, same site",pamona,Pamona,11,11,0,,0.6003181818181818,0.0569527315970326,0.526,0.6895,71.6875,0.6231640625,11
+same_donor_cross_site,"Same donor, other site",gpls_rank,gPLS,8,8,0,,0.4775,0.07312953282654397,0.393,0.589,2.23895,0.3137109375,8
+same_donor_cross_site,"Same donor, other site",aggpca,aggrPCA (unit),8,8,0,,0.5630625,0.044390666248660886,0.48,0.6085,1.9115,0.2347265625,8
+same_donor_cross_site,"Same donor, other site",aggpca_ls,aggrPCA (LS),8,8,0,,0.581375,0.04541691786736996,0.5035,0.6465,1.97385,0.2317138671875,8
+same_donor_cross_site,"Same donor, other site",meta_majority,Guide only,8,8,0,,0.5585625000000001,0.05859695110303462,0.4985,0.677,,,0
+same_donor_cross_site,"Same donor, other site",seurat,Seurat,8,8,0,,0.6729375,0.06742214425331108,0.577,0.7455,23.7397,1.2570751953125,8
+same_donor_cross_site,"Same donor, other site",harmony,Harmony,8,8,0,,0.5206875,0.08297199936467378,0.335,0.612,18.61625,1.2251123046875,8
+same_donor_cross_site,"Same donor, other site",scanorama,Scanorama,8,8,0,,0.431875,0.13183478567618528,0.2,0.5725,32.1338,1.0984423828124998,8
+same_donor_cross_site,"Same donor, other site",pamona,Pamona,8,8,0,,0.408875,0.0660436814323888,0.3035,0.512,59.6392,0.6383544921875,8
+cross_donor_same_site,"Other donor, same site",gpls_rank,gPLS,20,20,0,,0.4784999999999999,0.09976960300718113,0.179,0.6405,2.27895,0.3173583984375,20
+cross_donor_same_site,"Other donor, same site",aggpca,aggrPCA (unit),20,20,0,,0.530475,0.09214169223195558,0.2475,0.646,1.87245,0.2302880859375,20
+cross_donor_same_site,"Other donor, same site",aggpca_ls,aggrPCA (LS),20,20,0,,0.5786999999999999,0.048957392861441004,0.47,0.679,1.96625,0.233291015625,20
+cross_donor_same_site,"Other donor, same site",meta_majority,Guide only,20,20,0,,0.56125,0.08501509153952423,0.396,0.6855,,,0
+cross_donor_same_site,"Other donor, same site",seurat,Seurat,20,20,0,,0.6128499999999999,0.07854299861591067,0.372,0.7015,24.04875,1.22859375,20
+cross_donor_same_site,"Other donor, same site",harmony,Harmony,20,20,0,,0.4901750000000001,0.09277112115875626,0.367,0.66,17.7835,1.1746240234375,20
+cross_donor_same_site,"Other donor, same site",scanorama,Scanorama,20,20,0,,0.46595000000000003,0.07979148813593696,0.3185,0.6165,29.875,1.0352197265625,20
+cross_donor_same_site,"Other donor, same site",pamona,Pamona,20,20,0,,0.4077749999999999,0.0747635703225068,0.18,0.5345,85.5659,0.6229296875,20
+cross_donor_cross_site,"Other donor, other site",gpls_rank,gPLS,20,20,0,,0.396925,0.09473276471488794,0.2285,0.631,2.30075,0.3117529296875,20
+cross_donor_cross_site,"Other donor, other site",aggpca,aggrPCA (unit),20,20,0,,0.5035750000000001,0.09477997720482614,0.329,0.6275,1.9395,0.23318359375,20
+cross_donor_cross_site,"Other donor, other site",aggpca_ls,aggrPCA (LS),20,20,0,,0.5167750000000001,0.09451823480432925,0.3515,0.6425,1.9543,0.23541015625,20
+cross_donor_cross_site,"Other donor, other site",meta_majority,Guide only,20,20,0,,0.4912749999999999,0.0942426145368264,0.2815,0.6205,,,0
+cross_donor_cross_site,"Other donor, other site",seurat,Seurat,20,20,0,,0.5515,0.10222073638635373,0.3425,0.6965,23.3302,1.2872509765625,20
+cross_donor_cross_site,"Other donor, other site",harmony,Harmony,20,20,0,,0.4241499999999999,0.13511097777675016,0.18,0.683,18.722099999999998,1.2035058593749999,20
+cross_donor_cross_site,"Other donor, other site",scanorama,Scanorama,20,20,0,,0.387325,0.13329560294007411,0.1865,0.6115,32.006949999999996,1.1062890625,20
+cross_donor_cross_site,"Other donor, other site",pamona,Pamona,20,20,0,,0.3247,0.08525787508000592,0.1885,0.4725,99.08175,0.622890625,20

@@ -1,0 +1,6 @@
+"figure","method","embedding","n_cells","n_dims_used","n_rna","n_atac","all_cell_ids_in_metadata","same_cell_set","celltype_identical_to_metadata"
+"Fig. 4a","gPLS","output/final_v131/PBMC/guidedpls/germlayer/embeddings.csv",20000,4,10000,10000,TRUE,TRUE,TRUE
+"Fig. 4a","Seurat","output/PBMC/comparison/seurat/embeddings.csv",20000,30,10000,10000,TRUE,TRUE,TRUE
+"Fig. 4a","Harmony","output/PBMC/comparison/harmony/embeddings.csv",20000,30,10000,10000,TRUE,TRUE,TRUE
+"Fig. 4a","Scanorama","output/PBMC/comparison/scanorama/embeddings.csv",20000,100,10000,10000,TRUE,TRUE,TRUE
+"Fig. 4a","Pamona","output/final_v131/PBMC/pamona_full_prior/embeddings.csv",20000,30,10000,10000,TRUE,TRUE,TRUE

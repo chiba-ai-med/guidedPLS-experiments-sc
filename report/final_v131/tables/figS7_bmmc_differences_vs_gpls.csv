@@ -1,0 +1,36 @@
+scenario_class,class_label,method,method_label,reference,n_matched_scenarios,mean_difference,min_difference,max_difference,n_scenarios_method_higher,n_scenarios_method_lower
+same_cells,Same cells,aggpca,aggrPCA (unit),gpls_rank,11,-0.003136363636363644,-0.0695,0.08250000000000002,5,5
+same_cells,Same cells,aggpca_ls,aggrPCA (LS),gpls_rank,11,0.023500000000000007,-0.035499999999999976,0.10999999999999999,7,4
+same_cells,Same cells,meta_majority,Guide only,gpls_rank,11,-0.030590909090909103,-0.11150000000000004,0.07350000000000001,2,9
+same_cells,Same cells,seurat,Seurat,gpls_rank,11,0.1148181818181818,0.03649999999999998,0.25050000000000006,11,0
+same_cells,Same cells,harmony,Harmony,gpls_rank,11,-0.09672727272727273,-0.34950000000000003,0.0030000000000000027,1,10
+same_cells,Same cells,scanorama,Scanorama,gpls_rank,11,-0.10936363636363639,-0.35950000000000004,0.039999999999999925,2,9
+same_cells,Same cells,pamona,Pamona,gpls_rank,11,-0.03959090909090909,-0.15900000000000003,0.11649999999999994,3,8
+same_donor_same_site,"Same donor, same site",aggpca,aggrPCA (unit),gpls_rank,11,-0.014409090909090887,-0.0774999999999999,0.031000000000000028,5,6
+same_donor_same_site,"Same donor, same site",aggpca_ls,aggrPCA (LS),gpls_rank,11,0.020727272727272747,-0.022499999999999964,0.07550000000000001,8,3
+same_donor_same_site,"Same donor, same site",meta_majority,Guide only,gpls_rank,11,-0.032363636363636365,-0.09150000000000003,0.08900000000000008,2,9
+same_donor_same_site,"Same donor, same site",seurat,Seurat,gpls_rank,11,0.10663636363636364,0.025499999999999967,0.2015,11,0
+same_donor_same_site,"Same donor, same site",harmony,Harmony,gpls_rank,11,-0.12109090909090908,-0.3225,0.019000000000000017,1,10
+same_donor_same_site,"Same donor, same site",scanorama,Scanorama,gpls_rank,11,-0.1344090909090909,-0.29550000000000004,0.11599999999999999,1,10
+same_donor_same_site,"Same donor, same site",pamona,Pamona,gpls_rank,11,-0.04931818181818179,-0.12249999999999994,0.049000000000000044,3,8
+same_donor_cross_site,"Same donor, other site",aggpca,aggrPCA (unit),gpls_rank,8,0.08556249999999999,-0.009500000000000008,0.18699999999999994,7,1
+same_donor_cross_site,"Same donor, other site",aggpca_ls,aggrPCA (LS),gpls_rank,8,0.103875,-0.008000000000000007,0.21999999999999997,7,1
+same_donor_cross_site,"Same donor, other site",meta_majority,Guide only,gpls_rank,8,0.0810625,-0.07999999999999996,0.17500000000000004,7,1
+same_donor_cross_site,"Same donor, other site",seurat,Seurat,gpls_rank,8,0.1954375,0.057499999999999996,0.25600000000000006,8,0
+same_donor_cross_site,"Same donor, other site",harmony,Harmony,gpls_rank,8,0.04318750000000002,-0.057999999999999996,0.14150000000000001,5,3
+same_donor_cross_site,"Same donor, other site",scanorama,Scanorama,gpls_rank,8,-0.045625000000000006,-0.1995,0.08049999999999996,4,4
+same_donor_cross_site,"Same donor, other site",pamona,Pamona,gpls_rank,8,-0.068625,-0.1265,-0.009499999999999953,0,8
+cross_donor_same_site,"Other donor, same site",aggpca,aggrPCA (unit),gpls_rank,20,0.05197500000000001,-0.29350000000000004,0.28650000000000003,16,4
+cross_donor_same_site,"Other donor, same site",aggpca_ls,aggrPCA (LS),gpls_rank,20,0.1002,-0.07699999999999996,0.291,17,3
+cross_donor_same_site,"Other donor, same site",meta_majority,Guide only,gpls_rank,20,0.08275000000000002,-0.11499999999999999,0.321,15,5
+cross_donor_same_site,"Other donor, same site",seurat,Seurat,gpls_rank,20,0.13435,-0.040000000000000036,0.262,18,2
+cross_donor_same_site,"Other donor, same site",harmony,Harmony,gpls_rank,20,0.011675000000000005,-0.12949999999999995,0.28700000000000003,10,10
+cross_donor_same_site,"Other donor, same site",scanorama,Scanorama,gpls_rank,20,-0.012549999999999995,-0.32199999999999995,0.20550000000000002,9,11
+cross_donor_same_site,"Other donor, same site",pamona,Pamona,gpls_rank,20,-0.070725,-0.21400000000000002,0.006500000000000006,2,18
+cross_donor_cross_site,"Other donor, other site",aggpca,aggrPCA (unit),gpls_rank,20,0.10665,-0.22799999999999998,0.2899999999999999,18,2
+cross_donor_cross_site,"Other donor, other site",aggpca_ls,aggrPCA (LS),gpls_rank,20,0.11984999999999997,-0.2535,0.32599999999999996,18,2
+cross_donor_cross_site,"Other donor, other site",meta_majority,Guide only,gpls_rank,20,0.09435,-0.34950000000000003,0.392,15,5
+cross_donor_cross_site,"Other donor, other site",seurat,Seurat,gpls_rank,20,0.154575,-0.029000000000000026,0.3135,19,1
+cross_donor_cross_site,"Other donor, other site",harmony,Harmony,gpls_rank,20,0.02722500000000001,-0.17350000000000004,0.2735,13,7
+cross_donor_cross_site,"Other donor, other site",scanorama,Scanorama,gpls_rank,20,-0.0096,-0.31400000000000006,0.2859999999999999,9,11
+cross_donor_cross_site,"Other donor, other site",pamona,Pamona,gpls_rank,20,-0.07222500000000001,-0.23100000000000004,0.0865,4,16

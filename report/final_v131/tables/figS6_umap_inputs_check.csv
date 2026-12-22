@@ -1,0 +1,5 @@
+"figure","method","embedding","n_cells","n_dims_used","n_rna","n_atac","all_cell_ids_in_metadata","same_cell_set"
+"Fig. S6","gPLS","output/final_v131/Organogenesis/guidedpls/stage/embeddings.csv",19977,2,10000,9977,TRUE,TRUE
+"Fig. S6","Seurat","output/Organogenesis/comparison/seurat/embeddings.csv",19977,30,10000,9977,TRUE,TRUE
+"Fig. S6","Harmony","output/Organogenesis/comparison/harmony/embeddings.csv",19977,30,10000,9977,TRUE,TRUE
+"Fig. S6","Scanorama","output/Organogenesis/comparison/scanorama/embeddings.csv",19977,100,10000,9977,TRUE,TRUE

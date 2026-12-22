@@ -6,6 +6,14 @@ Run 2026-12-08; Metadata-aggregated PCA added and guided CCA dropped from the co
 1,898 + 677 + 846 Snakemake jobs, 0 failures; 1,218 (scenario, guide, method) evaluations in the active tables
 (plus 77 archived `gcca` evaluations from 2026-12-08, see §0); seed 42 everywhere.
 
+> **Update 2026-12-22.** The numbers in this file are the 2026-12-08/09 runs (guidedPLS 1.2.0, dense-SVD solver;
+> guided-PLS with all K returned components unless a row says `gpls_rank`). Since then: (i) the guided-PLS and
+> aggregated-PCA conditions were recomputed with guidedPLS 1.3.1 (QR solver) — `report/v1.3.1/summary.md`;
+> (ii) Pamona was run on all 10,000 + 10,000 PBMC nuclei — `pamona_full/`; (iii) the figures and numbers given to
+> the manuscript use guided-PLS with the valid components only — `docs/final_revision_v131.md`,
+> `report/final_v131/tables/`. Statements below that are superseded are marked "[2026-12-22: …]"; the original
+> values are kept because they describe the earlier run conditions.
+
 Accuracy = kNN label transfer (k = 11), RNA → ATAC unless stated. "±" = SD across scenarios;
 brackets = bootstrap 95 % CI.
 
@@ -47,7 +55,7 @@ brackets = bootstrap 95 % CI.
 | B. Metadata-only, per-modality PCA, Metadata-aggregated PCA baselines | **done** (PBMC + all BMMC scenarios) | `meta_majority`, `centroid`, `pca`, `pca_procrustes`, `aggpca`, `aggpca_ls` |
 | Metadata-guided CCA | run on 2026-12-08, **dropped from the comparison** | see §0; results kept, not extended |
 | Multi-block PLS | not run | see §0 |
-| C. Pamona | **done, actually run** (Pamona 0.1.0, unmodified) | PBMC: 3,000-cell subsample per modality (O(n²) memory / O(n³) time); BMMC: all 2,000 + 2,000 cells in each of 70 scenarios. Not run on the full 10,000 PBMC nuclei. |
+| C. Pamona | **done, actually run** (Pamona 0.1.0, unmodified) | PBMC: 3,000-cell subsample per modality (O(n²) memory / O(n³) time); BMMC: all 2,000 + 2,000 cells in each of 70 scenarios. Not run on the full 10,000 PBMC nuclei as of 2026-12-08. [2026-12-22: run on all 10,000 + 10,000 nuclei: 0.679 with the guide prior, 0.600 without; 1,595 s and 19.8 GB for the embedding step — `pamona_full/`.] |
 | D. Granularity / imbalance / rank | **done** | PBMC 6 granularities, BMMC 4 granularities × 2 scenarios; balanced and modality-mismatched PBMC; class-sum / √n / mean variants |
 | GAM + guided-PLS (`gpls_gam`) | done, exploratory | no benefit (§3, §4) |
 | Second PBMC donor | not done | would need a 3.5 GB fragment file, a new GAM and an independent annotation; BMMC gives 8 usable donors (11 libraries, 4 sites) with consistent labels instead |
@@ -61,7 +69,7 @@ brackets = bootstrap 95 % CI.
   frequent reference cell type inside each guide class already gives **0.566**; guided-PLS gives 0.616
   (existing result, reproduced exactly from the existing embeddings; a fresh `guidedPLS()` run gives 0.614).
   `plot/Figures/paper_takeaway.md` point 6 quotes ≈ 0.30 for the guide-only level; that figure is not
-  reproduced by this baseline and should be corrected.
+  reproduced by this baseline and should be corrected. [2026-12-22: corrected in `paper_takeaway.md`.]
 - `guidedPLS()` returns I components for I guide classes but the guided matrix has rank I − 1. The 5th PBMC
   component has singular value ~1e-11 × the first and is an arbitrary direction (two runs correlate at 0.82).
   Using the 4 non-null components gives **0.644** [0.635, 0.653] instead of 0.614 [0.604, 0.624].
@@ -115,6 +123,8 @@ Reading:
   in isolation) and about 1/5 of the memory (0.55–0.83 GB vs 3.7 GB).
 - **Pamona with the same guide as prior is clearly better than guided-PLS on PBMC** (0.767 vs 0.629 on the
   same cells), at 155 s for 3,000 cells and with cubic scaling. Without the prior it is at the guide-only level.
+  [2026-12-22: on all 10,000 + 10,000 nuclei Pamona with the prior is 0.679 [0.669, 0.688] against 0.644 for
+  guided-PLS (valid components); without the prior 0.600. The 3,000-nuclei values above are a separate, smaller run.]
 - Harmony and Scanorama are strongly direction-dependent (0.32 / 0.48 vs 0.85 / 0.84); the manuscript's
   single-direction numbers understate them.
 
@@ -183,7 +193,10 @@ Reading:
 - **Metadata-aggregated PCA (LS) is at least as accurate as guided-PLS in every scenario class and 10–12 points
   better across libraries / donors**, where it stays at or slightly above the guide-only baseline while
   guided-PLS falls below it. Its loss when the reference library changes (−0.08 to −0.15) is about half that of
-  guided-PLS. It runs in ~6 s and ~0.2 GB per scenario (guided-PLS: ~80 s, ~2.5 GB). Seurat remains better
+  guided-PLS. It runs in ~6 s and ~0.2 GB per scenario (guided-PLS: ~80 s, ~2.5 GB; both are job times of the
+  2026-12-08 run under parallel load, guided-PLS with the dense-SVD solver of guidedPLS 1.2.0). [2026-12-22: with the
+  QR solver of guidedPLS 1.3.1 the guided-PLS job takes ~2.3 s and ~0.3 GB (aggregated PCA ~2.0 s, ~0.2 GB; fit
+  function alone 0.23 s vs 0.10 s), so the cost difference between the two no longer holds.] Seurat remains better
   RNA→ATAC in all classes; ATAC→RNA aggregated PCA is ahead of Seurat in the two other-donor classes
   (0.635 / 0.575 vs 0.549 / 0.443).
 - Post-processing (2 × 2, mean RNA→ATAC over the five classes in the order of the table above):
@@ -280,7 +293,7 @@ Imbalance, PBMC g5 (class sizes T 5,137 / Myeloid 3,544 / B 839 / NK 457 / Other
 - One seed (42) for subsampling; variability is across batches / donor pairs and bootstrap over cells, not over seeds.
 - Evaluation labels are RNA-derived (PBMC) or author-annotated from both modalities (BMMC); every guide except
   PBMC "RNA clusters" is a coarsening of the evaluation label.
-- Pamona on PBMC is a 3,000-cell subsample; its internal seed is hard-coded (666). BMMC baselines use the authors'
+- Pamona on PBMC is a 3,000-cell subsample in the tables of this file [2026-12-22: a run on all nuclei exists, `pamona_full/`]; its internal seed is hard-coded (666). BMMC baselines use the authors'
   gene-activity matrix rather than a Signac GAM.
 - Guided CCA (archived, §0) was on whitened 30-PC spaces, not the package's `sumcor = TRUE` path (dense p × p, infeasible here).
 - Headline rows use raw scores for aggregated PCA and per-modality z-scored scores for guided-PLS (each as in
@@ -303,7 +316,7 @@ Imbalance, PBMC g5 (class sizes T 5,137 / Myeloid 3,544 / B 839 / NK 457 / Other
 - **Metadata-aggregated PCA:** as in the simulations, equal to or better than guided-PLS on real data — on par on
   PBMC, +0.10 to +0.12 across libraries / donors on BMMC, at a fraction of the cost. The manuscript cannot present
   guided-PLS as more accurate than this simpler baseline; this needs an explicit position in the text.
-- **R2 (Pamona):** run, with the guide as prior. Better than guided-PLS on PBMC (0.767 vs 0.629, same 3,000 cells),
+- **R2 (Pamona):** run, with the guide as prior. Better than guided-PLS on PBMC (0.767 vs 0.629, same 3,000 cells; [2026-12-22] 0.679 vs 0.644 on all 10,000 nuclei),
   worse on cross-library BMMC; cubic cost.
 - **R2 (definition of C, class-size normalisation):** the implementation uses class sums of row-standardised cells;
   rank is I − 1; effect of mean / √n normalisation quantified (§5).

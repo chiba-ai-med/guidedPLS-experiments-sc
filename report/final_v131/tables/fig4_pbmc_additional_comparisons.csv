@@ -1,0 +1,9 @@
+comparison,method_key,n_components,accuracy,acc_lo,acc_hi,n_atac,direction,source,note
+"Guide only (majority cell type per guide category, no features)",meta_majority,0,0.566,0.5559975,0.5754,10000,RNA->ATAC,report/v1.3.1/revision/tables/all_metrics.csv,
+"aggrPCA, unit projection",aggpca,4,0.6114,0.6021,0.6207050000000001,10000,RNA->ATAC,report/v1.3.1/revision/tables/all_metrics.csv,
+"aggrPCA, LS projection",aggpca_ls,4,0.6334,0.6241,0.6425,10000,RNA->ATAC,report/v1.3.1/revision/tables/all_metrics.csv,
+"guided-PLS, valid components (revision run, same inputs)",gpls_rank,4,0.6439,0.6347975,0.6531,10000,RNA->ATAC,report/v1.3.1/revision/tables/all_metrics.csv,
+"guided-PLS, all 5 components (1.3.1 QR, container; not used)",gpls,5,0.6095,0.5996975,0.6188025,10000,RNA->ATAC,report/v1.3.1/revision/tables/all_metrics.csv,
+"Pamona without prior, all 10,000 + 10,000 nuclei",pamona_noprior,30,0.6002,0.5909,0.609705,10000,RNA->ATAC,report/revision/pamona_full/pamona_noprior_metrics.csv,
+"Seurat, kNN (k = 11) in its CCA embedding instead of TransferData",seurat (embknn),30,0.8515,0.8445,0.8585025000000001,10000,RNA->ATAC,report/v1.3.1/revision/tables/all_metrics.csv,kept as a separate result; the figure shows TransferData
+"guided-PLS on the ATAC gene activity matrix, valid components","gpls_gam, r = 4",4,0.5459,,,10000,RNA->ATAC,report/v1.3.1/revision/tables/dims_sweep.csv,"first r components of the dims sweep, r = number with d_i/d_1 > 1e-8; no CI computed for this truncation"

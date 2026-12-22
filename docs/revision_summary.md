@@ -1,6 +1,8 @@
 # 査読対応サマリ(single-cell ベンチマーク、BIOINF-2026-2613)
 
 最終確認日: 2026-12-09。数値はすべて `report/revision/tables/*.csv` から取ったもの。
+
+> **2026-12-22 追記**: 本ファイルの数値は 12/8〜9 の実行分(guidedPLS 1.2.0・SVD ソルバー、`gpls_rank` と明記しない限り全 K 成分)。その後、(1) guidedPLS 1.3.1(QR)での再計算、(2) Pamona の PBMC 全数実行、(3) 有効成分に統一した最終図表を追加した。論文に渡す図表と数値は `docs/final_revision_v131.md` を参照。以下で置き換わった記述には「[12/22: …]」を付け、元の値は当時の実行条件の記録として残してある。
 詳細は `report/revision/RESULTS.md`(結果)、`report/revision/DESIGN.md`(設計と監査)、
 `report/revision/RESPONSE_DRAFT.md`(Response to Reviewers の英語案と内部メモ)。
 
@@ -12,7 +14,7 @@
 |---|---|---|
 | A. ドナー評価 | 既存の PBMC ベンチマークは単一ドナー・同一核。別ライブラリ・別ドナーでの性能を測る | 完了(BMMC、70 シナリオ) |
 | B. metadata-only / Metadata-aggregated PCA baseline | guide だけで得られる精度と、より単純な guide 利用法との差を測る | 完了(PBMC + BMMC 全シナリオ) |
-| C. Pamona | 査読者指定の競合手法を実際に実行して比較する | 完了(PBMC は 3,000 細胞サブセット、BMMC は全 70 シナリオ) |
+| C. Pamona | 査読者指定の競合手法を実際に実行して比較する | 完了(PBMC は 3,000 細胞サブセット、BMMC は全 70 シナリオ)[12/22: PBMC 全 10,000 核でも実行済み] |
 | D. 粒度・rank・クラス不均衡 | guide のカテゴリ数と class size の影響を測る | 完了 |
 
 共通条件:
@@ -92,7 +94,7 @@ PBMC の追加シナリオ: `PBMC_balanced`(各 guide クラスを 457 細胞以
 
 - `guidedPLS()` は I クラスに対して I 成分を返すが、行列の rank は I−1。最後の成分は特異値が先頭の約 1e-11 倍で、方向は任意(2 回の実行間の相関 0.82)。
 - 既存の評価は RNA→ATAC の一方向のみだった。
-- `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ約 0.30」は、この baseline(0.566)では再現されない(未修正)。
+- `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ約 0.30」は、この baseline(0.566)では再現されない。[12/22: 修正済み]
 
 ## 4. Pamona との比較
 
@@ -118,7 +120,7 @@ BMMC(全 2,000 + 2,000 核、シナリオ平均):
 
 - PBMC では、同じ guide を prior に使う Pamona が guided-PLS を約 14 ポイント上回る。prior なしでは guide のみと同水準。
 - BMMC では逆に、Pamona は全クラスで guided-PLS を下回り、別ライブラリ条件では比較した手法の中で最も低い。
-- Pamona は 3,000 細胞で 155 秒。メモリは細胞数の 2 乗、時間は 3 乗で増えるため PBMC 全細胞では実行していない。内部の乱数 seed は 666 に固定されている。
+- Pamona は 3,000 細胞で 155 秒。メモリは細胞数の 2 乗、時間は 3 乗で増えるため、12/9 時点では PBMC 全細胞で実行していなかった。[12/22: 全 10,000 + 10,000 核で実行。prior あり 0.679 [0.669, 0.688]、prior なし 0.600、埋め込み計算に 1,595 秒・19.8 GB。]内部の乱数 seed は 666 に固定されている。
 
 ## 5. ドナー評価(BMMC)の結果
 
@@ -156,7 +158,7 @@ guide のみとの差(`gpls_rank − meta_majority`): 同一細胞 +0.031 [−0.
 - 同じドナーの別施設(−0.16)と別ドナーの同施設(−0.18)で低下幅がほぼ同じ。低下はドナーの違いだけでなく、ライブラリ・施設・細胞組成の違いによる。これらは分離できていない。
 - Seurat は RNA→ATAC で全クラス最上位。ATAC→RNA では別ドナーの 2 クラスで aggpca_ls が Seurat を上回る(0.635 / 0.575 対 0.549 / 0.443)。
 - balanced accuracy では guided-PLS は全クラスで guide のみ以上(例: 別ドナー・別施設 0.305 対 0.297)。`meta_majority` は guide クラスごとに 1 細胞型しか予測しないため。
-- 計算コスト(70 シナリオ平均): aggregated PCA は 1 シナリオ約 6 秒・0.2 GB、guided-PLS は約 80 秒・2.5 GB、Pamona は約 93 秒・0.7 GB、Seurat は約 25 秒・1.2 GB。
+- 計算コスト(70 シナリオ平均、12/8 の並列実行時のジョブ時間、guided-PLS は 1.2.0 の SVD ソルバー)[12/22: 1.3.1 の QR ソルバーでは guided-PLS は約 2.3 秒・0.3 GB、aggregated PCA は約 2.0 秒・0.2 GB で、両者の差はなくなった]: aggregated PCA は 1 シナリオ約 6 秒・0.2 GB、guided-PLS は約 80 秒・2.5 GB、Pamona は約 93 秒・0.7 GB、Seurat は約 25 秒・1.2 GB。
 
 ## 6. 感度解析の結果
 
@@ -236,7 +238,7 @@ BMMC(`BMMC_paired_s1d1`、3 / 6 / 10 / 22 クラス): gpls 0.373 / 0.658 / 0.803
 - ドナー効果は細胞組成・ライブラリ効果と交絡している。シナリオは batch を共有し独立ではない。
 - 使用ドナーは 8 人(データセットの 10 人のうち)。
 - seed は 42 のみ。ばらつきは batch・ドナー対の間と細胞の bootstrap によるもので、seed 間ではない。
-- Pamona の PBMC は 3,000 細胞サブセット。
+- Pamona の PBMC は 3,000 細胞サブセット。[12/22: 全数の結果あり、`report/revision/pamona_full/`]
 - BMMC の baseline は著者提供の gene activity を使用(Signac で再計算していない)。
 - 主要な表は、aggregated PCA が生スコア、guided-PLS が z-score(それぞれの元の pipeline どおり)。残りの組合せは `RESULTS.md` §4 と `all_metrics.csv` にある。
 - 12/9 実行分(`gpls_raw` など)の計算時間は並列負荷で膨らんでいる。
@@ -289,7 +291,7 @@ BMMC(`BMMC_paired_s1d1`、3 / 6 / 10 / 22 クラス): gpls 0.373 / 0.658 / 0.803
 
 - **guided-PLS の位置づけ(著者判断)**: Metadata-aggregated PCA が同等以上かつ軽量という結果に対し、本文と Response 1.1 / 1.8 でどう位置づけるか。aggregated PCA に対する guided-PLS 固有の利点を示すデータは、このリポジトリにはない。
 - null 成分を除く扱い(`gpls_rank`)を本文に採用するかの判断。
-- `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ約 0.30」の修正(0.566 と合わない)。
+- ~~`plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ約 0.30」の修正(0.566 と合わない)。~~ [12/22: 修正済み]
 - Response 1.2 で引用している sim の数値を、投稿前に sim リポジトリの表と照合する。
 - 査読コメント番号と図表番号の確定、掲載用の図の整形、alt-text、Zenodo DOI。
 - 任意: 複数 seed での反復(約 1.5 時間 / seed)、Pamona の PBMC 全細胞実行。どちらも実施していない。

@@ -82,16 +82,16 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 
 - 解析 A〜D は完了・push 済 (commit `4e85d06`、Metadata-aggregated PCA 追加は後続 commit)。内部目標 2026-12-17、再投稿予定 2027-01-13。
 - 主な結果 (詳細は `report/revision/RESULTS.md`):
-  - PBMC は単一ドナー・同一核。guide のみの多数決 baseline が 0.566、gPLS 0.614 (null 成分を除くと 0.644)、Pamona (guide prior, 3,000 細胞) 0.767、Seurat 0.867。
+  - PBMC は単一ドナー・同一核。guide のみの多数決 baseline が 0.566、gPLS 0.614 (null 成分を除くと 0.644)、Pamona (guide prior, 3,000 細胞) 0.767 [12/22: 全 10,000 核では 0.679]、Seurat 0.867。
   - BMMC: 同一ライブラリ内では gPLS 0.65 で guide のみ (0.62) をわずかに上回るが、別ライブラリ (別施設 / 別ドナー) では 0.40〜0.48 に落ち、guide のみ (0.49〜0.56) を下回る。Seurat は全条件で上。
   - `guidedPLS()` は I クラスに対し I 成分を返すが rank は I−1 (最後の成分は任意方向)。class sum 集約のため大クラスが支配的。
 - 比較方針の変更 (2026-12-09, sim での追加実験を受けて): guided-CCA は比較対象から除外 (既存の `gcca` 結果とコードは保存、追加作業はしない)。`gcca` は `workflow/revision.smk` のどの手法リストにも入っておらず (`ARCHIVED`)、`revision` / `revision_runs` では実行されない。12/8 実行分は `output/revision/runs/*/*/gcca*` にそのまま残し、数値は `report/revision/tables/archive/gcca_*.csv` に内部記録として分離 (比較表・図には含めない)。12/9 の再実行では gcca は走っていない (出力・ログとも 12/8 のまま)。`gcca` を手法リストに戻さないこと。Multi-block PLS は実施しない。**Metadata-aggregated PCA (`aggpca`, `aggpca_ls`) を追加** — sim の `fit_aggpca()` と同じ定式化 (数値一致を確認)。
   - 後処理を揃えた 2×2 (生スコア / モダリティ別 z-score) も実施 (`gpls_raw`, `aggpca_ls_z`)。どちらの後処理でも aggpca_ls ≥ gPLS。z-score なしの gPLS は全条件で guide のみを下回る。
   - Response to Reviewers の英語案と内部メモ: `report/revision/RESPONSE_DRAFT.md`。
-  - 結果: PBMC では gPLS と同等 (aggpca_ls 0.633 vs gpls_rank 0.644、逆方向・balanced accuracy・FOSCTTM は aggpca が上)。BMMC の別ライブラリ条件では aggpca_ls が gPLS より +0.10〜0.12 高く、guide のみと同等以上。計算時間は BMMC で約 1/13 (約 6 秒 対 約 80 秒 / シナリオ)。PBMC の時間は並列負荷下の記録値で目安のみ。
+  - 結果: PBMC では gPLS と同等 (aggpca_ls 0.633 vs gpls_rank 0.644、逆方向・balanced accuracy・FOSCTTM は aggpca が上)。BMMC の別ライブラリ条件では aggpca_ls が gPLS より +0.10〜0.12 高く、guide のみと同等以上。計算時間は BMMC で約 1/13 (約 6 秒 対 約 80 秒 / シナリオ) — これは 1.2.0 の SVD ソルバーでの値。1.3.1 の QR では両者とも約 2 秒で差はない。PBMC の時間は並列負荷下の記録値で目安のみ。
 - 残作業 (解析ではなく判断・執筆):
   - 本文 / Response の主張の調整 (支持されるのは「feature link 不要」まで。「高精度」は不可、Metadata-aggregated PCA が同等以上かつ軽量である点への立場表明が必要)。
-  - `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ ~0.30」は 0.566 と合わないので要修正 (未修正)。
+  - `plot/Figures/paper_takeaway.md` 第 6 項の「guide のみ ~0.30」は 0.566 と合わない → 2026-12-22 修正済み。
   - null 成分を除く扱い (`gpls_rank`) を本文に採用するかの判断。
   - Zenodo DOI、図の alt-text。
   - 必要なら複数 seed での再実行 (現状 seed 42 のみ、約 1.5 時間 / seed)。
@@ -102,7 +102,14 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 - `workflow/v131.smk` (target `v131_runs`, `v131`)。コンテナ `ghcr.io/rikenbit/guidedpls:e6c1678` を `--use-singularity` で使用。出力は `output/v1.3.1/` と `report/v1.3.1/` のみ、旧結果 (`output/revision/`, `report/revision/`) は不変。
 - まとめは `report/v1.3.1/summary.md`、**報告事項と判断待ちの点は `report/v1.3.1/REPORT_NOTES.md`**。全成分を使う `gpls` / `gpls_gam` / 通常解析は null 成分の任意方向のため値が変わる (PBMC gpls 0.6141 → 0.6095)。`gpls_rank` と aggregated PCA は不変。
 - 旧結果の guidedPLS は 1.2.0 (ログに記録なし、推定)。
-- QR の実測: fit 関数 PBMC 27 倍 / BMMC 117 倍。上の「aggpca は計算時間 約 1/13」は QR では成り立たない (未修正、判断待ち)。
+- QR の実測: fit 関数 PBMC 27 倍 / BMMC 117 倍。上の「aggpca は計算時間 約 1/13」は QR では成り立たない (2026-12-22 に各文書へ注記済み)。
+
+## 最終図表: Fig. 4・S6・S7 (2026-12-22)
+
+- 図番号: **PBMC = Fig. 4、Organogenesis = Fig. S6、BMMC = Fig. S7** (旧 `Fig3*` ファイルは現 Fig. 4 に相当)。まとめは **`docs/final_revision_v131.md`**、図の一覧は `plot/Figures/figure_index.md` 冒頭。
+- guided-PLS は有効成分のみ (d_i/d_1 > 1e-8。PBMC 5 中 4、Organogenesis stage 3 中 2)。採用値: PBMC 0.6439、Organogenesis germ-layer 0.2668、BMMC 条件別平均 0.649 / 0.650 / 0.478 / 0.479 / 0.397。全成分の値 (0.610〜0.616、0.280) と 70 件中央値 0.515 は使わない。
+- コード: `src/final_rank_utils.R`、`src/final_gpls_rank.R`、`src/final_tables.py`、`src/final_figures.R`、`workflow/final_timing.sh`、テスト `tests/`。出力は `output/final_v131/`、表は `report/final_v131/tables/`。Snakemake には未組み込み (直接実行)。
+- 時間・メモリは測定範囲が揃っていない (gPLS は 3 回中央値、比較手法は 6/1 の 1 回、Pamona は埋め込みのみ)。速度の順位や倍率は書かない。
 
 ## 論文上の位置づけ (2026-12-22, 著者確認)
 

@@ -25,14 +25,15 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 > The number of components is K − 1 for K metadata categories for all methods.
 >
 > On the PBMC multiome data (broad-lineage guide, 5 categories; 11 cell types evaluated), label-transfer accuracy
-> (RNA → ATAC, k = 11) was 0.566 for the guide-only predictor, 0.614 for guided-PLS as originally reported
-> (0.644 when the numerically null K-th component is removed, see our response on the rank of the guided matrix),
+> (RNA → ATAC, k = 11) was 0.566 for the guide-only predictor, 0.644 for guided-PLS (K − 1 components; the
+> originally reported value with the numerically null K-th component was 0.616, see our response on the rank of the guided matrix),
 > 0.611 for Metadata-aggregated PCA and 0.633 for Metadata-aggregated PCA (LS). In the reverse direction
 > (ATAC → RNA) the values were 0.590 (guided-PLS), 0.656 and 0.639 (aggregated PCA and its LS variant).
 > On the bone-marrow multiome data used for the cross-donor analysis (below), Metadata-aggregated PCA (LS) was
 > more accurate than guided-PLS in every setting, by 0.02 when both modalities came from the same library and by
-> 0.10–0.12 when they came from different libraries or donors (bootstrap 95% confidence intervals of the paired
-> differences exclude zero), at roughly one tenth of the run time.
+> 0.10–0.12 when they came from different libraries or donors (higher in 7 of 8, 17 of 20 and 18 of 20 scenario
+> pairs; the scenarios share donors and sites, so we report these counts and no test). With the QR-based solver
+> both methods take about 2 s per scenario.
 >
 > We therefore no longer claim that guided-PLS is more accurate than simpler metadata-driven baselines. The
 > revised manuscript reports these baselines next to guided-PLS in [Figure X / Table X], states that a large part
@@ -95,12 +96,13 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 
 > We ran Pamona (v0.1.0, unmodified) on the same preprocessed data (30 principal components per modality),
 > supplying the same metadata as its prior (disagreement matrix; γ = 0.5 for cell pairs sharing a category), and
-> also without a prior. Because Pamona needs dense n × n matrices and scales cubically, on PBMC it was run on a
-> random subset of 3,000 cells per modality, and all other methods were re-evaluated on the same cells. On this
-> subset Pamona with the metadata prior reached 0.767 [0.751, 0.782], higher than guided-PLS (0.629) and lower
-> than Seurat (0.835); without the prior it was 0.571. On the bone-marrow scenarios (2,000 cells per modality,
+> also without a prior. On all 10,000 + 10,000 PBMC nuclei Pamona with the metadata prior reached 0.679
+> [0.669, 0.688], higher than guided-PLS (0.644) and lower than Seurat (0.867); without the prior it was 0.600.
+> Pamona needs dense n × n matrices: the embedding step alone took 1,595 s and 19.8 GB, against 47 s and 2.8 GB
+> for the whole guided-PLS job. (On an earlier random subset of 3,000 cells per modality the values were 0.767
+> for Pamona with the prior, 0.629 for guided-PLS and 0.835 for Seurat.) On the bone-marrow scenarios (2,000 cells per modality,
 > no subsampling) Pamona with the prior was comparable to guided-PLS within a library (0.60–0.61 vs 0.65) and
-> lower across libraries (0.41 / 0.41 / 0.33 vs 0.48 / 0.48 / 0.40). Run time was 155 s for 3,000 cells.
+> lower across libraries (0.41 / 0.41 / 0.33 vs 0.48 / 0.48 / 0.40).
 
 ### 1.6 Metadata granularity, rank and class imbalance [Reviewer 1; Reviewer 2: class-size normalisation]
 
@@ -133,7 +135,7 @@ before submission. Reviewer / comment numbers in brackets are to be confirmed ag
 ### 1.8 Why use guided-PLS rather than Seurat [Reviewer 3]
 
 > Seurat's anchor-based transfer, which uses a gene-activity matrix to link ATAC peaks to genes, was more
-> accurate than guided-PLS in all single-cell settings we tested (e.g. 0.867 vs 0.614 on PBMC). We do not claim
+> accurate than guided-PLS in all single-cell settings we tested (e.g. 0.867 vs 0.644 on PBMC). We do not claim
 > otherwise. Guided-PLS addresses the case in which no feature correspondence between the modalities is
 > available or reliable and only sample-level metadata are shared; it requires neither a gene-activity model nor
 > matched samples. [TO BE ALIGNED WITH THE FINAL POSITIONING — see Part 2, item 1.]
