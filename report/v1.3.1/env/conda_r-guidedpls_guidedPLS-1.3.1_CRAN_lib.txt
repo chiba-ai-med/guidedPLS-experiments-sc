@@ -1,0 +1,44 @@
+警告メッセージ:
+パッケージ ‘Matrix’ はバージョン 4.5.3 の R の下で造られました 
+$Version
+[1] "1.3.1"
+
+$Repository
+[1] "CRAN"
+
+$`Date/Publication`
+[1] "2026-12-17 08:00:24 UTC"
+
+$Packaged
+[1] "2026-12-17 05:48:05 UTC; koki"
+
+$Built
+[1] "R 4.5.1; ; 2026-12-22 03:44:42 UTC; unix"
+
+[1] "/home/koki/dev/guidedPLS-experiments-sc/envs/Rlib-guidedPLS-1.3.1/guidedPLS"
+R version 4.5.1 (2025-06-13)
+Platform: x86_64-conda-linux-gnu
+Running under: Ubuntu 22.04.5 LTS
+
+Matrix products: default
+BLAS/LAPACK: /home/koki/anaconda3/envs/r-guidedpls/lib/libopenblasp-r0.3.30.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=ja_JP.UTF-8       LC_NUMERIC=C              
+ [3] LC_TIME=ja_JP.UTF-8        LC_COLLATE=ja_JP.UTF-8    
+ [5] LC_MONETARY=ja_JP.UTF-8    LC_MESSAGES=ja_JP.UTF-8   
+ [7] LC_PAPER=ja_JP.UTF-8       LC_NAME=C                 
+ [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+[11] LC_MEASUREMENT=ja_JP.UTF-8 LC_IDENTIFICATION=C       
+
+time zone: Asia/Tokyo
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] guidedPLS_1.3.1 Matrix_1.7-5   
+
+loaded via a namespace (and not attached):
+[1] compiler_4.5.1 grid_4.5.1     irlba_2.3.7    lattice_0.22-9

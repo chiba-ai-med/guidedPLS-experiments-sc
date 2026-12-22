@@ -1,0 +1,12 @@
+table,rows_old,rows_new,columns_identical,identical,key_unique,rows_unmatched,row_order_identical,n_cells_changed,max_abs_change
+A_aggpca_vs_gpls.csv,180,180,True,False,True,0,True,207,3.0
+A_donor_paired_diff.csv,167,167,True,False,True,0,True,93,3.0
+A_donor_summary.csv,77,77,True,False,True,0,True,284,0.04170870436546048
+A_method_vs_metadata_only.csv,70,70,True,False,True,0,True,36,2.0
+B_pbmc_methods.csv,32,32,True,False,True,0,False,38,0.0232
+D_granularity.csv,148,148,True,False,True,0,True,90,0.06629999999999997
+D_imbalance.csv,30,30,True,False,True,0,True,20,0.05030000000000001
+all_metrics.csv,1218,1218,True,False,True,0,True,2964,0.1394291336473314
+dims_sweep.csv,8847,8847,True,False,True,0,True,335,0.10100000000000003
+rank_spectrum.csv,1629,1629,True,True,True,0,True,0,0.0
+scenarios.csv,73,73,True,True,True,0,True,0,0.0

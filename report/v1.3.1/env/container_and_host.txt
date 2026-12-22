@@ -1,0 +1,10 @@
+image: docker://ghcr.io/rikenbit/guidedpls:e6c1678 (tag = commit e6c1678 of rikenbit/guidedPLS, release v1.3.1)
+manifest digest (ghcr, 2026-12-22): sha256:626548fb773f7388dbf5249093dd9fce12ac194a200a81c8ee2dd80e5bc05409
+SIF built by singularity 3.8.6 from that image: sha256 25fafc70785faf5c43e4df79ea0e732e87e9c67334556fa1a0b6b89875a67c13
+used as: sandbox directory unpacked from that SIF with unsquashfs (envs/sif/guidedpls_e6c1678_sandbox, not in git)
+singularity 3.8.6 (conda) for all container jobs of the re-computation (finished 13:04 JST); see summary.md for the change of the shared snakemake env at 13:03
+8.10.0
+python 3.11.13 sklearn 1.8.0 numpy 2.4.3 pandas 3.0.2
+32
+model name	: Intel(R) Xeon(R) Gold 6226R CPU @ 2.90GHz
+Mem:              93           8          31           0          53          83

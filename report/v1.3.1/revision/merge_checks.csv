@@ -1,0 +1,14 @@
+check,value
+old_rows,1218
+new_rows,1218
+duplicate_keys_new,0
+keys_only_old,0
+keys_only_new,0
+recomputed_keys,666
+untouched_keys,552
+untouched_rows_identical,True
+columns_identical,True
+nonfinite_pattern_identical,True
+nonfinite_cells_recomputed_old,7854
+nonfinite_cells_recomputed_new,7854
+recomputed_keys_with_any_metric_change,156

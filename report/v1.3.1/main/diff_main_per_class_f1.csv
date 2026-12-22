@@ -1,0 +1,291 @@
+"dataset","method","celltype","f1_old","f1_new"
+"PBMC","guidedpls_germlayer","B Naive",0.911483253588517,0.913017396520696
+"PBMC","guidedpls_germlayer","CD14 Mono",0.853328883697647,0.844933635480738
+"PBMC","guidedpls_germlayer","CD16 Mono",0.0612244897959184,0.00775193798449612
+"PBMC","guidedpls_germlayer","CD4 T Memory",0.50595690747782,0.518950437317784
+"PBMC","guidedpls_germlayer","CD4 T Naive",0.354945968412303,0.299065420560748
+"PBMC","guidedpls_germlayer","CD8 T Memory",0.638560989319843,0.640325392213829
+"PBMC","guidedpls_germlayer","CD8 T Naive",0.435087719298246,0.387243735763098
+"PBMC","guidedpls_germlayer","cDC",0.304,0.272251308900524
+"PBMC","guidedpls_germlayer","NK",0.705882352941177,0.70074812967581
+"PBMC","guidedpls_germlayer","pDC",0.038961038961039,0.10738255033557
+"PBMC","guidedpls_germlayer","Platelet",0,0.148148148148148
+"PBMC","harmony","B Naive",0.549208534067447,0.549208534067447
+"PBMC","harmony","CD14 Mono",0.612494341330919,0.612494341330919
+"PBMC","harmony","CD16 Mono",0,0
+"PBMC","harmony","CD4 T Memory",0.120380147835269,0.120380147835269
+"PBMC","harmony","CD4 T Naive",0.120873539867953,0.120873539867953
+"PBMC","harmony","CD8 T Memory",0.111392405063291,0.111392405063291
+"PBMC","harmony","CD8 T Naive",0.227863777089783,0.227863777089783
+"PBMC","harmony","cDC",0,0
+"PBMC","harmony","NK",0.162471395881007,0.162471395881007
+"PBMC","harmony","pDC",0.630952380952381,0.630952380952381
+"PBMC","harmony","Platelet",0.25,0.25
+"PBMC","scanorama","B Naive",0.321874399846361,0.321874399846361
+"PBMC","scanorama","CD14 Mono",0.861780619773733,0.861780619773733
+"PBMC","scanorama","CD16 Mono",0,0
+"PBMC","scanorama","CD4 T Memory",0.288110508140109,0.288110508140109
+"PBMC","scanorama","CD4 T Naive",0.176171654432524,0.176171654432524
+"PBMC","scanorama","CD8 T Memory",0.214202561117579,0.214202561117579
+"PBMC","scanorama","CD8 T Naive",0.345908299477655,0.345908299477655
+"PBMC","scanorama","cDC",0,0
+"PBMC","scanorama","NK",0.522792022792023,0.522792022792023
+"PBMC","scanorama","pDC",0.8125,0.8125
+"PBMC","scanorama","Platelet",0.383561643835616,0.383561643835616
+"PBMC","seurat","B Naive",0.934823091247672,0.934823091247672
+"PBMC","seurat","CD14 Mono",0.914644789666608,0.914644789666608
+"PBMC","seurat","CD16 Mono",0.748648648648649,0.748648648648649
+"PBMC","seurat","CD4 T Memory",0.847457627118644,0.847457627118644
+"PBMC","seurat","CD4 T Naive",0.790683420165492,0.790683420165492
+"PBMC","seurat","CD8 T Memory",0.847605224963715,0.847605224963715
+"PBMC","seurat","CD8 T Naive",0.888252148997135,0.888252148997135
+"PBMC","seurat","cDC",0.763313609467456,0.763313609467456
+"PBMC","seurat","NK",0.853242320819113,0.853242320819113
+"PBMC","seurat","pDC",0.93953488372093,0.93953488372093
+"PBMC","seurat","Platelet",0.956521739130435,0.956521739130435
+"Organogenesis","guidedpls_germlayer","Amniochorionic mesoderm A",0.036697247706422,0.0171673819742489
+"Organogenesis","guidedpls_germlayer","Amniochorionic mesoderm B",0.0402684563758389,0.0368098159509202
+"Organogenesis","guidedpls_germlayer","Cardiomyocytes",0,0
+"Organogenesis","guidedpls_germlayer","Chondrocyte and osteoblast progenitors",0.373385012919897,0.3437876960193
+"Organogenesis","guidedpls_germlayer","Di/telencephalon",0.0301659125188537,0.0622568093385214
+"Organogenesis","guidedpls_germlayer","Early chondrocytes",0.0373831775700935,0.0176991150442478
+"Organogenesis","guidedpls_germlayer","Endothelium",0.112565445026178,0.123989218328841
+"Organogenesis","guidedpls_germlayer","Extraembryonic mesoderm",0.0108991825613079,0.0146520146520147
+"Organogenesis","guidedpls_germlayer","Extraembryonic visceral endoderm",0,0
+"Organogenesis","guidedpls_germlayer","First heart field",0,0
+"Organogenesis","guidedpls_germlayer","floor plate",0,0
+"Organogenesis","guidedpls_germlayer","Forebrain/midbrain",0.0234604105571848,0.00451977401129944
+"Organogenesis","guidedpls_germlayer","Gut",0.16,0.16
+"Organogenesis","guidedpls_germlayer","Hepatocytes",0,0
+"Organogenesis","guidedpls_germlayer","Hindbrain",0.151658767772512,0.21566401816118
+"Organogenesis","guidedpls_germlayer","Intermediate mesoderm",0,0.0186915887850467
+"Organogenesis","guidedpls_germlayer","Limb mesenchyme progenitors",0.135838150289017,0.133116883116883
+"Organogenesis","guidedpls_germlayer","Megakaryocytes",0,0
+"Organogenesis","guidedpls_germlayer","Mesencephalon/MHB",0.0371935756551141,0.0193548387096774
+"Organogenesis","guidedpls_germlayer","Mesenchymal stromal cells",0,0
+"Organogenesis","guidedpls_germlayer","Neural crest",0,0
+"Organogenesis","guidedpls_germlayer","Neural crest (PNS glia)",0.0424966799468791,0.0307692307692308
+"Organogenesis","guidedpls_germlayer","Neural crest (PNS neurons)",0,0
+"Organogenesis","guidedpls_germlayer","Neuromesodermal progenitors",0.00795228628230616,0.00772200772200772
+"Organogenesis","guidedpls_germlayer","Neuron progenitor cells",0,0
+"Organogenesis","guidedpls_germlayer","Osteoblast progenitors A",0.0181818181818182,0.0170940170940171
+"Organogenesis","guidedpls_germlayer","Osteoblast progenitors B",0.0334128878281623,0.0633608815426997
+"Organogenesis","guidedpls_germlayer","Paraxial mesoderm",0,0
+"Organogenesis","guidedpls_germlayer","Paraxial mesoderm A",0,0
+"Organogenesis","guidedpls_germlayer","Placodal area",0,0.0909090909090909
+"Organogenesis","guidedpls_germlayer","Pre-epidermal keratinocytes",0.626086956521739,0.595194085027726
+"Organogenesis","guidedpls_germlayer","Primitive erythroid cells",0,0
+"Organogenesis","guidedpls_germlayer","Retinal primordium",0,0
+"Organogenesis","guidedpls_germlayer","Roof plate",0,0
+"Organogenesis","guidedpls_germlayer","Skeletal muscle progenitors",0.0136752136752137,0.0373134328358209
+"Organogenesis","guidedpls_germlayer","Somatic mesoderm",0.0145985401459854,0.00522193211488251
+"Organogenesis","guidedpls_germlayer","Spinal cord",0,0
+"Organogenesis","guidedpls_germlayer","Spinal cord (dorsal)",0.00595238095238095,0.0167064439140811
+"Organogenesis","guidedpls_germlayer","Spinal cord (ventral)",0.0244755244755245,0.00993377483443709
+"Organogenesis","guidedpls_germlayer","Splanchnic mesoderm",0.0345679012345679,0.036979969183359
+"Organogenesis","guidedpls_germlayer","White blood cells",0,0
+"Organogenesis","guidedpls_stage","Amniochorionic mesoderm A",0,0
+"Organogenesis","guidedpls_stage","Amniochorionic mesoderm B",0.030188679245283,0.0220994475138122
+"Organogenesis","guidedpls_stage","Cardiomyocytes",0,0
+"Organogenesis","guidedpls_stage","Chondrocyte and osteoblast progenitors",0.0208588957055215,0.00950441276306857
+"Organogenesis","guidedpls_stage","Di/telencephalon",0,0.00188857412653447
+"Organogenesis","guidedpls_stage","Early chondrocytes",0.00442477876106195,0.00515463917525773
+"Organogenesis","guidedpls_stage","Endothelium",0.121951219512195,0.119273984442524
+"Organogenesis","guidedpls_stage","Extraembryonic mesoderm",0.0162162162162162,0.0119760479041916
+"Organogenesis","guidedpls_stage","Extraembryonic visceral endoderm",0,0
+"Organogenesis","guidedpls_stage","First heart field",0,0
+"Organogenesis","guidedpls_stage","floor plate",0,0
+"Organogenesis","guidedpls_stage","Forebrain/midbrain",0.0794590025359256,0.0919786096256685
+"Organogenesis","guidedpls_stage","Gut",0,0
+"Organogenesis","guidedpls_stage","Hepatocytes",0,0
+"Organogenesis","guidedpls_stage","Hindbrain",0.027027027027027,0.042713567839196
+"Organogenesis","guidedpls_stage","Intermediate mesoderm",0,0
+"Organogenesis","guidedpls_stage","Limb mesenchyme progenitors",0.0805555555555556,0.0695652173913043
+"Organogenesis","guidedpls_stage","Megakaryocytes",0,0
+"Organogenesis","guidedpls_stage","Mesencephalon/MHB",0,0
+"Organogenesis","guidedpls_stage","Mesenchymal stromal cells",0,0
+"Organogenesis","guidedpls_stage","Neural crest",0.0559006211180124,0.0487804878048781
+"Organogenesis","guidedpls_stage","Neural crest (PNS glia)",0,0
+"Organogenesis","guidedpls_stage","Neural crest (PNS neurons)",0,0
+"Organogenesis","guidedpls_stage","Neuromesodermal progenitors",0.0487804878048781,0.043360433604336
+"Organogenesis","guidedpls_stage","Neuron progenitor cells",0.00280898876404494,0.00229621125143513
+"Organogenesis","guidedpls_stage","Osteoblast progenitors A",0.00564971751412429,0.00581395348837209
+"Organogenesis","guidedpls_stage","Osteoblast progenitors B",0.0106666666666667,0.016973125884017
+"Organogenesis","guidedpls_stage","Paraxial mesoderm",0,0
+"Organogenesis","guidedpls_stage","Paraxial mesoderm A",0,0
+"Organogenesis","guidedpls_stage","Placodal area",0,0
+"Organogenesis","guidedpls_stage","Pre-epidermal keratinocytes",0.0232558139534884,0.0279329608938547
+"Organogenesis","guidedpls_stage","Primitive erythroid cells",0,0
+"Organogenesis","guidedpls_stage","Retinal primordium",0,0
+"Organogenesis","guidedpls_stage","Roof plate",0,0
+"Organogenesis","guidedpls_stage","Skeletal muscle progenitors",0.0175438596491228,0.00684931506849315
+"Organogenesis","guidedpls_stage","Somatic mesoderm",0.0051413881748072,0
+"Organogenesis","guidedpls_stage","Spinal cord",0.0786749482401656,0.138504155124654
+"Organogenesis","guidedpls_stage","Spinal cord (dorsal)",0,0
+"Organogenesis","guidedpls_stage","Spinal cord (ventral)",0.0103270223752151,0
+"Organogenesis","guidedpls_stage","Splanchnic mesoderm",0.0224719101123595,0.0291026677445432
+"Organogenesis","guidedpls_stage","White blood cells",0,0
+"Organogenesis","guidedpls_stage_germlayer","Amniochorionic mesoderm A",0,0.0128205128205128
+"Organogenesis","guidedpls_stage_germlayer","Amniochorionic mesoderm B",0,0
+"Organogenesis","guidedpls_stage_germlayer","Cardiomyocytes",0,0
+"Organogenesis","guidedpls_stage_germlayer","Chondrocyte and osteoblast progenitors",0.401062416998672,0.420348058902276
+"Organogenesis","guidedpls_stage_germlayer","Di/telencephalon",0.247535596933187,0.220871327254306
+"Organogenesis","guidedpls_stage_germlayer","Early chondrocytes",0.0482758620689655,0.0283687943262411
+"Organogenesis","guidedpls_stage_germlayer","Endothelium",0.00347826086956522,0
+"Organogenesis","guidedpls_stage_germlayer","Extraembryonic mesoderm",0.00806451612903226,0.020066889632107
+"Organogenesis","guidedpls_stage_germlayer","Extraembryonic visceral endoderm",0,0
+"Organogenesis","guidedpls_stage_germlayer","First heart field",0,0
+"Organogenesis","guidedpls_stage_germlayer","floor plate",0,0
+"Organogenesis","guidedpls_stage_germlayer","Forebrain/midbrain",0.506935687263556,0.4859228362878
+"Organogenesis","guidedpls_stage_germlayer","Gut",0.388888888888889,0.26
+"Organogenesis","guidedpls_stage_germlayer","Hepatocytes",0,0
+"Organogenesis","guidedpls_stage_germlayer","Hindbrain",0.333640552995392,0.277131782945736
+"Organogenesis","guidedpls_stage_germlayer","Intermediate mesoderm",0.0119047619047619,0
+"Organogenesis","guidedpls_stage_germlayer","Limb mesenchyme progenitors",0.468669527896996,0.435224386113463
+"Organogenesis","guidedpls_stage_germlayer","Megakaryocytes",0,0
+"Organogenesis","guidedpls_stage_germlayer","Mesencephalon/MHB",0.0822622107969152,0.0792079207920792
+"Organogenesis","guidedpls_stage_germlayer","Mesenchymal stromal cells",0.00189393939393939,0.00192307692307692
+"Organogenesis","guidedpls_stage_germlayer","Neural crest",0.0293577981651376,0.02
+"Organogenesis","guidedpls_stage_germlayer","Neural crest (PNS glia)",0.0220183486238532,0.0873493975903614
+"Organogenesis","guidedpls_stage_germlayer","Neural crest (PNS neurons)",0.025974025974026,0
+"Organogenesis","guidedpls_stage_germlayer","Neuromesodermal progenitors",0.17910447761194,0.42020202020202
+"Organogenesis","guidedpls_stage_germlayer","Neuron progenitor cells",0.146086956521739,0.0575815738963532
+"Organogenesis","guidedpls_stage_germlayer","Osteoblast progenitors A",0.0277777777777778,0.0197530864197531
+"Organogenesis","guidedpls_stage_germlayer","Osteoblast progenitors B",0.168674698795181,0.129341317365269
+"Organogenesis","guidedpls_stage_germlayer","Paraxial mesoderm",0,0
+"Organogenesis","guidedpls_stage_germlayer","Paraxial mesoderm A",0.0396039603960396,0.0548885077186964
+"Organogenesis","guidedpls_stage_germlayer","Placodal area",0,0
+"Organogenesis","guidedpls_stage_germlayer","Pre-epidermal keratinocytes",0.719710669077758,0.671844660194175
+"Organogenesis","guidedpls_stage_germlayer","Primitive erythroid cells",0,0
+"Organogenesis","guidedpls_stage_germlayer","Retinal primordium",0,0
+"Organogenesis","guidedpls_stage_germlayer","Roof plate",0,0
+"Organogenesis","guidedpls_stage_germlayer","Skeletal muscle progenitors",0.0608,0.049618320610687
+"Organogenesis","guidedpls_stage_germlayer","Somatic mesoderm",0.00710479573712256,0
+"Organogenesis","guidedpls_stage_germlayer","Spinal cord",0.373660030627871,0.155339805825243
+"Organogenesis","guidedpls_stage_germlayer","Spinal cord (dorsal)",0.0492957746478873,0.0727272727272727
+"Organogenesis","guidedpls_stage_germlayer","Spinal cord (ventral)",0.0184162062615101,0.0160642570281124
+"Organogenesis","guidedpls_stage_germlayer","Splanchnic mesoderm",0.0216216216216216,0.0187074829931973
+"Organogenesis","guidedpls_stage_germlayer","White blood cells",0,0
+"Organogenesis","harmony","Amniochorionic mesoderm A",0.318681318681319,0.318681318681319
+"Organogenesis","harmony","Amniochorionic mesoderm B",0.016260162601626,0.016260162601626
+"Organogenesis","harmony","Cardiomyocytes",0,0
+"Organogenesis","harmony","Chondrocyte and osteoblast progenitors",0.0247592847317744,0.0247592847317744
+"Organogenesis","harmony","Di/telencephalon",0.118811881188119,0.118811881188119
+"Organogenesis","harmony","Early chondrocytes",0.0208333333333333,0.0208333333333333
+"Organogenesis","harmony","Endothelium",0.851363236587511,0.851363236587511
+"Organogenesis","harmony","Extraembryonic mesoderm",0.0119760479041916,0.0119760479041916
+"Organogenesis","harmony","Extraembryonic visceral endoderm",0.623931623931624,0.623931623931624
+"Organogenesis","harmony","First heart field",0.355731225296443,0.355731225296443
+"Organogenesis","harmony","floor plate",0,0
+"Organogenesis","harmony","Forebrain/midbrain",0,0
+"Organogenesis","harmony","Gut",0.0135746606334842,0.0135746606334842
+"Organogenesis","harmony","Hepatocytes",0,0
+"Organogenesis","harmony","Hindbrain",0.0566448801742919,0.0566448801742919
+"Organogenesis","harmony","Intermediate mesoderm",0,0
+"Organogenesis","harmony","Limb mesenchyme progenitors",0.0637813211845103,0.0637813211845103
+"Organogenesis","harmony","Megakaryocytes",0,0
+"Organogenesis","harmony","Mesencephalon/MHB",0.0641711229946524,0.0641711229946524
+"Organogenesis","harmony","Mesenchymal stromal cells",0.00788954635108481,0.00788954635108481
+"Organogenesis","harmony","Neural crest",0,0
+"Organogenesis","harmony","Neural crest (PNS glia)",0.0563380281690141,0.0563380281690141
+"Organogenesis","harmony","Neural crest (PNS neurons)",0.045045045045045,0.045045045045045
+"Organogenesis","harmony","Neuromesodermal progenitors",0,0
+"Organogenesis","harmony","Neuron progenitor cells",0.118210862619808,0.118210862619808
+"Organogenesis","harmony","Osteoblast progenitors A",0.00643086816720257,0.00643086816720257
+"Organogenesis","harmony","Osteoblast progenitors B",0.00377358490566038,0.00377358490566038
+"Organogenesis","harmony","Paraxial mesoderm",0,0
+"Organogenesis","harmony","Paraxial mesoderm A",0,0
+"Organogenesis","harmony","Placodal area",0,0
+"Organogenesis","harmony","Pre-epidermal keratinocytes",0.176991150442478,0.176991150442478
+"Organogenesis","harmony","Primitive erythroid cells",0.978468899521531,0.978468899521531
+"Organogenesis","harmony","Retinal primordium",0,0
+"Organogenesis","harmony","Roof plate",0.0175438596491228,0.0175438596491228
+"Organogenesis","harmony","Skeletal muscle progenitors",0.0297029702970297,0.0297029702970297
+"Organogenesis","harmony","Somatic mesoderm",0,0
+"Organogenesis","harmony","Spinal cord",0,0
+"Organogenesis","harmony","Spinal cord (dorsal)",0.0717131474103586,0.0717131474103586
+"Organogenesis","harmony","Spinal cord (ventral)",0.0168421052631579,0.0168421052631579
+"Organogenesis","harmony","Splanchnic mesoderm",0.0299625468164794,0.0299625468164794
+"Organogenesis","harmony","White blood cells",0.84297520661157,0.84297520661157
+"Organogenesis","scanorama","Amniochorionic mesoderm A",0.252199413489736,0.252199413489736
+"Organogenesis","scanorama","Amniochorionic mesoderm B",0.185714285714286,0.185714285714286
+"Organogenesis","scanorama","Cardiomyocytes",0.0970873786407767,0.0970873786407767
+"Organogenesis","scanorama","Chondrocyte and osteoblast progenitors",0.352852852852853,0.352852852852853
+"Organogenesis","scanorama","Di/telencephalon",0.297326203208556,0.297326203208556
+"Organogenesis","scanorama","Early chondrocytes",0.187725631768953,0.187725631768953
+"Organogenesis","scanorama","Endothelium",0.902173913043478,0.902173913043478
+"Organogenesis","scanorama","Extraembryonic mesoderm",0,0
+"Organogenesis","scanorama","Extraembryonic visceral endoderm",0.481927710843373,0.481927710843373
+"Organogenesis","scanorama","First heart field",0.101010101010101,0.101010101010101
+"Organogenesis","scanorama","floor plate",0,0
+"Organogenesis","scanorama","Forebrain/midbrain",0.0897435897435897,0.0897435897435897
+"Organogenesis","scanorama","Gut",0.253521126760563,0.253521126760563
+"Organogenesis","scanorama","Hepatocytes",0.0341880341880342,0.0341880341880342
+"Organogenesis","scanorama","Hindbrain",0.175487465181058,0.175487465181058
+"Organogenesis","scanorama","Intermediate mesoderm",0.0408163265306122,0.0408163265306122
+"Organogenesis","scanorama","Limb mesenchyme progenitors",0.115107913669065,0.115107913669065
+"Organogenesis","scanorama","Megakaryocytes",0,0
+"Organogenesis","scanorama","Mesencephalon/MHB",0.174454828660436,0.174454828660436
+"Organogenesis","scanorama","Mesenchymal stromal cells",0.00593471810089021,0.00593471810089021
+"Organogenesis","scanorama","Neural crest",0,0
+"Organogenesis","scanorama","Neural crest (PNS glia)",0.370192307692308,0.370192307692308
+"Organogenesis","scanorama","Neural crest (PNS neurons)",0.753424657534247,0.753424657534247
+"Organogenesis","scanorama","Neuromesodermal progenitors",0.019047619047619,0.019047619047619
+"Organogenesis","scanorama","Neuron progenitor cells",0.494736842105263,0.494736842105263
+"Organogenesis","scanorama","Osteoblast progenitors A",0.335731414868106,0.335731414868106
+"Organogenesis","scanorama","Osteoblast progenitors B",0.0667903525046382,0.0667903525046382
+"Organogenesis","scanorama","Paraxial mesoderm",0,0
+"Organogenesis","scanorama","Paraxial mesoderm A",0.0593220338983051,0.0593220338983051
+"Organogenesis","scanorama","Placodal area",0.0869565217391304,0.0869565217391304
+"Organogenesis","scanorama","Pre-epidermal keratinocytes",0.271099744245524,0.271099744245524
+"Organogenesis","scanorama","Primitive erythroid cells",0.830662020905923,0.830662020905923
+"Organogenesis","scanorama","Retinal primordium",0.00891364902506964,0.00891364902506964
+"Organogenesis","scanorama","Roof plate",0.16,0.16
+"Organogenesis","scanorama","Skeletal muscle progenitors",0.0568181818181818,0.0568181818181818
+"Organogenesis","scanorama","Somatic mesoderm",0.00554016620498615,0.00554016620498615
+"Organogenesis","scanorama","Spinal cord",0.0233918128654971,0.0233918128654971
+"Organogenesis","scanorama","Spinal cord (dorsal)",0.239700374531835,0.239700374531835
+"Organogenesis","scanorama","Spinal cord (ventral)",0.314529914529915,0.314529914529915
+"Organogenesis","scanorama","Splanchnic mesoderm",0.113082039911308,0.113082039911308
+"Organogenesis","scanorama","White blood cells",0.398467432950192,0.398467432950192
+"Organogenesis","seurat","Amniochorionic mesoderm A",0.561702127659575,0.561702127659575
+"Organogenesis","seurat","Amniochorionic mesoderm B",0.386740331491713,0.386740331491713
+"Organogenesis","seurat","Cardiomyocytes",0,0
+"Organogenesis","seurat","Chondrocyte and osteoblast progenitors",0.451555555555556,0.451555555555556
+"Organogenesis","seurat","Di/telencephalon",0.357746478873239,0.357746478873239
+"Organogenesis","seurat","Early chondrocytes",0.206521739130435,0.206521739130435
+"Organogenesis","seurat","Endothelium",0.859335038363171,0.859335038363171
+"Organogenesis","seurat","Extraembryonic mesoderm",0.469208211143695,0.469208211143695
+"Organogenesis","seurat","Extraembryonic visceral endoderm",0.447204968944099,0.447204968944099
+"Organogenesis","seurat","First heart field",0.451127819548872,0.451127819548872
+"Organogenesis","seurat","floor plate",0,0
+"Organogenesis","seurat","Forebrain/midbrain",0.588401697312588,0.588401697312588
+"Organogenesis","seurat","Gut",0.300884955752212,0.300884955752212
+"Organogenesis","seurat","Hepatocytes",0.181818181818182,0.181818181818182
+"Organogenesis","seurat","Hindbrain",0.44529262086514,0.44529262086514
+"Organogenesis","seurat","Intermediate mesoderm",0.0188679245283019,0.0188679245283019
+"Organogenesis","seurat","Limb mesenchyme progenitors",0.741398446170921,0.741398446170921
+"Organogenesis","seurat","Megakaryocytes",0,0
+"Organogenesis","seurat","Mesencephalon/MHB",0.299741602067183,0.299741602067183
+"Organogenesis","seurat","Mesenchymal stromal cells",0.086317722681359,0.086317722681359
+"Organogenesis","seurat","Neural crest",0.5546875,0.5546875
+"Organogenesis","seurat","Neural crest (PNS glia)",0.64957264957265,0.64957264957265
+"Organogenesis","seurat","Neural crest (PNS neurons)",0.855172413793103,0.855172413793103
+"Organogenesis","seurat","Neuromesodermal progenitors",0.48780487804878,0.48780487804878
+"Organogenesis","seurat","Neuron progenitor cells",0.582914572864322,0.582914572864322
+"Organogenesis","seurat","Osteoblast progenitors A",0.52064631956912,0.52064631956912
+"Organogenesis","seurat","Osteoblast progenitors B",0.514492753623188,0.514492753623188
+"Organogenesis","seurat","Paraxial mesoderm",0,0
+"Organogenesis","seurat","Paraxial mesoderm A",0.235017626321974,0.235017626321974
+"Organogenesis","seurat","Placodal area",0.127272727272727,0.127272727272727
+"Organogenesis","seurat","Pre-epidermal keratinocytes",0.613226452905812,0.613226452905812
+"Organogenesis","seurat","Primitive erythroid cells",0.934093789607098,0.934093789607098
+"Organogenesis","seurat","Retinal primordium",0,0
+"Organogenesis","seurat","Roof plate",0,0
+"Organogenesis","seurat","Skeletal muscle progenitors",0.508474576271186,0.508474576271186
+"Organogenesis","seurat","Somatic mesoderm",0.235537190082645,0.235537190082645
+"Organogenesis","seurat","Spinal cord",0.519867549668874,0.519867549668874
+"Organogenesis","seurat","Spinal cord (dorsal)",0.483516483516484,0.483516483516484
+"Organogenesis","seurat","Spinal cord (ventral)",0.525423728813559,0.525423728813559
+"Organogenesis","seurat","Splanchnic mesoderm",0.204494382022472,0.204494382022472
+"Organogenesis","seurat","White blood cells",0.870967741935484,0.870967741935484

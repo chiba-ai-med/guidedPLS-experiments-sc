@@ -97,6 +97,12 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
   - 必要なら複数 seed での再実行 (現状 seed 42 のみ、約 1.5 時間 / seed)。
 - 未コミットのまま残してあるもの (査読対応とは無関係、触っていない): `plot/Figures/supplementary/PBMC/SuppFigS3〜S5` の変更、`src/fix_pbmc_gpls_titles.R`。
 
+## guidedPLS 1.3.1 での差分再計算 (2026-12-22)
+
+- `workflow/v131.smk` (target `v131_runs`, `v131`)。コンテナ `ghcr.io/rikenbit/guidedpls:e6c1678` を `--use-singularity` で使用。出力は `output/v1.3.1/` と `report/v1.3.1/` のみ、旧結果 (`output/revision/`, `report/revision/`) は不変。
+- まとめは `report/v1.3.1/summary.md`。全成分を使う `gpls` / `gpls_gam` / 通常解析は null 成分の任意方向のため値が変わる (PBMC gpls 0.6141 → 0.6095)。`gpls_rank` と aggregated PCA は不変。
+- 旧結果の guidedPLS は 1.2.0 (ログに記録なし、推定)。
+
 ## 開発上の注意
 
 - 論文用に厳選した図は `plot/Figures/` に手動でコピーする予定 (まだ空)。`output/**/figures/` の自動生成図と区別する。

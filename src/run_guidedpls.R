@@ -9,7 +9,6 @@
 # =============================================================================
 
 suppressPackageStartupMessages({
-  library(guidedPLS)
   library(RANN)
   library(Matrix)
 })
@@ -24,9 +23,19 @@ out_labels    <- args[6]
 out_rdata     <- args[7]
 r_dim         <- as.integer(args[8])
 k_nn          <- as.integer(args[9])
+# Optional 10th argument (guidedPLS 1.3.1 re-computation): an .rds written by
+# src/v131_main_fit.R holding a guidedPLS() result fitted elsewhere (container with
+# guidedPLS 1.3.1, solver = "qr"). Without it the script behaves exactly as before.
+fit_rds       <- if (length(args) >= 10) args[10] else NA
 
 cat("=== guided-PLS execution ===\n")
-cat(sprintf("guidedPLS version: %s\n", as.character(packageVersion("guidedPLS"))))
+if (is.na(fit_rds)) {
+  suppressPackageStartupMessages(library(guidedPLS))
+  cat(sprintf("guidedPLS version: %s\n", as.character(packageVersion("guidedPLS"))))
+} else {
+  fit <- readRDS(fit_rds)
+  cat(sprintf("guidedPLS version: %s (precomputed fit, solver = %s, %s)\n", fit$guidedPLS_version, fit$solver, fit_rds))
+}
 
 # --- 1. データ読み込み (X1, X2 は sparse, guidedPLS v1.2.0+ がそのまま受理) ---
 cat("Loading data ...\n")
@@ -45,6 +54,7 @@ cat(sprintf("Y1: %d x %d\n", nrow(Y1), ncol(Y1)))
 cat(sprintf("Y2: %d x %d\n", nrow(Y2), ncol(Y2)))
 
 # --- 2. guided-PLS 実行 ---
+if (is.na(fit_rds)) {
 cat("Running guidedPLS ...\n")
 out <- guidedPLS(
   X1 = X1,
@@ -54,6 +64,11 @@ out <- guidedPLS(
   cortest = FALSE,
   verbose = TRUE
 )
+} else {
+  out <- fit$out
+  stopifnot(nrow(out$scoreX1) == nrow(X1), nrow(out$scoreX2) == nrow(X2),
+            nrow(out$loadingYX1) == ncol(X1), nrow(out$loadingYX2) == ncol(X2))
+}
 
 # --- 3. kNNWarping ---
 cat("Running kNNWarping ...\n")
