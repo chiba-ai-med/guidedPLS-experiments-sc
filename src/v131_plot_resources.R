@@ -9,7 +9,7 @@
 #   BMMC: median over the revision jobs that have all four methods (run in
 #     parallel with other jobs, so only comparable within the panel).
 # Usage: Rscript src/v131_plot_resources.R
-# BMMC also gets the kNN accuracy panel (median over the same jobs).
+# Accuracy panels: PBMC cell type, Organogenesis germ layer, BMMC median over the same jobs.
 # Writes plot/Figures/**/*_v1.3.1.png and report/v1.3.1/figures/resource_values.csv
 # =============================================================================
 suppressPackageStartupMessages({ library(ggplot2); library(RColorBrewer) })
@@ -58,7 +58,18 @@ for (ds in names(all)) {
   ggsave(paste0(out[[ds]], "_time_v1.3.1.png"), mk_bar(all[[ds]], "time_sec", "Wall time (s)", "%.0f s"), width = 8, height = 6, dpi = 150, bg = "transparent")
   ggsave(paste0(out[[ds]], "_memory_v1.3.1.png"), mk_bar(all[[ds]], "mem_gb", "Peak memory (GB)", "%.1f GB"), width = 8, height = 6, dpi = 150, bg = "transparent")
 }
+# PBMC: cell-type accuracy from the 1.3.1 evaluation table (baseline rows are the old values, unchanged)
+mt <- read.csv("output/v1.3.1/main/PBMC/evaluation/metrics.csv")
+acc_of <- function(m) { x <- mt[mt$method == m, ]; if ("metric" %in% names(x)) x$value[x$metric == "accuracy"] else x$accuracy }
+all$PBMC$accuracy <- sapply(c("guidedpls_germlayer", "seurat", "harmony", "scanorama"), acc_of)
+# Organogenesis: germ-layer accuracy, same rule as src/build_org_fig4.R (gPLS guide = stage)
+rna <- read.csv("output/Organogenesis/preprocess/rna_metadata.csv"); atac <- read.csv("output/Organogenesis/preprocess/atac_metadata.csv")
+ct2gl <- with(rna, tapply(germ_layer, celltype, function(v) names(sort(table(v), decreasing = TRUE))[1]))
+pp <- c(gPLS = "output/v1.3.1/main/Organogenesis/guidedpls/stage/predicted_labels.csv", Seurat = "output/Organogenesis/comparison/seurat/predicted_labels.csv",
+        Harmony = "output/Organogenesis/comparison/harmony/predicted_labels.csv", Scanorama = "output/Organogenesis/comparison/scanorama/predicted_labels.csv")
+all$Organogenesis$accuracy <- sapply(pp, function(f) mean(ct2gl[read.csv(f)$predicted_celltype] == atac$Germ.layer, na.rm = TRUE))
+ggsave(paste0(out$PBMC, "_accuracy_v1.3.1.png"), mk_bar(all$PBMC, "accuracy", "kNN accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
+ggsave(paste0(out$Organogenesis, "_accuracy_v1.3.1.png"), mk_bar(all$Organogenesis, "accuracy", "Germ-layer accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
 ggsave(paste0(out$BMMC, "_accuracy_v1.3.1.png"), mk_bar(all$BMMC, "accuracy", "kNN accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
 dir.create("report/v1.3.1/figures", showWarnings = FALSE)
-for (ds in c("PBMC", "Organogenesis")) all[[ds]]$accuracy <- NA   # accuracy panels of these datasets are not redrawn here
 res <- do.call(rbind, all); write.csv(res, "report/v1.3.1/figures/resource_values.csv", row.names = FALSE); print(res, digits = 4)

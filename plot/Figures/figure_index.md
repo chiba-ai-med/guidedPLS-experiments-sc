@@ -76,6 +76,8 @@ Time and memory panels redrawn with gPLS = guidedPLS 1.3.1 (QR solver). Same sty
 | `supplementary/Organogenesis/SuppFigS6_organogenesis_method_memory_v1.3.1.png` | supplementary | Organogenesis peak memory: gPLS 2.2 GB, Seurat 8.3, Harmony 7.4, Scanorama 6.5 |
 | `supplementary/BMMC/SuppFig_bmmc_method_time_v1.3.1.png` | supplementary (no number assigned yet) | BMMC wall time, median of 70 revision jobs: gPLS 2.3 s, Seurat 24 s, Harmony 18 s, Scanorama 31 s |
 | `supplementary/BMMC/SuppFig_bmmc_method_memory_v1.3.1.png` | supplementary | BMMC peak memory, median of 70 jobs: gPLS 0.31 GB, Seurat 1.25, Harmony 1.20, Scanorama 1.06 |
+| `main/Fig3B_pbmc_method_accuracy_v1.3.1.png` | main (replaces B1) | PBMC cell-type kNN accuracy: gPLS 0.610 (v1.2.0: 0.616), Seurat 0.867, Harmony 0.317, Scanorama 0.476 |
+| `supplementary/Organogenesis/SuppFigS6_organogenesis_method_accuracy_v1.3.1.png` | supplementary | Organogenesis germ-layer accuracy (gPLS guide = stage, rule of `src/build_org_fig4.R`): gPLS 0.280 (v1.2.0: 0.271), Seurat 0.482, Harmony 0.226, Scanorama 0.296 |
 | `supplementary/BMMC/SuppFig_bmmc_method_accuracy_v1.3.1.png` | supplementary | BMMC kNN accuracy (RNA labels → ATAC cells, k = 11, guide g6), median of the same 70 jobs: gPLS 0.515, Seurat 0.665, Harmony 0.499, Scanorama 0.464 |
 
 How the values were measured:
@@ -85,7 +87,8 @@ How the values were measured:
 - PBMC / Organogenesis gPLS: the unmodified `src/run_guidedpls.R` (read `.mtx`, fit, label transfer, write) as one process with the guidedPLS 1.3.1 library, 1 thread, median of 3 runs with `/usr/bin/time` (`output/v1.3.1/main/timing/sequential_job_times.csv`). About 45 s (PBMC) of the 49 s is reading the `.mtx` files; the fit takes 1.2-1.5 s. The machine was not idle (load 4-5 from another session).
 - PBMC / Organogenesis baselines: the existing Snakemake `benchmark:` files (`output/{dataset}/benchmark/`), not re-run. The gPLS memory is the true peak from `/usr/bin/time`; the baselines are Snakemake's sampled `max_rss`.
 - BMMC: Snakemake `benchmark:` values of the revision jobs (embedding step only, evaluation excluded), run in parallel with other jobs. gPLS from the 1.3.1 run, baselines from the 2026-12-08/09 run. Comparable only roughly.
-- The accuracy panels and UMAPs are still the v1.2.0 versions (gPLS PBMC accuracy 0.616; with 1.3.1 QR it is 0.610, see `report/v1.3.1/summary.md`).
+- PBMC / Organogenesis accuracy: gPLS from the 1.3.1 container run (`output/v1.3.1/main/`), baselines from the existing predictions. These gPLS values use all components and move with the solver and the BLAS build (see `report/v1.3.1/summary.md`).
+- The UMAPs, per-class F1 heatmaps, alluvial plots and confusion matrices are still the v1.2.0 versions.
 
 ## Notes on supplementary curation
 
