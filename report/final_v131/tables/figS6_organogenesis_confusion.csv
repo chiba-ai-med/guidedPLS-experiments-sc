@@ -1,0 +1,241 @@
+method,mapping,true,predicted,n
+gPLS,old,Endoderm,Endoderm,0
+gPLS,old,Endoderm,ExE embryo,0
+gPLS,old,Endoderm,Mesoderm,12
+gPLS,old,Endoderm,Neuroectoderm,35
+gPLS,old,Endoderm,Surface ectoderm,1
+gPLS,old,Endoderm,Unknown,20
+gPLS,old,ExE embryo,Endoderm,0
+gPLS,old,ExE embryo,ExE embryo,0
+gPLS,old,ExE embryo,Mesoderm,58
+gPLS,old,ExE embryo,Neuroectoderm,20
+gPLS,old,ExE embryo,Surface ectoderm,15
+gPLS,old,ExE embryo,Unknown,27
+gPLS,old,Mesoderm,Endoderm,5
+gPLS,old,Mesoderm,ExE embryo,0
+gPLS,old,Mesoderm,Mesoderm,1976
+gPLS,old,Mesoderm,Neuroectoderm,806
+gPLS,old,Mesoderm,Surface ectoderm,442
+gPLS,old,Mesoderm,Unknown,3258
+gPLS,old,Neuroectoderm,Endoderm,11
+gPLS,old,Neuroectoderm,ExE embryo,0
+gPLS,old,Neuroectoderm,Mesoderm,1538
+gPLS,old,Neuroectoderm,Neuroectoderm,670
+gPLS,old,Neuroectoderm,Surface ectoderm,119
+gPLS,old,Neuroectoderm,Unknown,642
+gPLS,old,Surface ectoderm,Endoderm,0
+gPLS,old,Surface ectoderm,ExE embryo,0
+gPLS,old,Surface ectoderm,Mesoderm,85
+gPLS,old,Surface ectoderm,Neuroectoderm,29
+gPLS,old,Surface ectoderm,Surface ectoderm,16
+gPLS,old,Surface ectoderm,Unknown,192
+gPLS,new,Endoderm,Endoderm,0
+gPLS,new,Endoderm,ExE embryo,0
+gPLS,new,Endoderm,Mesoderm,28
+gPLS,new,Endoderm,Neuroectoderm,38
+gPLS,new,Endoderm,Surface ectoderm,2
+gPLS,new,Endoderm,Unknown,0
+gPLS,new,ExE embryo,Endoderm,0
+gPLS,new,ExE embryo,ExE embryo,0
+gPLS,new,ExE embryo,Mesoderm,74
+gPLS,new,ExE embryo,Neuroectoderm,23
+gPLS,new,ExE embryo,Surface ectoderm,23
+gPLS,new,ExE embryo,Unknown,0
+gPLS,new,Mesoderm,Endoderm,75
+gPLS,new,Mesoderm,ExE embryo,0
+gPLS,new,Mesoderm,Mesoderm,3420
+gPLS,new,Mesoderm,Neuroectoderm,2385
+gPLS,new,Mesoderm,Surface ectoderm,555
+gPLS,new,Mesoderm,Unknown,52
+gPLS,new,Neuroectoderm,Endoderm,15
+gPLS,new,Neuroectoderm,ExE embryo,1
+gPLS,new,Neuroectoderm,Mesoderm,1939
+gPLS,new,Neuroectoderm,Neuroectoderm,717
+gPLS,new,Neuroectoderm,Surface ectoderm,136
+gPLS,new,Neuroectoderm,Unknown,172
+gPLS,new,Surface ectoderm,Endoderm,1
+gPLS,new,Surface ectoderm,ExE embryo,0
+gPLS,new,Surface ectoderm,Mesoderm,247
+gPLS,new,Surface ectoderm,Neuroectoderm,52
+gPLS,new,Surface ectoderm,Surface ectoderm,21
+gPLS,new,Surface ectoderm,Unknown,1
+Seurat,old,Endoderm,Endoderm,26
+Seurat,old,Endoderm,ExE embryo,0
+Seurat,old,Endoderm,Mesoderm,23
+Seurat,old,Endoderm,Neuroectoderm,2
+Seurat,old,Endoderm,Surface ectoderm,1
+Seurat,old,Endoderm,Unknown,16
+Seurat,old,ExE embryo,Endoderm,63
+Seurat,old,ExE embryo,ExE embryo,0
+Seurat,old,ExE embryo,Mesoderm,10
+Seurat,old,ExE embryo,Neuroectoderm,1
+Seurat,old,ExE embryo,Surface ectoderm,12
+Seurat,old,ExE embryo,Unknown,34
+Seurat,old,Mesoderm,Endoderm,9
+Seurat,old,Mesoderm,ExE embryo,0
+Seurat,old,Mesoderm,Mesoderm,3525
+Seurat,old,Mesoderm,Neuroectoderm,141
+Seurat,old,Mesoderm,Surface ectoderm,35
+Seurat,old,Mesoderm,Unknown,2777
+Seurat,old,Neuroectoderm,Endoderm,1
+Seurat,old,Neuroectoderm,ExE embryo,0
+Seurat,old,Neuroectoderm,Mesoderm,140
+Seurat,old,Neuroectoderm,Neuroectoderm,1027
+Seurat,old,Neuroectoderm,Surface ectoderm,10
+Seurat,old,Neuroectoderm,Unknown,1802
+Seurat,old,Surface ectoderm,Endoderm,10
+Seurat,old,Surface ectoderm,ExE embryo,0
+Seurat,old,Surface ectoderm,Mesoderm,23
+Seurat,old,Surface ectoderm,Neuroectoderm,4
+Seurat,old,Surface ectoderm,Surface ectoderm,229
+Seurat,old,Surface ectoderm,Unknown,56
+Seurat,new,Endoderm,Endoderm,33
+Seurat,new,Endoderm,ExE embryo,5
+Seurat,new,Endoderm,Mesoderm,24
+Seurat,new,Endoderm,Neuroectoderm,4
+Seurat,new,Endoderm,Surface ectoderm,2
+Seurat,new,Endoderm,Unknown,0
+Seurat,new,ExE embryo,Endoderm,43
+Seurat,new,ExE embryo,ExE embryo,36
+Seurat,new,ExE embryo,Mesoderm,16
+Seurat,new,ExE embryo,Neuroectoderm,6
+Seurat,new,ExE embryo,Surface ectoderm,19
+Seurat,new,ExE embryo,Unknown,0
+Seurat,new,Mesoderm,Endoderm,17
+Seurat,new,Mesoderm,ExE embryo,0
+Seurat,new,Mesoderm,Mesoderm,5553
+Seurat,new,Mesoderm,Neuroectoderm,698
+Seurat,new,Mesoderm,Surface ectoderm,52
+Seurat,new,Mesoderm,Unknown,167
+Seurat,new,Neuroectoderm,Endoderm,1
+Seurat,new,Neuroectoderm,ExE embryo,0
+Seurat,new,Neuroectoderm,Mesoderm,201
+Seurat,new,Neuroectoderm,Neuroectoderm,2733
+Seurat,new,Neuroectoderm,Surface ectoderm,14
+Seurat,new,Neuroectoderm,Unknown,31
+Seurat,new,Surface ectoderm,Endoderm,18
+Seurat,new,Surface ectoderm,ExE embryo,0
+Seurat,new,Surface ectoderm,Mesoderm,27
+Seurat,new,Surface ectoderm,Neuroectoderm,27
+Seurat,new,Surface ectoderm,Surface ectoderm,246
+Seurat,new,Surface ectoderm,Unknown,4
+Harmony,old,Endoderm,Endoderm,54
+Harmony,old,Endoderm,ExE embryo,0
+Harmony,old,Endoderm,Mesoderm,1
+Harmony,old,Endoderm,Neuroectoderm,0
+Harmony,old,Endoderm,Surface ectoderm,0
+Harmony,old,Endoderm,Unknown,13
+Harmony,old,ExE embryo,Endoderm,80
+Harmony,old,ExE embryo,ExE embryo,0
+Harmony,old,ExE embryo,Mesoderm,4
+Harmony,old,ExE embryo,Neuroectoderm,0
+Harmony,old,ExE embryo,Surface ectoderm,1
+Harmony,old,ExE embryo,Unknown,35
+Harmony,old,Mesoderm,Endoderm,211
+Harmony,old,Mesoderm,ExE embryo,0
+Harmony,old,Mesoderm,Mesoderm,2135
+Harmony,old,Mesoderm,Neuroectoderm,4
+Harmony,old,Mesoderm,Surface ectoderm,1
+Harmony,old,Mesoderm,Unknown,4136
+Harmony,old,Neuroectoderm,Endoderm,25
+Harmony,old,Neuroectoderm,ExE embryo,0
+Harmony,old,Neuroectoderm,Mesoderm,18
+Harmony,old,Neuroectoderm,Neuroectoderm,34
+Harmony,old,Neuroectoderm,Surface ectoderm,0
+Harmony,old,Neuroectoderm,Unknown,2903
+Harmony,old,Surface ectoderm,Endoderm,137
+Harmony,old,Surface ectoderm,ExE embryo,0
+Harmony,old,Surface ectoderm,Mesoderm,3
+Harmony,old,Surface ectoderm,Neuroectoderm,1
+Harmony,old,Surface ectoderm,Surface ectoderm,30
+Harmony,old,Surface ectoderm,Unknown,151
+Harmony,new,Endoderm,Endoderm,25
+Harmony,new,Endoderm,ExE embryo,41
+Harmony,new,Endoderm,Mesoderm,2
+Harmony,new,Endoderm,Neuroectoderm,0
+Harmony,new,Endoderm,Surface ectoderm,0
+Harmony,new,Endoderm,Unknown,0
+Harmony,new,ExE embryo,Endoderm,26
+Harmony,new,ExE embryo,ExE embryo,73
+Harmony,new,ExE embryo,Mesoderm,10
+Harmony,new,ExE embryo,Neuroectoderm,8
+Harmony,new,ExE embryo,Surface ectoderm,3
+Harmony,new,ExE embryo,Unknown,0
+Harmony,new,Mesoderm,Endoderm,892
+Harmony,new,Mesoderm,ExE embryo,0
+Harmony,new,Mesoderm,Mesoderm,4498
+Harmony,new,Mesoderm,Neuroectoderm,1076
+Harmony,new,Mesoderm,Surface ectoderm,21
+Harmony,new,Mesoderm,Unknown,0
+Harmony,new,Neuroectoderm,Endoderm,194
+Harmony,new,Neuroectoderm,ExE embryo,0
+Harmony,new,Neuroectoderm,Mesoderm,159
+Harmony,new,Neuroectoderm,Neuroectoderm,2627
+Harmony,new,Neuroectoderm,Surface ectoderm,0
+Harmony,new,Neuroectoderm,Unknown,0
+Harmony,new,Surface ectoderm,Endoderm,226
+Harmony,new,Surface ectoderm,ExE embryo,0
+Harmony,new,Surface ectoderm,Mesoderm,17
+Harmony,new,Surface ectoderm,Neuroectoderm,27
+Harmony,new,Surface ectoderm,Surface ectoderm,52
+Harmony,new,Surface ectoderm,Unknown,0
+Scanorama,old,Endoderm,Endoderm,17
+Scanorama,old,Endoderm,ExE embryo,0
+Scanorama,old,Endoderm,Mesoderm,3
+Scanorama,old,Endoderm,Neuroectoderm,0
+Scanorama,old,Endoderm,Surface ectoderm,0
+Scanorama,old,Endoderm,Unknown,48
+Scanorama,old,ExE embryo,Endoderm,44
+Scanorama,old,ExE embryo,ExE embryo,0
+Scanorama,old,ExE embryo,Mesoderm,7
+Scanorama,old,ExE embryo,Neuroectoderm,0
+Scanorama,old,ExE embryo,Surface ectoderm,3
+Scanorama,old,ExE embryo,Unknown,66
+Scanorama,old,Mesoderm,Endoderm,26
+Scanorama,old,Mesoderm,ExE embryo,0
+Scanorama,old,Mesoderm,Mesoderm,2552
+Scanorama,old,Mesoderm,Neuroectoderm,6
+Scanorama,old,Mesoderm,Surface ectoderm,26
+Scanorama,old,Mesoderm,Unknown,3877
+Scanorama,old,Neuroectoderm,Endoderm,3
+Scanorama,old,Neuroectoderm,ExE embryo,0
+Scanorama,old,Neuroectoderm,Mesoderm,20
+Scanorama,old,Neuroectoderm,Neuroectoderm,323
+Scanorama,old,Neuroectoderm,Surface ectoderm,3
+Scanorama,old,Neuroectoderm,Unknown,2631
+Scanorama,old,Surface ectoderm,Endoderm,11
+Scanorama,old,Surface ectoderm,ExE embryo,0
+Scanorama,old,Surface ectoderm,Mesoderm,5
+Scanorama,old,Surface ectoderm,Neuroectoderm,1
+Scanorama,old,Surface ectoderm,Surface ectoderm,60
+Scanorama,old,Surface ectoderm,Unknown,245
+Scanorama,new,Endoderm,Endoderm,55
+Scanorama,new,Endoderm,ExE embryo,6
+Scanorama,new,Endoderm,Mesoderm,7
+Scanorama,new,Endoderm,Neuroectoderm,0
+Scanorama,new,Endoderm,Surface ectoderm,0
+Scanorama,new,Endoderm,Unknown,0
+Scanorama,new,ExE embryo,Endoderm,47
+Scanorama,new,ExE embryo,ExE embryo,40
+Scanorama,new,ExE embryo,Mesoderm,21
+Scanorama,new,ExE embryo,Neuroectoderm,7
+Scanorama,new,ExE embryo,Surface ectoderm,5
+Scanorama,new,ExE embryo,Unknown,0
+Scanorama,new,Mesoderm,Endoderm,698
+Scanorama,new,Mesoderm,ExE embryo,0
+Scanorama,new,Mesoderm,Mesoderm,3963
+Scanorama,new,Mesoderm,Neuroectoderm,1569
+Scanorama,new,Mesoderm,Surface ectoderm,255
+Scanorama,new,Mesoderm,Unknown,2
+Scanorama,new,Neuroectoderm,Endoderm,53
+Scanorama,new,Neuroectoderm,ExE embryo,0
+Scanorama,new,Neuroectoderm,Mesoderm,57
+Scanorama,new,Neuroectoderm,Neuroectoderm,2859
+Scanorama,new,Neuroectoderm,Surface ectoderm,11
+Scanorama,new,Neuroectoderm,Unknown,0
+Scanorama,new,Surface ectoderm,Endoderm,146
+Scanorama,new,Surface ectoderm,ExE embryo,0
+Scanorama,new,Surface ectoderm,Mesoderm,16
+Scanorama,new,Surface ectoderm,Neuroectoderm,56
+Scanorama,new,Surface ectoderm,Surface ectoderm,104
+Scanorama,new,Surface ectoderm,Unknown,0

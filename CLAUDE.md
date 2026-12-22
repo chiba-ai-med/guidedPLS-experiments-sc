@@ -107,9 +107,17 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 ## 最終図表: Fig. 4・S6・S7 (2026-12-22)
 
 - 図番号: **PBMC = Fig. 4、Organogenesis = Fig. S6、BMMC = Fig. S7** (旧 `Fig3*` ファイルは現 Fig. 4 に相当)。まとめは **`docs/final_revision_v131.md`**、図の一覧は `plot/Figures/figure_index.md` 冒頭。
-- guided-PLS は有効成分のみ (d_i/d_1 > 1e-8。PBMC 5 中 4、Organogenesis stage 3 中 2)。採用値: PBMC 0.6439、Organogenesis germ-layer 0.2668、BMMC 条件別平均 0.649 / 0.650 / 0.478 / 0.479 / 0.397。全成分の値 (0.610〜0.616、0.280) と 70 件中央値 0.515 は使わない。
+- guided-PLS は有効成分のみ (d_i/d_1 > 1e-8。PBMC 5 中 4、Organogenesis stage 3 中 2)。採用値: PBMC 0.6439、Organogenesis germ-layer 0.4168 (12/22 に胚葉の対応表を固定して再採点。旧採点 0.2668 は使わない。下の「Fig. S6 の胚葉再採点」参照)、BMMC 条件別平均 0.649 / 0.650 / 0.478 / 0.479 / 0.397。全成分の値 (0.610〜0.616、0.280) と 70 件中央値 0.515 は使わない。
 - コード: `src/final_rank_utils.R`、`src/final_gpls_rank.R`、`src/final_tables.py`、`src/final_figures.R`、`workflow/final_timing.sh`、テスト `tests/`。出力は `output/final_v131/`、表は `report/final_v131/tables/`。Snakemake には未組み込み (直接実行)。
 - 時間・メモリは測定範囲が揃っていない (gPLS は 3 回中央値、比較手法は 6/1 の 1 回、Pamona は埋め込みのみ)。速度の順位や倍率は書かない。
+
+## Fig. S6 の胚葉再採点と査読回答の整合 (2026-12-22, commit `99925f5` の後)
+
+- RNA 側の germ layer は配布メタデータではなく cell type から作る。対応表は **`config/organogenesis_celltype_germ_layer.tsv`** (版 1、ハッシュは `.version.json`、出典は RNA atlas 著者の `tome_code` の群分け)。Python は `src/org_germ_layer.py`、R は `src/org_germ_layer.R` で同じ表を読む。表を書き換えたら版とハッシュも更新すること。予測成績を見て割当を変えない。
+- 新しい値 (分母 9,977): gPLS 0.4168、Seurat 0.8621、Harmony 0.7292、Scanorama 0.7037。gPLS は 4 手法中最下位で、全細胞 Mesoderm の 0.650 も下回る。未確定は Neuromesodermal progenitors と Primordial germ cells の 2 型。
+- 再採点: `python3 src/final_tables.py s6`、図: `Rscript src/final_figures.R figS6_scoring`。旧い表は `report/final_v131/tables/figS6_old_mapping/`。
+- `output/Organogenesis/preprocess/rna_metadata.csv` の `germ_layer` 列は旧辞書のまま (前処理は再実行していない)。採点と図はこの列を使わない。
+- PBMC のクラスサイズ補正 (有効成分 4 列) と回答書用の参照表: `src/pbmc_reference_tables.py`。`report/revision/RESPONSE_DRAFT.md` Part 1 は 12/22 に書き直し済み。詳細は `docs/final_revision_v131.md` §10。
 
 ## 論文上の位置づけ (2026-12-22, 著者確認)
 

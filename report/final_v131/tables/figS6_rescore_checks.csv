@@ -1,0 +1,49 @@
+check,result,detail
+"ATAC cell IDs: none missing, all unique",PASS,9977 cells
+ATAC cell IDs: the two ID columns of the metadata agree,PASS,
+"RNA cell IDs: none missing, all unique",PASS,10000 cells
+"no missing cell type (RNA, ATAC) and no missing reference germ layer",PASS,
+reference germ layers are the five classes of the label system,PASS,"{'Mesoderm': np.int64(6487), 'Neuroectoderm': np.int64(2980), 'Surface ectoderm': np.int64(322), 'ExE embryo': np.int64(120), 'Endoderm': np.int64(68)}"
+every RNA cell type is a key of the mapping table (exact string),PASS,67 types
+gPLS: prediction file has one row per ATAC cell and no missing label,PASS,9977
+gPLS: predicted labels are RNA cell types of the mapping table,PASS,58 types
+"gPLS: embedding cell IDs unique, same set as the metadata",PASS,
+gPLS: embedding rows are in metadata order (RNA and ATAC),PASS,
+gPLS: cell types stored with the embedding equal the metadata (joined by ID),PASS,
+gPLS: labels recomputed from the saved embedding (rows identified by cell ID) equal the stored file,PASS,0 of 9977 differ; 0.050 after shuffling
+Seurat: prediction file has one row per ATAC cell and no missing label,PASS,9977
+Seurat: predicted labels are RNA cell types of the mapping table,PASS,62 types
+"Seurat: embedding cell IDs unique, same set as the metadata",PASS,
+Seurat: embedding rows are in metadata order (RNA and ATAC),PASS,
+Seurat: cell types stored with the embedding equal the metadata (joined by ID),PASS,
+Seurat: cell order of the preprocessed ATAC .rds (the query of TransferData) equals the metadata order,PASS,
+Seurat: cell order of the preprocessed RNA .rds equals the metadata order,PASS,
+Seurat: stored labels agree with a kNN in its saved embedding much more in file order than after shuffling,PASS,0.631 vs 0.040 shuffled
+Harmony: prediction file has one row per ATAC cell and no missing label,PASS,9977
+Harmony: predicted labels are RNA cell types of the mapping table,PASS,55 types
+"Harmony: embedding cell IDs unique, same set as the metadata",PASS,
+Harmony: embedding rows are in metadata order (RNA and ATAC),PASS,
+Harmony: cell types stored with the embedding equal the metadata (joined by ID),PASS,
+Harmony: labels recomputed from the saved embedding (rows identified by cell ID) equal the stored file,PASS,0 of 9977 differ; 0.091 after shuffling
+Scanorama: prediction file has one row per ATAC cell and no missing label,PASS,9977
+Scanorama: predicted labels are RNA cell types of the mapping table,PASS,59 types
+"Scanorama: embedding cell IDs unique, same set as the metadata",PASS,
+Scanorama: embedding rows are in metadata order (RNA and ATAC),PASS,
+Scanorama: cell types stored with the embedding equal the metadata (joined by ID),PASS,
+Scanorama: labels recomputed from the saved embedding (rows identified by cell ID) equal the stored file,PASS,0 of 9977 differ; 0.067 after shuffling
+earlier RNA germ-layer column is a function of the cell type (one value per type),PASS,
+"gPLS: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",PASS,"2662 / 9977, Unknown 4139"
+gPLS: earlier per-germ-layer F1 reproduced,PASS,
+"gPLS: confusion matrix (new) sums to all ATAC cells, diagonal = correct",PASS,
+"Seurat: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",PASS,"4807 / 9977, Unknown 4685"
+Seurat: earlier per-germ-layer F1 reproduced,PASS,
+"Seurat: confusion matrix (new) sums to all ATAC cells, diagonal = correct",PASS,
+"Harmony: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",PASS,"2253 / 9977, Unknown 7238"
+Harmony: earlier per-germ-layer F1 reproduced,PASS,
+"Harmony: confusion matrix (new) sums to all ATAC cells, diagonal = correct",PASS,
+"Scanorama: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",PASS,"2952 / 9977, Unknown 6867"
+Scanorama: earlier per-germ-layer F1 reproduced,PASS,
+"Scanorama: confusion matrix (new) sums to all ATAC cells, diagonal = correct",PASS,
+cost columns are copied unchanged from the archived table (no re-measurement),PASS,
+RNA germ layer from the table equals the table counts (cells),PASS,
+every reference class has at least one RNA cell type mapped to it (otherwise it cannot be predicted),PASS,all five

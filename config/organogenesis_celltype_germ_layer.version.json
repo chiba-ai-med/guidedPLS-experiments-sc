@@ -1,0 +1,10 @@
+{
+ "version": "1",
+ "fixed_on": "2026-12-22",
+ "sha256": "b0eac137b33dc441bce893297d7525fc94e5b8594e2f0cdb9dfb3ee7f5e6a8c7",
+ "n_celltypes": 67,
+ "n_in_current_rna": 67,
+ "rule": "germ layer = group of the RNA atlas authors' table; 'other' and types whose group contradicts the ATAC nomenclature stay Unknown (unresolved)",
+ "source": "Qiu et al. 2022 Nat Genet 54:328 (RNA atlas), code repository github.com/ChengxiangQiu/tome_code, help_code/mouse_celltype_group.txt, commit a41bed3 (2021-10-16); group codes in help_code/create_map.py",
+ "source_sha256": "79b129eb06365f00ddaeb0de2a0c86edf6a20f65ccd0c014baeb4eb19f0ed46c"
+}

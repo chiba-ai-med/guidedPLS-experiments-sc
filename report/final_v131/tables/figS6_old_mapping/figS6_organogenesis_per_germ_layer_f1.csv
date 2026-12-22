@@ -1,0 +1,21 @@
+method,germ_layer,f1,n_true
+gPLS,Endoderm,0.0,68
+gPLS,ExE embryo,0.0,120
+gPLS,Mesoderm,0.38912957857424185,6487
+gPLS,Neuroectoderm,0.2951541850220264,2980
+gPLS,Surface ectoderm,0.034972677595628415,322
+Seurat,Endoderm,0.2937853107344633,68
+Seurat,ExE embryo,0.0,120
+Seurat,Mesoderm,0.6906347962382445,6487
+Seurat,Neuroectoderm,0.4943441636582431,2980
+Seurat,Surface ectoderm,0.7520525451559934,322
+Harmony,Endoderm,0.18782608695652175,68
+Harmony,ExE embryo,0.0,120
+Harmony,Mesoderm,0.4937557816836262,6487
+Harmony,Neuroectoderm,0.022524014574362372,2980
+Harmony,Surface ectoderm,0.16949152542372878,322
+Scanorama,Endoderm,0.20118343195266272,68
+Scanorama,ExE embryo,0.0,120
+Scanorama,Mesoderm,0.5624862243773419,6487
+Scanorama,Neuroectoderm,0.19516616314199395,2980
+Scanorama,Surface ectoderm,0.2898550724637681,322

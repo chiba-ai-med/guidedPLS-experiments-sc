@@ -5,6 +5,8 @@
 マウス胚発生（E8.5〜E13.5）のscRNA-SeqおよびscATAC-Seqデータを取得し、
 メタデータ（発生ステージ、胚葉 GermLayer、細胞型）を細胞に紐づけた行列データを構築する。
 
+注 (2026-12-22): 胚葉の列が配布メタデータに含まれるのは scATAC-Seq (`Germ.layer`) だけ。scRNA-Seq の配布メタデータ (`cell_annotate.csv.gz`) に胚葉の列はなく、細胞型から対応表 `config/organogenesis_celltype_germ_layer.tsv` で作る (出典と未確定の型は `docs/final_revision_v131.md` §2 の Fig. S6)。
+
 ---
 
 ## データソース

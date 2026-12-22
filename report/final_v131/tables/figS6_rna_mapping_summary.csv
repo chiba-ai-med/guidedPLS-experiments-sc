@@ -1,0 +1,3 @@
+mapping,rna_celltypes,rna_cells,celltypes_mapped,cells_mapped,celltypes_unknown,cells_unknown,celltypes_Endoderm,celltypes_ExE embryo,celltypes_Mesoderm,celltypes_Neuroectoderm,celltypes_Surface ectoderm,cells_Endoderm,cells_ExE embryo,cells_Mesoderm,cells_Neuroectoderm,cells_Surface ectoderm
+old,67,10000,28,4798,39,5202,3,0,19,4,2,107,0,2997,1272,422
+new,67,10000,65,9693,2,307,4,1,29,24,7,150,24,4884,4022,613

@@ -1,68 +1,68 @@
-celltype,germ_layer
-Allantois,Mesoderm
-Amniochorionic mesoderm A,Mesoderm
-Amniochorionic mesoderm B,Mesoderm
-Anterior floor plate,Unknown
-Apical ectodermal ridge,Unknown
-Blood progenitors,Mesoderm
-Branchial arch epithelium,Unknown
-Cardiomyocytes,Mesoderm
-Chondrocyte and osteoblast progenitors,Unknown
-Definitive endoderm,Endoderm
-Definitive erythroid cells,Unknown
-Di/mesencephalon excitatory neurons,Unknown
-Di/mesencephalon inhibitory neurons,Unknown
-Di/telencephalon,Unknown
-Early chondrocytes,Unknown
-Endothelium,Mesoderm
-Extraembryonic mesoderm,Mesoderm
-Extraembryonic visceral endoderm,Endoderm
-First heart field,Mesoderm
-Forebrain/midbrain,Neuroectoderm
-Fusing epithelium,Unknown
-Gut,Endoderm
-Gut and lung epithelium,Unknown
-Hematoendothelial progenitors,Unknown
-Hepatocytes,Unknown
-Hindbrain,Neuroectoderm
-Inhibitory interneurons,Unknown
-Intermediate mesoderm,Mesoderm
-Intermediate progenitor cells,Unknown
-Limb mesenchyme progenitors,Unknown
-Megakaryocytes,Mesoderm
-Mesencephalon/MHB,Unknown
-Mesenchymal stromal cells,Mesoderm
-Motor neurons,Unknown
-Myocytes,Mesoderm
-Neural crest,Neuroectoderm
-Neural crest (PNS glia),Unknown
-Neural crest (PNS neurons),Unknown
-Neuromesodermal progenitors,Mesoderm
-Neuron progenitor cells,Unknown
-Noradrenergic neurons,Unknown
-Notochord,Unknown
-Olfactory epithelium,Unknown
-Olfactory sensory neurons,Unknown
-Osteoblast progenitors A,Unknown
-Osteoblast progenitors B,Unknown
-Otic epithelium,Unknown
-Paraxial mesoderm A,Mesoderm
-Paraxial mesoderm B,Mesoderm
-Placodal area,Surface ectoderm
-Posterior floor plate,Unknown
-Pre-epidermal keratinocytes,Surface ectoderm
-Primitive erythroid cells,Mesoderm
-Primordial germ cells,Unknown
-Renal epithelium,Unknown
-Retinal primordium,Unknown
-Roof plate,Unknown
-Second heart field,Mesoderm
-Skeletal muscle progenitors,Unknown
-Somatic mesoderm,Mesoderm
-Spinal cord,Neuroectoderm
-Spinal cord (dorsal),Unknown
-Spinal cord (ventral),Unknown
-Spinal cord excitatory neurons,Unknown
-Spinal cord inhibitory neurons,Unknown
-Splanchnic mesoderm,Mesoderm
-White blood cells,Unknown
+celltype,germ_layer,status,old_germ_layer,rna_cells,source_group
+Allantois,Mesoderm,confirmed,Mesoderm,66,mesoderm
+Amniochorionic mesoderm A,Mesoderm,confirmed,Mesoderm,122,mesoderm
+Amniochorionic mesoderm B,Mesoderm,confirmed,Mesoderm,92,mesoderm
+Anterior floor plate,Neuroectoderm,confirmed,Unknown,89,neuroectoderm
+Apical ectodermal ridge,Surface ectoderm,confirmed,Unknown,21,surface ectoderm
+Blood progenitors,Mesoderm,confirmed,Mesoderm,4,mesoderm
+Branchial arch epithelium,Surface ectoderm,confirmed,Unknown,68,surface ectoderm
+Cardiomyocytes,Mesoderm,confirmed,Mesoderm,26,mesoderm
+Chondrocyte and osteoblast progenitors,Mesoderm,confirmed,Unknown,466,mesoderm
+Definitive endoderm,Endoderm,confirmed,Endoderm,8,endoderm
+Definitive erythroid cells,Mesoderm,confirmed,Unknown,9,mesoderm
+Di/mesencephalon excitatory neurons,Neuroectoderm,confirmed,Unknown,33,neuroectoderm
+Di/mesencephalon inhibitory neurons,Neuroectoderm,confirmed,Unknown,17,neuroectoderm
+Di/telencephalon,Neuroectoderm,confirmed,Unknown,494,neuroectoderm
+Early chondrocytes,Mesoderm,confirmed,Unknown,193,mesoderm
+Endothelium,Mesoderm,confirmed,Mesoderm,220,mesoderm
+Extraembryonic mesoderm,Mesoderm,confirmed,Mesoderm,230,mesoderm
+Extraembryonic visceral endoderm,ExE embryo,confirmed,Endoderm,24,exe germ layer
+First heart field,Mesoderm,confirmed,Mesoderm,65,mesoderm
+Forebrain/midbrain,Neuroectoderm,confirmed,Neuroectoderm,411,neuroectoderm
+Fusing epithelium,Surface ectoderm,confirmed,Unknown,29,surface ectoderm
+Gut,Endoderm,confirmed,Endoderm,75,endoderm
+Gut and lung epithelium,Endoderm,confirmed,Unknown,49,endoderm
+Hematoendothelial progenitors,Mesoderm,confirmed,Unknown,50,mesoderm
+Hepatocytes,Endoderm,confirmed,Unknown,18,endoderm
+Hindbrain,Neuroectoderm,confirmed,Neuroectoderm,478,neuroectoderm
+Inhibitory interneurons,Neuroectoderm,confirmed,Unknown,27,neuroectoderm
+Intermediate mesoderm,Mesoderm,confirmed,Mesoderm,38,mesoderm
+Intermediate progenitor cells,Neuroectoderm,confirmed,Unknown,26,neuroectoderm
+Limb mesenchyme progenitors,Mesoderm,confirmed,Unknown,515,mesoderm
+Megakaryocytes,Mesoderm,confirmed,Mesoderm,5,mesoderm
+Mesencephalon/MHB,Neuroectoderm,confirmed,Unknown,362,neuroectoderm
+Mesenchymal stromal cells,Mesoderm,confirmed,Mesoderm,64,mesoderm
+Motor neurons,Neuroectoderm,confirmed,Unknown,121,neuroectoderm
+Myocytes,Mesoderm,confirmed,Mesoderm,99,mesoderm
+Neural crest,Neuroectoderm,confirmed,Neuroectoderm,137,neuroectoderm
+Neural crest (PNS glia),Neuroectoderm,confirmed,Unknown,131,neuroectoderm
+Neural crest (PNS neurons),Neuroectoderm,confirmed,Unknown,103,neuroectoderm
+Neuromesodermal progenitors,Unknown,unresolved,Mesoderm,306,neuroectoderm
+Neuron progenitor cells,Neuroectoderm,confirmed,Unknown,270,neuroectoderm
+Noradrenergic neurons,Neuroectoderm,confirmed,Unknown,3,neuroectoderm
+Notochord,Mesoderm,confirmed,Unknown,13,mesoderm
+Olfactory epithelium,Surface ectoderm,confirmed,Unknown,51,surface ectoderm
+Olfactory sensory neurons,Neuroectoderm,confirmed,Unknown,2,neuroectoderm
+Osteoblast progenitors A,Mesoderm,confirmed,Unknown,212,mesoderm
+Osteoblast progenitors B,Mesoderm,confirmed,Unknown,441,mesoderm
+Otic epithelium,Surface ectoderm,confirmed,Unknown,22,surface ectoderm
+Paraxial mesoderm A,Mesoderm,confirmed,Mesoderm,371,mesoderm
+Paraxial mesoderm B,Mesoderm,confirmed,Mesoderm,199,mesoderm
+Placodal area,Surface ectoderm,confirmed,Surface ectoderm,180,surface ectoderm
+Posterior floor plate,Neuroectoderm,confirmed,Unknown,113,neuroectoderm
+Pre-epidermal keratinocytes,Surface ectoderm,confirmed,Surface ectoderm,242,surface ectoderm
+Primitive erythroid cells,Mesoderm,confirmed,Mesoderm,240,mesoderm
+Primordial germ cells,Unknown,unresolved,Unknown,1,other
+Renal epithelium,Mesoderm,confirmed,Unknown,18,mesoderm
+Retinal primordium,Neuroectoderm,confirmed,Unknown,42,neuroectoderm
+Roof plate,Neuroectoderm,confirmed,Unknown,44,neuroectoderm
+Second heart field,Mesoderm,confirmed,Mesoderm,49,mesoderm
+Skeletal muscle progenitors,Mesoderm,confirmed,Unknown,259,mesoderm
+Somatic mesoderm,Mesoderm,confirmed,Mesoderm,155,mesoderm
+Spinal cord,Neuroectoderm,confirmed,Neuroectoderm,246,neuroectoderm
+Spinal cord (dorsal),Neuroectoderm,confirmed,Unknown,419,neuroectoderm
+Spinal cord (ventral),Neuroectoderm,confirmed,Unknown,317,neuroectoderm
+Spinal cord excitatory neurons,Neuroectoderm,confirmed,Unknown,100,neuroectoderm
+Spinal cord inhibitory neurons,Neuroectoderm,confirmed,Unknown,37,neuroectoderm
+Splanchnic mesoderm,Mesoderm,confirmed,Mesoderm,646,mesoderm
+White blood cells,Mesoderm,confirmed,Unknown,17,mesoderm

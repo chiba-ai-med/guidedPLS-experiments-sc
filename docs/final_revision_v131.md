@@ -1,7 +1,10 @@
 # シングルセルの Fig. 4・S6・S7 最終版(BIOINF-2026-2613 改訂)
 
 作成日: 2026-12-22。開始時点の commit: `9ff41154e022dbeb4a38a7cff8c5e81538fe6ddc`(`main` = `origin/main`)。
-このファイルの成果物は commit していない。
+このファイルの成果物は commit していない。[その後 commit `99925f5` として push 済み。下の 2026-12-22 追記分は未 commit。]
+
+**2026-12-22 追記(commit `99925f5` の後)**: Fig. S6 の胚葉採点を、固定した対応表で採点し直した(§2 の Fig. S6、§3、§8、§10)。
+Fig. 4(PBMC)と Fig. S7(BMMC)の数値と図は変えていない(表は commit `99925f5` とバイト一致)。旧い S6 の値は「旧採点」として残してある。
 
 ## 1. 何を作ったか
 
@@ -50,7 +53,7 @@ PBMC は 5 成分中 4、Organogenesis(guide = stage)は 3 成分中 2。成分�
 | Pamona、prior なし(全数) | 0.6002 |
 | Seurat の埋め込みで kNN(TransferData の代わり) | 0.8515 |
 | guided-PLS を ATAC の Gene Activity に適用(4 成分) | 0.5459 |
-| (参考・不採用)guided-PLS 全 5 成分 | 0.6095(コンテナ)/ 0.6161(conda 環境)|
+| (参考・不採用)guided-PLS 全 5 成分 | 0.6095(改訂解析のシナリオ `PBMC_paired`/g5、コンテナ)/ 0.6096(通常解析の入力、コンテナ)/ 0.6161(通常解析の入力、conda 環境)|
 
 3,000 核サブセットの旧 Pamona 比較(Pamona 0.767、gPLS 0.629、Seurat 0.835)は別表 `pbmc_pamona_subset_3000.csv` に分けてある。
 
@@ -64,18 +67,37 @@ PBMC の予測に依存する補足図(`plot/Figures/supplementary/PBMC/`、新�
 `FigS6_organogenesis_method_umap`、`_method_accuracy`、`_method_time`、`_method_memory`、`_per_class_f1_heatmap`、
 `_method_legend`、`_umap_legend_{modality,stage,germlayer}`、`_composite`。
 
-guide = stage(3 カテゴリ)、評価 = germ layer。予測された cell type を、RNA 側でその cell type に最も多い germ layer に置き換え、
-ATAC の germ layer 注釈と比べる(`src/build_org_fig4.R` と同じ規則)。分母は ATAC 全 9,977 細胞、除外 0。
+guide = stage(3 カテゴリ)、評価 = germ layer。予測された cell type を固定した対応表で胚葉に置き換え、ATAC の配布メタデータの `Germ.layer` と比べる。
+分母は ATAC 全 9,977 細胞、除外 0。対応表で未確定の型を予測された細胞は "Unknown" として誤りに数える(全手法に同じ規則)。
+予測と埋め込みは 4 手法とも既存のもの(ハッシュ不変)。時間とメモリは測り直していない。
 
-| 手法 | Germ-layer accuracy | 正解数 / 分母 | "Unknown" と予測された数 | 時間 | メモリ |
-|---|---|---|---|---|---|
-| gPLS(2 成分) | **0.2668** | 2,662 / 9,977 | 4,139 | 34.2 秒 | 2.19 GB |
-| Seurat | 0.4818 | 4,807 / 9,977 | 4,685 | 89.3 秒 ‡ | 8.25 GB ‡ |
-| Harmony | 0.2258 | 2,253 / 9,977 | 7,238 | 59.1 秒 ‡ | 7.43 GB ‡ |
-| Scanorama | 0.2959 | 2,952 / 9,977 | 6,867 | 87.4 秒 ‡ | 6.45 GB ‡ |
+| 手法 | Germ-layer accuracy | 正解数 / 分母 | "Unknown" と予測された数 | (旧採点)精度・正解数・Unknown | 時間 | メモリ |
+|---|---|---|---|---|---|---|
+| gPLS(2 成分) | **0.4168** | 4,158 / 9,977 | 225 | 0.2668・2,662・4,139 | 34.2 秒 | 2.19 GB |
+| Seurat | 0.8621 | 8,601 / 9,977 | 202 | 0.4818・4,807・4,685 | 89.3 秒 ‡ | 8.25 GB ‡ |
+| Harmony | 0.7292 | 7,275 / 9,977 | 0 | 0.2258・2,253・7,238 | 59.1 秒 ‡ | 7.43 GB ‡ |
+| Scanorama | 0.7037 | 7,021 / 9,977 | 2 | 0.2959・2,952・6,867 | 87.4 秒 ‡ | 6.45 GB ‡ |
 
-- RNA 側の germ layer には "Unknown"(5,202 細胞)があり、"Unknown" に対応する cell type を予測された細胞は誤りに数えている(ATAC 側の正解に "Unknown" はない)。全手法に同じ規則。
-- 対応表は `figS6_celltype_to_germ_layer_map.csv`。
+胚葉別 F1(gPLS / Seurat / Harmony / Scanorama。正解の細胞数): Mesoderm 0.561 / 0.902 / 0.805 / 0.751(6,487)、Neuroectoderm 0.231 / 0.848 / 0.782 / 0.765(2,980)、
+Surface ectoderm 0.040 / 0.751 / 0.261 / 0.298(322)、ExE embryo 0.000 / 0.447 / 0.624 / 0.482(120)、Endoderm 0.000 / 0.367 / 0.035 / 0.103(68)。
+混同行列("Unknown" 列つき、新旧)は `figS6_organogenesis_confusion.csv`。
+
+- **gPLS は 4 手法中で最も低く、全細胞を最大クラス(Mesoderm)とした場合の 0.650 も下回る。** 旧採点では Harmony・Scanorama の予測の約 7 割が対応表にない型で誤り扱いになっており、順位が入れ替わって見えていた。
+- 補助診断(図には不使用): 対応表で胚葉が決まった予測だけを分母にした精度は gPLS 0.4264(9,752)、Seurat 0.8799(9,775)、Harmony 0.7292(9,977)、Scanorama 0.7039(9,975)。
+- 評価できない正解クラスはない(5 つの胚葉すべてに RNA 側の型が対応する)。
+
+**対応表**: `config/organogenesis_celltype_germ_layer.tsv`(版 1、67 型。sha256 は `config/organogenesis_celltype_germ_layer.version.json`)。
+
+- 旧: RNA 側の `germ_layer` は配布メタデータの列ではなく、`src/merge_rna.R` に書かれた辞書から作った列だった(RNA の `cell_annotate.csv.gz` に胚葉の列はない)。辞書は 60 キーあるがデータにある名前は 28 型(4,798 細胞)だけで、残り 39 型(5,202 細胞)は "Unknown"、ExE embryo に対応する型はなかった。完全一致・文字列で引いており、factor の番号で引く誤りは起きていない(辞書を名前で引き直して既存の列と一致)。原因は辞書の不足(データにない名称で書かれていた)で、注釈の欠損や表記ゆれではない。
+- 新: RNA atlas の著者(Qiu et al. 2022)が解析コードと一緒に公開している型の群分け(`ChengxiangQiu/tome_code`、`help_code/mouse_celltype_group.txt`。群の定義は同 `create_map.py`: neuroectoderm / surface ectoderm / endoderm / mesoderm / exe / other)を、採点の前に表として固定した。予測、ATAC の正解の頻度、両者の一致度は使っていない。部分一致による代入もしていない。
+- 規則: 群が "other" の型、および同じ型名が ATAC の配布メタデータで別の胚葉に入っている型は未確定("Unknown")。ATAC 側はこの名称体系の照合だけに使った(共通する 39 名のうち 38 名で一致)。
+- 結果: 65 型・9,693 細胞が確定(Mesoderm 29 型 4,884、Neuroectoderm 24 型 4,022、Surface ectoderm 7 型 613、Endoderm 4 型 150、ExE embryo 1 型 24)。未確定は 2 型・307 細胞:
+  - Neuromesodermal progenitors(306 細胞): 著者の表は neuroectoderm、ATAC の体系は Mesoderm で食い違う。二系統にまたがる前駆細胞。
+  - Primordial germ cells(1 細胞): 著者の表で "other"(どの胚葉にも入らない)。
+- 診断(図には不使用、`figS6_diagnostics_not_used.csv`): Neuromesodermal progenitors を Neuroectoderm にすると gPLS 0.4340 / Seurat 0.8652、Mesoderm にすると gPLS 0.4220。Harmony・Scanorama は変わらない。順位は変わらない。
+- 行の対応の検証: 予測ファイルに細胞 ID の列はない。gPLS・Harmony・Scanorama は、ID つきの埋め込みから予測を作り直して保存ファイルと全 9,977 行一致(行を入れ替えると一致率 0.05〜0.09)。**Seurat は完全には再現していない**(TransferData の出力で、保存した埋め込みの kNN とは別物)。生成コードが query オブジェクトの行順で書くこと、`.rds` の細胞順がメタデータと同じこと、埋め込み kNN との一致率 0.631(入れ替えると 0.040)までを確認した。
+- 図の変更: 胚葉の精度、F1、UMAP の胚葉の行、胚葉の凡例、合成図だけ描き直した。UMAP の座標は同じ設定で作り直してキャッシュした(`output/final_v131/Organogenesis/figS6_umap_coords.csv`)。modality と stage の行は旧 PNG と全画素一致、胚葉の行は点の位置が同じで色だけが違う。時間・メモリのパネル、手法・modality・stage の凡例は書き換えていない。
+- この表を参照する他の図: なし(Fig. 4、S3〜S5、S7 は使わない)。`src/merge_rna.R` は今後この表を読むようにしたが、前処理は再実行していない。guide に RNA 側の胚葉を使う条件(`germlayer`、`stage_germlayer`)の既存出力は旧辞書のままで、論文の図には使っていない。再生成すれば値が変わる。
 
 ### Fig. S7(BMMC)— `plot/Figures/supplementary/BMMC/FigS7_bmmc_accuracy_by_scenario_class`
 
@@ -100,14 +122,15 @@ RNA→ATAC の label transfer accuracy。点 = シナリオ、黒い横棒と数
 |---|---|---|---|
 | PBMC gPLS 精度 | 0.616(初稿、v1.2.0、全 5 成分)/ 0.610(`_v1.3.1` パネル、全 5 成分) | 0.644 | 特異値 0 の成分を除いた。全成分の値は向きが任意の成分に左右され、環境で 0.610〜0.616 と動く。有効成分の値は conda 環境とコンテナでラベル単位まで一致 |
 | PBMC gPLS 時間 / メモリ | 108 秒 / 4.25 GB(v1.2.0)、48.8 秒 / 2.82 GB(1.3.1、全 5 成分ジョブ) | 47.4 秒 / 2.82 GB | 1.3.1 の QR ソルバー。4 成分ジョブとして測り直した |
-| Organogenesis gPLS germ-layer 精度 | 0.271(v1.2.0、全 3 成分)/ 0.280(1.3.1、全 3 成分) | 0.267 | 同上(3 成分中 2) |
+| Organogenesis gPLS germ-layer 精度 | 0.271(v1.2.0、全 3 成分)/ 0.280(1.3.1、全 3 成分)/ 0.267(2 成分、旧採点) | 0.417 | 3 成分中 2(0.280 → 0.267)。そのうえで胚葉の対応表を固定版に替えた(0.267 → 0.417)。予測は同じ |
+| Organogenesis 比較手法の germ-layer 精度 | Seurat 0.482、Harmony 0.226、Scanorama 0.296(旧採点) | 0.862、0.729、0.704 | 対応表だけの違い。予測は同じ |
 | Organogenesis gPLS 時間 / メモリ | 137 秒 / 5.22 GB(v1.2.0) | 34.2 秒 / 2.19 GB | 同上 |
 | BMMC gPLS | 70 件の中央値 0.515(全成分) | 条件別平均 0.649 / 0.650 / 0.478 / 0.479 / 0.397 | 条件を混ぜた 1 つの値では別ライブラリでの低下が見えない |
 | Pamona(PBMC) | 0.767(3,000 核サブセット) | 0.679(全 10,000 核) | 全数で実行した。図は全数の値 |
 | guide のみの水準 | 「約 0.30」(`paper_takeaway.md` の推定) | 0.566(実測) | 推定が誤っていた |
 | aggrPCA の計算時間 | 「gPLS の約 1/13」(v1.2.0 の SVD との比較) | BMMC で両者とも約 2 秒 | QR ソルバーで gPLS が速くなり、差がなくなった |
 
-使ってはいけない値: 0.2801(Organogenesis 全 3 成分の germ-layer 精度)、0.0278(2 成分の **cell type** 精度。germ-layer 精度ではない)、stage+germlayer guide の値、5 成分や 3,000 核サブセットの CI。
+使ってはいけない値: 旧採点の 0.2668 / 0.4818 / 0.2258 / 0.2959(対応表が不完全)、0.2801(Organogenesis 全 3 成分の germ-layer 精度、旧採点)、0.0278(2 成分の **cell type** 精度。germ-layer 精度ではない)、stage+germlayer guide の値、5 成分や 3,000 核サブセットの CI。
 
 QR ソルバーの根拠は Fig. 4b の実行時間とは別の測定: 同一環境での fit 関数の中央値(`report/v1.3.1/benchmark/bench_summary.csv`)で PBMC 32.836 → 1.213 秒、BMMC 26.656 → 0.228 秒。
 
@@ -143,9 +166,9 @@ Rscript tests/test_final_rank.R                      # 小さい既知解のテ�
 Rscript src/final_gpls_rank.R output/PBMC/guidedpls_input/germlayer output/PBMC/preprocess output/final_v131/PBMC/guidedpls/germlayer 11
 Rscript src/final_gpls_rank.R output/Organogenesis/guidedpls_input/stage output/Organogenesis/preprocess output/final_v131/Organogenesis/guidedpls/stage 11
 bash workflow/final_timing.sh 3                      # 他のジョブがないときに
-python3 src/final_tables.py                          # report/final_v131/tables/*.csv
+python3 src/final_tables.py                          # report/final_v131/tables/*.csv(pbmc / s6 / s7 を個別指定も可)
 python3 tests/check_final_results.py                 # 独立な検算 -> report/final_v131/verification.csv
-Rscript src/final_figures.R all                      # 図(fig4 / pbmc_supp / figS6 / figS7 を個別指定も可)
+Rscript src/final_figures.R all                      # 図(fig4 / fig4_legend / pbmc_supp / figS6 / figS6_scoring / figS7 を個別指定も可)
 ```
 
 前提: 既存の `output/{PBMC,Organogenesis}/`(前処理、比較手法)、`output/pamona_full/`、`report/v1.3.1/revision/tables/`、`report/revision/pamona_full/`。
@@ -154,7 +177,8 @@ Snakemake のルールには組み込んでいない(直接実行)。
 ## 7. テストと検算
 
 - `tests/test_final_rank.R`: 全項目合格。選択規則(特異値 0 が 2 つある場合、境界値を含む)、先頭特異値 0・非有限値・並び順の異常でエラー、行 ID の入れ替え・長さ違い・重複の検出、既知解の一致、**特異値 0 の列だけを変えても使用列・近傍・予測が変わらない**こと、全列を使う版では近傍が変わる(=取り違えを検出できる)こと、参照行を入れ替えると予測が変わること、定数列でエラー。
-- `tests/check_final_results.py`: **54 項目合格、不合格 0**(`report/final_v131/verification.csv`)。R と独立に numpy の総当たり kNN で予測を作り直して照合。主な内容:
+- `tests/test_org_germ_layer.py`(30 項目)、`tests/test_org_germ_layer.R`: 対応表と採点の小さい既知解と、誤った実装なら落ちる対照(§10)。
+- `tests/check_final_results.py`: **89 項目合格、不合格 0**(2026-12-22 の S6 採点・PBMC 補正別の項目を追加後。下の「主な内容」は 1 回目の時点の記述で、Organogenesis の項は §10 に置き換わる)。1 回目は 54 項目(`report/final_v131/verification.csv`)。R と独立に numpy の総当たり kNN で予測を作り直して照合。主な内容:
   - PBMC: 有効成分のラベルが改訂解析の `gpls_rank` と **ラベル単位・混同行列とも一致**。conda 環境の fit とコンテナの fit で有効成分のラベルは完全一致(全成分のラベルは一致しない)。
   - 差が最初に生じる段階: fit の特異値と有効成分のスコアは一致し、違いは「どの列を kNN に渡すか」で生じる(PBMC では 10,000 中 1,884 細胞の予測が全成分版と異なる)。
   - Organogenesis: 同じ採点規則で旧値(0.2801、0.2706)を再現したうえで、2 成分の値を計算。
@@ -176,13 +200,15 @@ Snakemake のルールには組み込んでいない(直接実行)。
 
 > **Bone-marrow scenarios.** From the BMMC multiome data (8 donors, 4 sites) we formed 70 scenarios, each pairing 2,000 RNA and 2,000 ATAC nuclei, in five groups: the same nuclei (n = 11), different nuclei of the same donor and site (n = 11), the same donor at another site (n = 8), another donor at the same site (n = 20) and another donor at another site (n = 20). Scenarios share donors and sites and are not independent; we report the per-scenario values and their arithmetic mean within each group and do not test differences between methods.
 
-> **Computational cost.** Wall time and peak memory of guided-PLS are those of the whole job (reading the matrices, fitting, selecting components, label transfer and writing the output) on one thread, as the median of three runs. For Seurat, Harmony and Scanorama they are single earlier measurements of the whole job, and for Pamona they cover the embedding step only; the values therefore indicate the order of magnitude and are not a like-for-like ranking.
+> **Computational cost.** Wall time and peak memory of guided-PLS cover the job from reading the prepared matrices to writing the output (fitting, selecting components and label transfer included) on one thread, as the median of three runs. For Seurat, Harmony and Scanorama they are single earlier measurements of the job from reading the preprocessed objects to writing the output, and for Pamona they cover the embedding step only (principal component analysis and label transfer not included; one run, executed at the same time as another Pamona run). The measured intervals differ, and the values are not a ranking of speed.
+
+> **Germ layer of the organogenesis cell types.** The ATAC data are distributed with a germ-layer annotation (mesoderm, neuroectoderm, surface ectoderm, endoderm, extra-embryonic). The RNA atlas is not; we assigned each of its 67 cell types to a germ layer with the cell-type grouping provided by the authors of the atlas with their analysis code. Two cell types were left unassigned: neuromesodermal progenitors, for which that grouping and the ATAC annotation disagree, and primordial germ cells, which the grouping places in no germ layer. The table was fixed before scoring and is provided with the code.
 
 ### Results
 
-> On the PBMC data, guided-PLS with the coarse lineage metadata (five categories, four components) transferred the 11 cell-type labels from RNA to ATAC with an accuracy of 0.644 (95% CI 0.635–0.653), compared with 0.867 for Seurat, 0.317 for Harmony, 0.476 for Scanorama and 0.679 for Pamona given the same metadata as a prior (Fig. 4). A predictor that uses the metadata alone, assigning the most frequent cell type of each category, reached 0.566, and Metadata-aggregated PCA reached 0.611 (unit projection) and 0.633 (least-squares projection). The whole guided-PLS job took 47 s and 2.8 GB, whereas the embedding step of Pamona alone took 1,595 s and 19.8 GB.
+> On the PBMC data, guided-PLS with the coarse lineage metadata (five categories, four components) transferred the 11 cell-type labels from RNA to ATAC with an accuracy of 0.644 (95% CI 0.635–0.653), compared with 0.867 for Seurat, 0.317 for Harmony, 0.476 for Scanorama and 0.679 for Pamona given the same metadata as a prior (Fig. 4). A predictor that uses the metadata alone, assigning the most frequent cell type of each category, reached 0.566, and Metadata-aggregated PCA reached 0.611 (unit projection) and 0.633 (least-squares projection). The guided-PLS job, from reading the prepared matrices to the written output, took 47 s and 2.8 GB; the embedding step of Pamona alone took 1,595 s and 19.8 GB (different measured intervals; Fig. 4b).
 
-> On the organogenesis data, with developmental stage as the metadata (three categories, two components), germ-layer accuracy was 0.267 for guided-PLS, 0.482 for Seurat, 0.226 for Harmony and 0.296 for Scanorama (Fig. S6).
+> On the organogenesis data, with developmental stage as the metadata (three categories, two components), germ-layer accuracy was 0.417 for guided-PLS, 0.862 for Seurat, 0.729 for Harmony and 0.704 for Scanorama (Fig. S6); assigning every cell to the largest germ layer would give 0.650. Developmental stage carries little information about germ layer, and guided-PLS was the least accurate method on this data set.
 
 > On the bone-marrow data, guided-PLS reached a mean accuracy of 0.65 when RNA and ATAC came from the same library (same nuclei, or different nuclei of the same donor and site), above the metadata-only predictor (0.62). When they came from different libraries, its accuracy decreased to 0.48 (same donor at another site), 0.48 (another donor at the same site) and 0.40 (another donor at another site), below the metadata-only predictor (0.56, 0.56 and 0.49). Metadata-aggregated PCA with the least-squares projection stayed at or above the metadata-only predictor in all five groups (0.67, 0.67, 0.58, 0.58 and 0.52), and Seurat was the most accurate throughout (0.76, 0.76, 0.67, 0.61 and 0.55) (Fig. S7).
 
@@ -190,13 +216,13 @@ Snakemake のルールには組み込んでいない(直接実行)。
 
 > **Fig. 4. Integration of single-cell RNA and ATAC profiles of PBMCs.** (a) UMAP of the embeddings of guided-PLS (gPLS; four components), Seurat, Harmony, Scanorama and Pamona (metadata as prior) for 10,000 RNA and 10,000 ATAC profiles, coloured by modality (top), by coarse-grained cell type, which is the metadata given to gPLS and Pamona (middle), and by cell type (bottom). (b) Label transfer accuracy from RNA to ATAC for the 11 cell types, wall time and peak memory. Labels were transferred with `TransferData` for Seurat and with k-nearest neighbours (k = 11) in the embedding for the other methods. Time and memory: gPLS, whole job, median of three runs; ‡ whole job, a single earlier run; † embedding step only (principal component analysis and label transfer not included).
 
-> **Fig. S6. Integration of single-cell RNA and ATAC profiles of mouse organogenesis.** (a) UMAP of the embeddings of gPLS (metadata: developmental stage; two components), Seurat, Harmony and Scanorama for 10,000 RNA and 9,977 ATAC cells, coloured by modality, stage and germ layer. (b) Germ-layer accuracy, wall time and peak memory; F1 score per germ layer. Each transferred cell-type label was converted to the germ layer most frequent for that cell type among the RNA cells and compared with the germ-layer annotation of the ATAC cell; all 9,977 ATAC cells were scored, and labels converted to "Unknown" were counted as errors. ‡ as in Fig. 4.
+> **Fig. S6. Integration of single-cell RNA and ATAC profiles of mouse organogenesis.** (a) UMAP of the embeddings of gPLS (metadata: developmental stage; two components), Seurat, Harmony and Scanorama for 10,000 RNA and 9,977 ATAC cells, coloured by modality, stage and germ layer. (b) Germ-layer accuracy, wall time and peak memory; F1 score per germ layer. Each transferred cell-type label was converted to a germ layer with the cell-type grouping of the RNA atlas and compared with the germ-layer annotation distributed with the ATAC data; all 9,977 ATAC cells were scored, and the two cell types without an assigned germ layer (neuromesodermal progenitors, primordial germ cells) were counted as errors when predicted. Time and memory: gPLS, from reading the prepared matrices to the written output, median of three runs; ‡ from reading the preprocessed objects to the written output, a single earlier run.
 
 > **Fig. S7. Label transfer across libraries, sites and donors in bone-marrow mononuclear cells.** Accuracy of label transfer from RNA to ATAC in 70 scenarios (2,000 + 2,000 nuclei each; metadata with six categories), grouped by the relation between the RNA and the ATAC nuclei. Points, scenarios; black bars and numbers, arithmetic mean within the group. gPLS, guided-PLS; aggrPCA, Metadata-aggregated PCA with unit or least-squares (LS) projection; Guide only, the most frequent cell type of each metadata category. Scenarios share donors and sites and are not independent replicates.
 
 ### Response to Reviewers(該当箇所の差し替え)
 
-`report/revision/RESPONSE_DRAFT.md` の 1.1、1.5、1.8 を今回の値に直してある(0.614 → 0.644、Pamona は全数の 0.679 を主にして 3,000 核の値を括弧書き、「約 1/10 の計算時間」を削除、CI による検定の記述をシナリオ数の記述に変更)。追加で入れる文:
+[2026-12-22 更新: Part 1 の 1.1、1.4〜1.8 を書き直し、1.9(Fig. S6 の採点の訂正)を追加した。変更点の一覧は同ファイル Part 2 の 0 節。以下は 1 回目の改訂時の記述。] `report/revision/RESPONSE_DRAFT.md` の 1.1、1.5、1.8 を今回の値に直してある(0.614 → 0.644、Pamona は全数の 0.679 を主にして 3,000 核の値を括弧書き、「約 1/10 の計算時間」を削除、CI による検定の記述をシナリオ数の記述に変更)。追加で入れる文:
 
 > The label-transfer accuracy of guided-PLS on PBMC is now 0.644 instead of 0.616. The earlier value included the K-th returned component, whose singular value is numerically zero and whose direction depends on the solver; we now use only the components with non-zero singular values, which gives identical labels across solvers and numerical libraries.
 
@@ -204,9 +230,66 @@ Snakemake のルールには組み込んでいない(直接実行)。
 
 ## 9. 査読対応メモ(実装の経緯、本文には入れない)
 
-- 全成分の gPLS は、同じ 1.3.1・QR でも conda 環境(OpenBLAS 0.3.30)で 0.6161、コンテナ(OpenBLAS 0.3.32)で 0.6096 と値が動いた。有効成分ではどちらも 0.6439 でラベルが完全一致したので、図表はすべて有効成分に統一した。
+- 全成分の gPLS は、同じ 1.3.1・QR・同じ入力(通常解析)でも conda 環境(OpenBLAS 0.3.30)で 0.6161、コンテナ(OpenBLAS 0.3.32)で 0.6096 と値が動いた。0.6095 は別の実行(改訂解析のシナリオ `PBMC_paired`/g5 をコンテナで実行、`report/v1.3.1/revision/tables/all_metrics.csv`)の値で、0.6096 とは出どころが違う(`report/v1.3.1/summary.md`)。「一致」と書いてよいのは有効成分のラベルを照合した conda 環境とコンテナの組だけ。有効成分ではどちらも 0.6439 でラベルが完全一致したので、図表はすべて有効成分に統一した。
 - 旧 `_v1.3.1` パネル(gPLS 0.610、時間 49 秒)と `report/v1.3.1/figures/resource_values.csv` は全成分ジョブの値。図表の元データには使っていない。
 - 2 成分の Organogenesis では、UMAP の距離(cosine)は 2 次元ベクトルの角度だけを見るので、gPLS の列は糸状の模様になる。代わりに標準化した 2 成分をそのまま散布図にした版 `FigS6_organogenesis_method_umap_gpls_as_scores` も置いた(他の 3 列は同じ)。どちらを使うかは未決定。
-- ラベルの作り方についての事実(`src/preprocess_pbmc.R`): PBMC の cell type は RNA 側のクラスタリングとマーカー遺伝子スコアで付け、ATAC 側は同じ核のラベルをそのまま持つ。guide(coarse lineage、5 カテゴリ)はその cell type を対応表でまとめたもの。つまり PBMC では guide は評価ラベルの粗い版で、両モダリティで同じ核に同じ値が入る。「guide のみ」の 0.566 はこの構造から得られる水準を表す。Organogenesis の stage・germ layer・cell type は各データセットに付属するメタデータの列(`DATA_CONTEXT.md`)。どの手法に有利・不利かの判断はここではしていない。
+- ラベルの作り方についての事実(`src/preprocess_pbmc.R`): PBMC の cell type は RNA 側のクラスタリングとマーカー遺伝子スコアで付け、ATAC 側は同じ核のラベルをそのまま持つ。guide(coarse lineage、5 カテゴリ)はその cell type を対応表でまとめたもの。つまり PBMC では guide は評価ラベルの粗い版で、両モダリティで同じ核に同じ値が入る。「guide のみ」の 0.566 はこの構造から得られる水準を表す。Organogenesis の stage と cell type は各データセットに付属するメタデータの列。germ layer は ATAC 側だけが配布メタデータの列(`Germ.layer`)で、RNA 側は cell type から対応表で作る(§2 の Fig. S6。[2026-12-22 訂正: 以前は「どちらも付属の列」と書いていた])。どの手法に有利・不利かの判断はここではしていない。
 - 古い記述の訂正: `report/revision/RESULTS.md`、`report/revision/RESPONSE_DRAFT.md`、`docs/revision_summary.md`、`plot/Figures/paper_takeaway.md`、`plot/Figures/figure_index.md`、`CLAUDE.md`。旧値は実行条件を添えて残し、「[2026-12-22: …]」で現在の値を併記した。
 - 旧 Fig. S7(Bulk)は別リポジトリで S8 になる(本リポジトリでは変更なし)。
+
+## 10. 2026-12-22 追記: Fig. S6 の再採点と PBMC の補助解析(commit `99925f5` の後)
+
+### 追加・変更したファイル
+
+| ファイル | 内容 |
+|---|---|
+| `config/organogenesis_celltype_germ_layer.tsv`、`.version.json` | 固定した対応表(67 型)と版・ハッシュ |
+| `src/org_build_germ_layer_table.py` | 著者の群分けファイル(ダウンロードしたもの。リポジトリには入れない)から対応表を作る |
+| `src/org_germ_layer.py`、`src/org_germ_layer.R` | 表の読み込み・検査・適用、ID 結合、採点(Python と R で同じ表を読む) |
+| `src/org_rescore_germ_layer.py`、`src/org_rds_cell_order.R` | 行順の確認、旧採点の再現、新採点。`--publish` で `report/final_v131/tables/` に反映 |
+| `src/pbmc_reference_tables.py` | PBMC のクラスサイズ補正を有効成分で採点し直し、回答書用の参照表を作る |
+| `src/cost_scope_table.py` | 時間・メモリの各値が何を測ったものかの表 |
+| `src/final_tables.py`、`src/final_figures.R`、`src/merge_rna.R`、`tests/check_final_results.py` | 対象を選べるようにし、S6 は共通の表を参照 |
+| `report/final_v131/tables/figS6_*.csv` | 新採点(旧版は `figS6_old_mapping/`)。追加: `figS6_organogenesis_confusion.csv`、`figS6_rna_mapping_summary.csv`、`figS6_prediction_row_order_checks.csv`、`figS6_rescore_checks.csv`、`figS6_diagnostics_not_used.csv` |
+| `report/final_v131/tables/pbmc_class_size_variants_valid_components.csv`、`pbmc_values_for_response.csv`、`cost_measurement_scope.csv` | PBMC の補助解析と測定範囲 |
+| 図 | `FigS6_organogenesis_{method_umap,method_umap_gpls_as_scores,method_accuracy,per_class_f1_heatmap,umap_legend_germlayer,composite}`、`Fig4_method_legend`(注記の文言のみ) |
+
+### 再現コマンド
+
+```bash
+python3 tests/test_org_germ_layer.py && Rscript tests/test_org_germ_layer.R
+python3 src/org_build_germ_layer_table.py <ダウンロードした mouse_celltype_group.txt>   # 表を作り直す場合のみ(ハッシュを照合する)
+Rscript src/org_rds_cell_order.R                     # .rds の細胞順(重い読み込み。他のジョブがないときに)
+python3 src/org_rescore_germ_layer.py --publish      # = python3 src/final_tables.py s6
+python3 src/pbmc_reference_tables.py && python3 src/cost_scope_table.py
+python3 tests/check_final_results.py
+Rscript src/final_figures.R figS6_scoring            # 採点に依存する S6 のパネルだけ
+Rscript src/final_figures.R fig4_legend              # Fig. 4 の手法凡例だけ
+```
+
+### PBMC の補助解析(有効成分、5 カテゴリ guide、10,000 核、k = 11)
+
+| 集約 | RNA→ATAC | ATAC→RNA | balanced accuracy(RNA→ATAC) | macro-F1(RNA→ATAC) | FOSCTTM |
+|---|---|---|---|---|---|
+| 標準(クラス和、guidedPLS 1.3.1) | 0.6439 | 0.5913 | 0.507 | 0.508 | 0.172 |
+| クラス平均(和 / n) | 0.4375 | 0.6232 | 0.599 | 0.536 | 0.139 |
+| 和 / √n | 0.6599 | 0.6512 | 0.625 | 0.604 | 0.123 |
+
+- 補正 2 種は `src/rev_linear_methods.R` 内の再実装で、2026-12-08 に保存したスコア(5 列)の先頭 4 列を採点し直したもの。**1.3.1 で再 fit はしていない**。`all_metrics.csv` に残る値(0.4222、0.6022 など)は 5 列の結果なので使わない。
+- この 1 データでは √n 補正が標準より両方向で高かった。既定は変えていない。事後に選んだ変法として主結果にはしない。
+- 粒度(gPLS 有効成分 / guide のみ、RNA→ATAC): 2 カテゴリ 0.3603 / 0.4341、3 カテゴリ 0.4750 / 0.5180、5 カテゴリ 0.6439 / 0.5660、7 カテゴリ 0.8319 / 0.7226。11 型・17 クラスタは guide のみが 1.0(構成上)なので別扱い(gPLS 0.9237、0.9551)。FOSCTTM は 0.237 / 0.206 / 0.172 / 0.075 / 0.054 / 0.068 で単調ではない。
+- 逆方向(ATAC→RNA、5 カテゴリ): gPLS 0.5913、aggrPCA(unit)0.6560、aggrPCA(LS)0.6389、guide のみ 0.5660。
+
+### 時間・メモリの測定範囲(`cost_measurement_scope.csv`)
+
+- gPLS: 用意済みの行列(`.mtx`)の読み込みから出力まで、1 スレッド、3 回の中央値(PBMC 47.42 秒、Organogenesis 34.18 秒)。
+- Seurat・Harmony・Scanorama(‡): 前処理済みの `.rds` の読み込みから出力まで、2026-06-01 の 1 回(Snakemake `benchmark:`)。スレッド数は rule で 4 を宣言、スクリプト側では制限していない。同時実行の有無は記録がない。
+- Pamona(†): 埋め込みのみ(PCA と label transfer を含まない)、1 回、prior なしの実行と同時。スレッド数は制限しておらず記録もない。
+- 測定範囲が違うので、速度の順位や倍率は書かない。図の注記(S6 の合成図、`Fig4_method_legend`)にも範囲を書いた。**`Fig4_pbmc_composite` の注記は描き直していない**(「whole job」のまま。描き直すと 5 手法の UMAP を再計算することになるため。論文の図注は §8 の Fig. 4 の文言に、‡ の範囲を S6 と同じ書き方で入れること)。S6 の再採点では時間を更新していない。
+- QR ソルバーの fit 関数だけの測定(32.836 → 1.213 秒など)は別の表の値で、図の時間とは別。
+
+### 実行していないこと
+
+- 前処理、4 手法の fit、Pamona、時間・メモリ測定の再実行(依頼どおり不要)。
+- Seurat の予測ファイルの行順の完全な再現(TransferData の再実行が必要)。
+- クラスサイズ補正の 1.3.1 での再 fit(再実装のためパッケージ版とは無関係)。balanced accuracy 以外の区間は `pbmc_class_size_variants_valid_components.csv` にある(bootstrap、固定した予測に対する区間)。

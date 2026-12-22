@@ -67,76 +67,15 @@ rna <- FindVariableFeatures(rna, nfeatures = n_hvg)
 rna <- ScaleData(rna)
 
 # --- 5. メタデータにgerm_layerを追加（celltypeから導出） ---
-celltype_to_germlayer <- c(
-  # Mesoderm
-  "First heart field"             = "Mesoderm",
-  "Second heart field"            = "Mesoderm",
-  "Intermediate mesoderm"         = "Mesoderm",
-  "Paraxial mesoderm A"           = "Mesoderm",
-  "Paraxial mesoderm B"           = "Mesoderm",
-  "Somatic mesoderm"              = "Mesoderm",
-  "Splanchnic mesoderm"           = "Mesoderm",
-  "Lateral plate mesoderm"        = "Mesoderm",
-  "Amniochorionic mesoderm A"     = "Mesoderm",
-  "Amniochorionic mesoderm B"     = "Mesoderm",
-  "Extraembryonic mesoderm"       = "Mesoderm",
-  "Mesenchymal stromal cells"     = "Mesoderm",
-  "Allantois"                     = "Mesoderm",
-  "Cardiomyocytes"                = "Mesoderm",
-  "Endothelium"                   = "Mesoderm",
-  "Blood progenitors"             = "Mesoderm",
-  "Primitive erythroid cells"     = "Mesoderm",
-  "Erythroid cells"               = "Mesoderm",
-  "Megakaryocytes"                = "Mesoderm",
-  "Hematopoietic progenitors"     = "Mesoderm",
-  "Neuromesodermal progenitors"   = "Mesoderm",
-  "Limb mesoderm"                 = "Mesoderm",
-  "Jaw and tooth progenitors"     = "Mesoderm",
-  "Myocytes"                      = "Mesoderm",
-  "Osteoblast progenitors"        = "Mesoderm",
-  "Chondrocyte progenitors"       = "Mesoderm",
-  # Neuroectoderm
-  "Forebrain/midbrain"            = "Neuroectoderm",
-  "Hindbrain"                     = "Neuroectoderm",
-  "Spinal cord"                   = "Neuroectoderm",
-  "Neural crest"                  = "Neuroectoderm",
-  "Diencephalon"                  = "Neuroectoderm",
-  "Telencephalon"                 = "Neuroectoderm",
-  "Midbrain"                      = "Neuroectoderm",
-  "Cerebellum"                    = "Neuroectoderm",
-  "Neural tube"                   = "Neuroectoderm",
-  "Dorsal root ganglia"           = "Neuroectoderm",
-  "Sympathetic neurons"           = "Neuroectoderm",
-  "Cranial neural crest"          = "Neuroectoderm",
-  "Schwann cell precursors"       = "Neuroectoderm",
-  "Retina"                        = "Neuroectoderm",
-  # Surface ectoderm
-  "Pre-epidermal keratinocytes"   = "Surface ectoderm",
-  "Placodal area"                 = "Surface ectoderm",
-  "Epidermis"                     = "Surface ectoderm",
-  "Limb ectoderm"                 = "Surface ectoderm",
-  "Otic placode"                  = "Surface ectoderm",
-  "Lens"                          = "Surface ectoderm",
-  # Endoderm
-  "Gut"                           = "Endoderm",
-  "Liver"                         = "Endoderm",
-  "Lung"                          = "Endoderm",
-  "Pancreas"                      = "Endoderm",
-  "Thyroid"                       = "Endoderm",
-  "Extraembryonic visceral endoderm" = "Endoderm",
-  "Definitive endoderm"           = "Endoderm",
-  "Foregut"                       = "Endoderm",
-  "Midgut/Hindgut"                = "Endoderm",
-  "Pharyngeal endoderm"           = "Endoderm",
-  # ExE embryo
-  "ExE ectoderm"                  = "ExE embryo",
-  "Trophoblast"                   = "ExE embryo",
-  "ExE endoderm"                  = "ExE embryo",
-  "Parietal endoderm"             = "ExE embryo"
-)
-
-rna@meta.data$germ_layer <- celltype_to_germlayer[rna@meta.data$celltype]
-rna@meta.data$germ_layer[is.na(rna@meta.data$germ_layer)] <- "Unknown"
+# The assignment comes from one shared table (config/organogenesis_celltype_germ_layer.tsv; built by
+# src/org_build_germ_layer_table.py from the group table of the RNA atlas authors), read by
+# src/org_germ_layer.R: labels are matched as exact character strings, a cell type that is not in the
+# table is an error, and a listed type without a germ layer is "Unknown".
+# (Until 2026-12-22 a dictionary typed into this script was used; it covered 28 of the 67 cell types of
+# the current data. The existing output/Organogenesis/preprocess files were produced with it and are not
+# regenerated; scoring and figures apply the table to the cell-type column instead.)
+source("src/org_germ_layer.R")
+rna@meta.data$germ_layer <- map_germ_layer(rna@meta.data$celltype)
 
 cat("Germ layer distribution (RNA):\n")
 print(table(rna$germ_layer))

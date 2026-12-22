@@ -17,8 +17,8 @@ Numbering of the revised manuscript: **PBMC = Fig. 4, Organogenesis = Fig. S6, B
 | `supplementary/PBMC/FigS4_pbmc_confusion_{gpls,pamona}` | S4 | Confusion matrices, same two methods |
 | `supplementary/PBMC/FigS5_pbmc_per_class_f1_heatmap` | S5 | Per-cell-type F1, 5 methods × 11 cell types |
 | `supplementary/Organogenesis/FigS6_organogenesis_method_umap` | S6a | UMAP, 3 rows (modality / stage = guide / germ layer) × 4 methods |
-| `supplementary/Organogenesis/FigS6_organogenesis_method_umap_gpls_as_scores` | S6a (alternative) | Same, but the gPLS column shows its two standardised components directly (with two components a cosine UMAP only reflects the angle of each cell and draws thread-like curves) |
-| `supplementary/Organogenesis/FigS6_organogenesis_method_{accuracy,time,memory}` | S6b | Germ-layer accuracy gPLS 0.267, Seurat 0.482, Harmony 0.226, Scanorama 0.296; time 34 / 89 ‡ / 59 ‡ / 87 ‡ s; memory 2.2 / 8.3 ‡ / 7.4 ‡ / 6.5 ‡ GB |
+| `supplementary/Organogenesis/FigS6_organogenesis_method_umap_gpls_as_scores` | S6a (alternative) | Not a UMAP for gPLS: same figure, but the gPLS column shows its two standardised components directly (with two components a cosine UMAP only reflects the angle of each cell and draws thread-like curves) |
+| `supplementary/Organogenesis/FigS6_organogenesis_method_{accuracy,time,memory}` | S6b | Germ-layer accuracy gPLS 0.417, Seurat 0.862, Harmony 0.729, Scanorama 0.704 (re-scored 2026-12-22 with the fixed cell type → germ layer table `config/organogenesis_celltype_germ_layer.tsv`; with the earlier incomplete table: 0.267 / 0.482 / 0.226 / 0.296; only the accuracy panel was redrawn); time 34 / 89 ‡ / 59 ‡ / 87 ‡ s; memory 2.2 / 8.3 ‡ / 7.4 ‡ / 6.5 ‡ GB |
 | `supplementary/Organogenesis/FigS6_organogenesis_per_class_f1_heatmap` | S6 | Per-germ-layer F1, 4 methods |
 | `supplementary/Organogenesis/FigS6_organogenesis_{method_legend,umap_legend_*,composite}` | S6 | Legends and assembled figure |
 | `supplementary/BMMC/FigS7_bmmc_accuracy_by_scenario_class` | S7 | BMMC, RNA→ATAC accuracy of 8 methods in the 5 groups (same cells 11, same donor same site 11, same donor other site 8, other donor same site 20, other donor other site 20 scenarios); points = scenarios, bar = mean |
@@ -88,6 +88,8 @@ Headline numbers (germ-layer accuracy / wall time / peak memory):
 gPLS = 0.271 / 137 s / 5.22 GB, Seurat = 0.482 / 89 s / 8.25 GB,
 Harmony = 0.226 / 59 s / 7.43 GB, Scanorama = 0.296 / 87 s / 6.45 GB.
 gPLS beats Harmony on accuracy, loses to Seurat / Scanorama, and is the most memory-efficient of the four.
+
+[2026-12-22: the three sentences above describe the old `SuppFigS6_*` files (v1.2.0, all components, incomplete germ-layer table) and do not hold for the current Fig. S6: with the fixed table gPLS (0.417) is the least accurate of the four methods (Seurat 0.862, Harmony 0.729, Scanorama 0.704). Time and memory were measured over different intervals and are not ranked.]
 
 The germ-layer-eval re-scoring is produced by `src/build_org_fig4.R`, which reads the existing predictions / embeddings / benchmarks from `output/Organogenesis/` without re-running any method.
 

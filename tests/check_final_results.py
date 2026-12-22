@@ -68,30 +68,94 @@ check("Fig. 4b: only the Pamona cost is embedding-only and is flagged", list(pd.
 sub = pd.read_csv(f"{T}/pbmc_pamona_subset_3000.csv"); check("3,000-nuclei subset kept in a separate table only", (sub.n_atac == 3000).all() and (pd.read_csv(f"{T}/fig4b_pbmc_methods.csv").n_atac == 10000).all())
 
 # ---------------------------------------------------------------- Organogenesis
-s6 = pd.read_csv(f"{T}/figS6_organogenesis_methods.csv").set_index("method")
+# (a) the EARLIER scoring (germ layer = dictionary column of the RNA metadata) is reproduced against the archived tables;
+# (b) the CURRENT scoring (fixed table, config/organogenesis_celltype_germ_layer.tsv) is recomputed here with code that does not
+#     use src/org_germ_layer.py (plain csv reader, explicit loops; F1 from scikit-learn). The two are checked separately.
+import csv, hashlib, subprocess
+from sklearn.metrics import f1_score
+s6 = pd.read_csv(f"{T}/figS6_organogenesis_methods.csv").set_index("method"); s6old = pd.read_csv(f"{T}/figS6_old_mapping/figS6_organogenesis_methods.csv").set_index("method")
 orna = pd.read_csv("output/Organogenesis/preprocess/rna_metadata.csv"); oatac = pd.read_csv("output/Organogenesis/preprocess/atac_metadata.csv")
+OPRED = {"gPLS": f"{F}/Organogenesis/guidedpls/stage/predicted_labels.csv", "Seurat": "output/Organogenesis/comparison/seurat/predicted_labels.csv",
+         "Harmony": "output/Organogenesis/comparison/harmony/predicted_labels.csv", "Scanorama": "output/Organogenesis/comparison/scanorama/predicted_labels.csv"}
 ct2gl = {}
 for ct, g in orna.groupby("celltype"):
     c = collections.Counter(g.germ_layer); m = max(c.values()); ct2gl[ct] = min(l for l, v in c.items() if v == m)
-def germ_acc(f):
-    p = pd.read_csv(f).predicted_celltype.values; t = oatac["Germ.layer"].values; n = ok = 0
+def germ_acc(f, mp=ct2gl):
+    p = pd.read_csv(f).predicted_celltype.values; t = oatac["Germ.layer"].values; n = ok = unk = 0
     for a_, b_ in zip(p, t):
-        if a_ in ct2gl and isinstance(b_, str): n += 1; ok += ct2gl[a_] == b_
-    return ok / n, n
+        assert a_ in mp and isinstance(b_, str); n += 1; ok += mp[a_] == b_; unk += mp[a_] == "Unknown"
+    return ok / n, n, ok, unk
 selo = json.load(open(f"{F}/Organogenesis/guidedpls/stage/selection.json")); do = np.array(selo["singular_values"])
 check("Organogenesis: 2 of 3 components used (d_i/d_1 > 1e-8)", selo["columns_used"] == [1, 2] and len(do) == 3, np.round(do / do[0], 6).tolist())
-a2, n2 = germ_acc(f"{F}/Organogenesis/guidedpls/stage/predicted_labels.csv")
-check("Organogenesis gPLS: germ-layer accuracy re-computed = table", abs(a2 - s6.loc["gPLS", "germ_layer_accuracy"]) < 1e-12 and n2 == s6.loc["gPLS", "denominator"], f"{a2:.4f}, denominator {n2}")
-a3, _ = germ_acc("output/v1.3.1/main/Organogenesis/guidedpls/stage/predicted_labels.csv"); a_old, _ = germ_acc("output/Organogenesis/guidedpls/stage/predicted_labels.csv")
-check("Organogenesis: the scoring rule reproduces the earlier all-component values (0.2801, 0.2706)", abs(a3 - 0.2801) < 5e-5 and abs(a_old - 0.2706) < 5e-5, f"{a3:.4f}, {a_old:.4f}")
-check("Organogenesis: the 2-component germ-layer value is not one of the values it must not be confused with", all(abs(a2 - v) > 1e-3 for v in (0.2801, 0.0278, a_old)), f"{a2:.4f}")
-for lab in ("Seurat", "Harmony", "Scanorama"):
-    av, nv = germ_acc(f"output/Organogenesis/comparison/{lab.lower()}/predicted_labels.csv")
-    check(f"Organogenesis {lab}: germ-layer accuracy re-computed = table", abs(av - s6.loc[lab, "germ_layer_accuracy"]) < 1e-12 and nv == 9977, f"{av:.4f}")
+# --- (a) earlier scoring
+a3 = germ_acc("output/v1.3.1/main/Organogenesis/guidedpls/stage/predicted_labels.csv")[0]; a_old = germ_acc("output/Organogenesis/guidedpls/stage/predicted_labels.csv")[0]
+check("Organogenesis, earlier scoring: reproduces the earlier all-component values (0.2801, 0.2706)", abs(a3 - 0.2801) < 5e-5 and abs(a_old - 0.2706) < 5e-5, f"{a3:.4f}, {a_old:.4f}")
+OLD_REF = {"gPLS": (2662, 4139), "Seurat": (4807, 4685), "Harmony": (2253, 7238), "Scanorama": (2952, 6867)}     # task description: correct, predicted Unknown (comparison only)
+for lab, f in OPRED.items():
+    av, nv, okv, unkv = germ_acc(f)
+    check(f"Organogenesis {lab}, earlier scoring: archived table reproduced from the unchanged prediction file", okv == s6old.loc[lab, "n_correct"] and nv == s6old.loc[lab, "denominator"] == 9977
+          and unkv == s6old.loc[lab, "n_predicted_germ_layer_Unknown"] and okv == s6.loc[lab, "old_n_correct"], f"{okv} / {nv}, Unknown {unkv}")
+    check(f"Organogenesis {lab}, earlier scoring: equals the reference counts", (okv, unkv) == OLD_REF[lab], f"{okv}, {unkv}")
+check("Organogenesis, earlier dictionary: 28 of 67 RNA cell types (4,798 of 10,000 cells) had a germ layer; none was 'ExE embryo'",
+      sum(v != "Unknown" for v in ct2gl.values()) == 28 and len(ct2gl) == 67 and int((orna.germ_layer != "Unknown").sum()) == 4798 and "ExE embryo" not in set(ct2gl.values()))
+# --- (b) current scoring
+with open("config/organogenesis_celltype_germ_layer.tsv", newline="") as fh: rows_ = list(csv.DictReader(fh, delimiter="\t"))
+keys = [r_["celltype"] for r_ in rows_]; newmap = {r_["celltype"]: r_["germ_layer"] for r_ in rows_}
+ver = json.load(open("config/organogenesis_celltype_germ_layer.version.json")); h_tab = hashlib.sha256(open("config/organogenesis_celltype_germ_layer.tsv", "rb").read()).hexdigest()
+check("Organogenesis table: file hash = pinned version = version recorded in the Fig. S6 table", h_tab == ver["sha256"] and set(s6.mapping_sha256) == {h_tab}, f"version {ver['version']}, {h_tab[:12]}")
+check("Organogenesis table: keys unique, also after lower-casing / removing punctuation", len(set(keys)) == len(keys) and len({"".join(ch for ch in k.lower() if ch.isalnum()) for k in keys}) == len(keys), len(keys))
+check("Organogenesis table: covers exactly the 67 RNA cell types; values are the five reference classes or Unknown", set(keys) == set(orna.celltype) and set(newmap.values()) <= set(oatac["Germ.layer"]) | {"Unknown"})
+unres = sorted(k for k, v in newmap.items() if v == "Unknown"); ncell = orna.celltype.map(newmap)
+check("Organogenesis table: 65 types / 9,693 cells mapped, 2 types / 307 cells unresolved", len(unres) == 2 and int((ncell != "Unknown").sum()) == 9693 and int((ncell == "Unknown").sum()) == 307, unres)
+check("Organogenesis table: every reference class can be predicted (has an RNA cell type)", set(oatac["Germ.layer"]) <= set(newmap.values()))
+f1t = pd.read_csv(f"{T}/figS6_organogenesis_per_germ_layer_f1.csv"); cmt = pd.read_csv(f"{T}/figS6_organogenesis_confusion.csv"); classes = sorted(set(oatac["Germ.layer"]))
+for lab, f in OPRED.items():
+    av, nv, okv, unkv = germ_acc(f, newmap)
+    check(f"Organogenesis {lab}: germ-layer accuracy re-computed = table (all 9,977 cells in the denominator)", okv == s6.loc[lab, "n_correct"] and nv == s6.loc[lab, "denominator"] == len(oatac) == 9977
+          and abs(av - s6.loc[lab, "germ_layer_accuracy"]) < 1e-12 and unkv == s6.loc[lab, "n_predicted_germ_layer_Unknown"], f"{okv} / {nv} = {av:.4f}, Unknown {unkv}")
+    pg = [newmap[x] for x in pd.read_csv(f).predicted_celltype]; tt = list(oatac["Germ.layer"])
+    f1i = f1_score(tt, pg, labels=classes, average=None, zero_division=0); ft = f1t[f1t.method == lab].set_index("germ_layer").f1.reindex(classes).values
+    c_new = cmt[(cmt.method == lab) & (cmt.mapping == "new")]; cnt = collections.Counter(zip(tt, pg))
+    check(f"Organogenesis {lab}: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977, diagonal = correct", np.allclose(f1i, ft, atol=1e-12) and int(c_new.n.sum()) == 9977
+          and int(c_new[c_new["true"] == c_new.predicted].n.sum()) == okv and all(int(r_.n) == cnt.get((r_["true"], r_.predicted), 0) for _, r_ in c_new.iterrows()) and "Unknown" in set(c_new.predicted))
+    check(f"Organogenesis {lab}: time and memory are the archived values (not re-measured)", s6.loc[lab, "wall_s"] == s6old.loc[lab, "wall_s"] and s6.loc[lab, "peak_memory_gb"] == s6old.loc[lab, "peak_memory_gb"])
+inp = json.load(open(f"{F}/Organogenesis/germ_layer_rescore/inputs.json"))["input_sha256"]
+check("Organogenesis: prediction files have the hashes recorded by the re-scoring run and by the table", all(hashlib.sha256(open(f, "rb").read()).hexdigest() == inp[f] == s6.loc[lab, "prediction_sha256"] for lab, f in OPRED.items()))
+oc = pd.read_csv(f"{T}/figS6_prediction_row_order_checks.csv").set_index("method")
+check("Organogenesis: row order of the prediction files (no cell-ID column) verified against cell IDs", all(oc.loc[m_, "n_labels_differing"] == 0 for m_ in ("gPLS", "Harmony", "Scanorama")) and oc.loc["Seurat", "agreement_with_embedding_knn"] > 3 * oc.loc["Seurat", "agreement_after_shuffling_rows"],
+      "gPLS / Harmony / Scanorama: labels recomputed from embeddings with IDs, 0 differ; Seurat: code path + .rds order + agreement test, not an exact reproduction")
 eo = pd.read_csv(f"{F}/Organogenesis/guidedpls/stage/embeddings.csv"); co = [c for c in eo.columns if c.startswith("gPLS_")]
 po, _ = knn_vote(zs(eo[eo.modality == "RNA"][co].values), zs(eo[eo.modality == "ATAC"][co].values), orna.celltype.values)
-pr_o = pd.read_csv(f"{F}/Organogenesis/guidedpls/stage/predicted_labels.csv").predicted_celltype.values
+pr_o = pd.read_csv(OPRED["gPLS"]).predicted_celltype.values
 check("Organogenesis: embedding file (UMAP input) has the 2 used columns and gives the same labels", co == ["gPLS_1", "gPLS_2"] and (po != pr_o).mean() < 0.002, f"{int((po != pr_o).sum())} of {len(po)} labels differ (near-ties in 2 dimensions)")
+
+# ---------------------------------------------------------------- unchanged results (PBMC main, BMMC)
+def same_as_head(path):
+    r_ = subprocess.run(["git", "show", f"99925f5:{path}"], capture_output=True)
+    return r_.returncode == 0 and r_.stdout == open(path, "rb").read()
+unch = ["fig4b_pbmc_methods.csv", "fig4_pbmc_additional_comparisons.csv", "pbmc_pamona_subset_3000.csv", "figS5_pbmc_per_celltype_f1.csv", "figS7_bmmc_scenario_points.csv", "figS7_bmmc_class_means.csv", "figS7_bmmc_differences_vs_gpls.csv"]
+check("PBMC (Fig. 4) and BMMC (Fig. S7) tables are byte-identical to commit 99925f5", all(same_as_head(f"{T}/{f}") for f in unch), f"{len(unch)} files")
+check("BMMC: 560 scenario rows = 8 methods x 70 scenarios", len(pd.read_csv(f"{T}/figS7_bmmc_scenario_points.csv")) == 560)
+
+# ---------------------------------------------------------------- PBMC class-size variants (valid components)
+pv = pd.read_csv(f"{T}/pbmc_class_size_variants_valid_components.csv").set_index("variant"); ysc = pd.read_csv("output/revision/scenarios/PBMC_paired/rna_meta.csv"); ysa = pd.read_csv("output/revision/scenarios/PBMC_paired/atac_meta.csv")
+for key, lab, want in (("gpls_classmean", "class mean (sum / n_c)", (0.4375, 0.6232)), ("gpls_classsqrt", "class sum / sqrt(n_c)", (0.6599, 0.6512))):
+    info_ = json.load(open(f"output/revision/runs/PBMC_paired/g5/{key}/info.json")); dd = np.array(info_["singular_values"]); kk = int((dd / dd[0] > 1e-8).sum())
+    z1_ = pd.read_csv(f"output/revision/runs/PBMC_paired/g5/{key}/Z1.csv").values[:, :kk]; z2_ = pd.read_csv(f"output/revision/runs/PBMC_paired/g5/{key}/Z2.csv").values[:, :kk]
+    pa, _ = knn_vote(z1_, z2_, ysc.celltype.astype(str).values); pb_, _ = knn_vote(z2_, z1_, ysa.celltype.astype(str).values)
+    fa, fb = float((pa == ysa.celltype.astype(str).values).mean()), float((pb_ == ysc.celltype.astype(str).values).mean())
+    check(f"PBMC {key}: {kk} valid of {len(dd)} saved components; both directions re-predicted from the saved scores = table", kk == 4 == pv.loc[lab, "n_components"] and abs(fa - pv.loc[lab, "rna2atac_acc"]) < 2e-3 and abs(fb - pv.loc[lab, "atac2rna_acc"]) < 2e-3, f"{fa:.4f}, {fb:.4f}")
+    check(f"reference value: PBMC {key}, 4 components", abs(pv.loc[lab, "rna2atac_acc"] - want[0]) < 6e-5 and abs(pv.loc[lab, "atac2rna_acc"] - want[1]) < 6e-5, f"{pv.loc[lab, 'rna2atac_acc']:.4f} / {pv.loc[lab, 'atac2rna_acc']:.4f}")
+    check(f"PBMC {key}: the table is not the all-component (5-column) result", abs(pv.loc[lab, "rna2atac_acc"] - pv.loc[lab, "all_saved_components_rna2atac_acc"]) > 1e-3)
+st_ = pv.loc["standard (class sum; guidedPLS 1.3.1)"]
+check("reference value: PBMC standard guided-PLS, 4 components, both directions", abs(st_.rna2atac_acc - 0.6439) < 6e-5 and abs(st_.atac2rna_acc - 0.5913) < 6e-5, f"{st_.rna2atac_acc:.4f} / {st_.atac2rna_acc:.4f}")
+rv = pd.read_csv(f"{T}/pbmc_values_for_response.csv")
+def rvv(item, guide, direction="RNA->ATAC"):
+    x = rv[(rv["item"] == item) & (rv.guide == guide) & (rv.direction == direction)]; assert len(x) == 1, (item, guide, len(x)); return float(x.value.iloc[0])
+gran = [rvv("granularity: guided-PLS (valid components)", g_) for g_ in ("g2", "g3", "g5", "g7")]; gon = [rvv("granularity: guide only", g_) for g_ in ("g2", "g3", "g5", "g7")]
+check("reference values: PBMC granularity (guided-PLS / guide only; 2, 3, 5, 7 categories)", np.allclose(gran, [0.3603, 0.4750, 0.6439, 0.8319], atol=6e-5) and np.allclose(gon, [0.4341, 0.5180, 0.5660, 0.7226], atol=6e-5), f"{gran} / {gon}")
+check("PBMC granularity: guide only is exactly 1 with 11 cell types and with 17 clusters", rvv("granularity: guide only", "celltype") == 1.0 and rvv("granularity: guide only", "seurat_clusters") == 1.0)
+check("reference values: PBMC reverse direction (aggrPCA unit 0.6560, LS 0.6389)", abs(rvv("aggrPCA (unit), 5-category guide", "g5", "ATAC->RNA") - 0.6560) < 6e-5 and abs(rvv("aggrPCA (LS), 5-category guide", "g5", "ATAC->RNA") - 0.6389) < 6e-5)
 
 # ---------------------------------------------------------------- BMMC
 cm = pd.read_csv(f"{T}/figS7_bmmc_class_means.csv"); sc = pd.read_csv("report/v1.3.1/revision/tables/scenarios.csv"); sc = sc[sc.scenario.str.startswith("BMMC")]

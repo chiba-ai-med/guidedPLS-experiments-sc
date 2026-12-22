@@ -8,7 +8,9 @@
 # Panels keep the existing grammar (Dark2 method colours, method order, points
 # only / no x labels, transparent, legends as separate files); a labelled
 # composite is written next to them. Every panel: 300 dpi PNG + PDF.
-# Usage: Rscript src/final_figures.R [fig4|figS6|figS7|pbmc_supp|all]
+# Usage: Rscript src/final_figures.R [fig4|figS6|figS6_scoring|figS7|pbmc_supp|all]
+#   figS6_scoring: only the Fig. S6 files that depend on the germ-layer scoring (UMAP germ-layer colours,
+#   accuracy, F1, germ-layer legend, composite); the time / memory panels and the other legends are left untouched.
 # =============================================================================
 suppressPackageStartupMessages({ library(uwot); library(ggplot2); library(dplyr); library(tidyr); library(RColorBrewer); library(patchwork); library(cowplot); library(ggalluvial) })
 what <- commandArgs(trailingOnly = TRUE); if (!length(what)) what <- "all"
@@ -58,12 +60,23 @@ tag <- function(p, t) p + labs(tag = t) + theme(plot.tag = element_text(size = 3
 fmt_s <- function(v) ifelse(v < 10, sprintf("%.1f s", v), paste0(formatC(round(v), format = "d", big.mark = ","), " s"))
 
 # ============================================================================= Fig. 4 (PBMC)
-if (do("fig4")) {
+if ("fig4_legend" %in% what && !do("fig4")) {                # only the method legend of Fig. 4 (no data needed besides the method table)
+  FIG4_LEGEND_ONLY <- TRUE
+} else FIG4_LEGEND_ONLY <- FALSE
+if (do("fig4") || FIG4_LEGEND_ONLY) {
   t4 <- read.csv(file.path(TB, "fig4b_pbmc_methods.csv"), stringsAsFactors = FALSE); methods <- t4$method
   stopifnot(identical(methods, c("gPLS", "Seurat", "Harmony", "Scanorama", "Pamona")), all(t4$n_atac == 10000), all(t4$direction == "RNA->ATAC"))
   t4$method <- factor(t4$method, levels = methods)
   stopifnot(grepl("median of 3", t4$cost_scope[1]), all(grepl("not re-measured", t4$cost_scope[2:4])), t4$cost_scope_code[5] == "embedding_only")
   t4$mark <- c("", "\u2021", "\u2021", "\u2021", "\u2020")      # scope of each cost measurement, from the cost_scope column checked above
+  # method legend with the prediction rule of each method and the cost footnote
+  short <- c(gPLS = "gPLS: kNN (k = 11) in the latent space", Seurat = "Seurat: TransferData (anchors)", Harmony = "Harmony: kNN (k = 11) in the embedding",
+             Scanorama = "Scanorama: kNN (k = 11) in the embedding", Pamona = "Pamona (guide prior): kNN (k = 11) in the embedding")
+  lg <- ggplot(data.frame(m = factor(short[methods], levels = short[methods]), x = 1, y = 1), aes(x, y, fill = m)) + geom_col() + scale_fill_manual(values = setNames(COL[methods], short[methods]), name = "Method: label transfer") +
+    theme_void(base_size = 16) + theme(legend.text = element_text(size = 14), legend.title = element_text(size = 15, face = "bold"), legend.background = TR, plot.background = TR)
+  leg_m <- cowplot::ggdraw(cowplot::get_legend(lg)) + cowplot::draw_label("Time and memory (different intervals; not a speed ranking):\ngPLS: from reading the prepared matrices to the written output, 1 thread, median of 3 runs.\n\u2021 from reading the preprocessed objects to the written output, one earlier run.\n\u2020 embedding step only (PCA and label transfer not included), one run.", x = 0.03, y = 0.16, hjust = 0, size = 10.5, lineheight = 1.05) + theme(plot.background = TR)
+  save2(file.path(MAIN, "Fig4_method_legend"), leg_m, 7.6, 3.8)
+  if (!FIG4_LEGEND_ONLY) {
   rna <- read.csv("output/PBMC/preprocess/rna_metadata.csv", stringsAsFactors = FALSE); atac <- read.csv("output/PBMC/preprocess/atac_metadata.csv", stringsAsFactors = FALSE)
   meta <- rbind(rna[, c("cell_id", "celltype", "broad_lineage")], atac[, c("cell_id", "celltype", "broad_lineage")])
   emb <- c(gPLS = file.path(FO, "PBMC/guidedpls/germlayer/embeddings.csv"), Seurat = "output/PBMC/comparison/seurat/embeddings.csv", Harmony = "output/PBMC/comparison/harmony/embeddings.csv",
@@ -86,13 +99,6 @@ if (do("fig4")) {
   p_acc <- mk_bar(t4, "accuracy", "Label transfer accuracy", function(v) sprintf("%.3f", v))
   p_time <- mk_bar(t4, "wall_s", "Wall time (s)", fmt_s, "mark"); p_mem <- mk_bar(t4, "peak_memory_gb", "Peak memory (GB)", function(v) sprintf("%.1f GB", v), "mark")
   save2(file.path(MAIN, "Fig4b_pbmc_method_accuracy"), p_acc, 9.5, 6); save2(file.path(MAIN, "Fig4b_pbmc_method_time"), p_time, 9.5, 6); save2(file.path(MAIN, "Fig4b_pbmc_method_memory"), p_mem, 9.5, 6)
-  # method legend with the prediction rule of each method and the cost footnote
-  short <- c(gPLS = "gPLS: kNN (k = 11) in the latent space", Seurat = "Seurat: TransferData (anchors)", Harmony = "Harmony: kNN (k = 11) in the embedding",
-             Scanorama = "Scanorama: kNN (k = 11) in the embedding", Pamona = "Pamona (guide prior): kNN (k = 11) in the embedding")
-  lg <- ggplot(data.frame(m = factor(short[methods], levels = short[methods]), x = 1, y = 1), aes(x, y, fill = m)) + geom_col() + scale_fill_manual(values = setNames(COL[methods], short[methods]), name = "Method: label transfer") +
-    theme_void(base_size = 16) + theme(legend.text = element_text(size = 14), legend.title = element_text(size = 15, face = "bold"), legend.background = TR, plot.background = TR)
-  leg_m <- cowplot::ggdraw(cowplot::get_legend(lg)) + cowplot::draw_label("Time and memory. gPLS: whole job, median of 3 runs (1 thread).\n\u2021 whole job, one earlier run, not re-measured.\n\u2020 embedding step only (PCA and label transfer not included), one run.", x = 0.03, y = 0.13, hjust = 0, size = 11, lineheight = 1.05) + theme(plot.background = TR)
-  save2(file.path(MAIN, "Fig4_method_legend"), leg_m, 7.4, 3.4)
   save2(file.path(MAIN, "Fig4_umap_legend_modality"), v_legend(mod_pal, "Modality"), 4, 1.6); save2(file.path(MAIN, "Fig4_umap_legend_coarse_celltype"), v_legend(bl_pal, "Coarse-grained cell type"), 4, 3)
   save2(file.path(MAIN, "Fig4_umap_legend_celltype"), v_legend(ct_pal, "Cell type"), 4, 5.6)
   # labelled composite
@@ -106,6 +112,7 @@ if (do("fig4")) {
                           theme = theme(plot.caption = element_text(size = 20, hjust = 0, margin = margin(t = 30))))
   save2(file.path(MAIN, "Fig4_pbmc_composite"), comp, 34, 28, raster_pdf = TRUE, bg = "white")
   write.csv(bind_rows(chk), "report/final_v131/tables/fig4a_umap_inputs_check.csv", row.names = FALSE)
+  }
 }
 
 # ============================================================================= PBMC S3-S5 (prediction panels)
@@ -140,26 +147,37 @@ if (do("pbmc_supp")) {
 }
 
 # ============================================================================= Fig. S6 (Organogenesis)
-if (do("figS6")) {
+if (do("figS6") || "figS6_scoring" %in% what) {
+  full6 <- do("figS6")                                  # FALSE: write only the files that depend on the germ-layer scoring
+  source("src/org_germ_layer.R"); gl_map <- load_germ_layer_map()
   t6 <- read.csv(file.path(TB, "figS6_organogenesis_methods.csv"), stringsAsFactors = FALSE); methods <- t6$method
   stopifnot(identical(methods, c("gPLS", "Seurat", "Harmony", "Scanorama")), all(t6$denominator == t6$n_atac)); t6$method <- factor(t6$method, levels = methods)
   stopifnot(grepl("median of 3", t6$cost_scope[1]), all(grepl("not re-measured", t6$cost_scope[2:4]))); t6$mark <- c("", "\u2021", "\u2021", "\u2021")
   rna <- read.csv("output/Organogenesis/preprocess/rna_metadata.csv", stringsAsFactors = FALSE); atac <- read.csv("output/Organogenesis/preprocess/atac_metadata.csv", stringsAsFactors = FALSE)
   emb <- c(gPLS = file.path(FO, "Organogenesis/guidedpls/stage/embeddings.csv"), Seurat = "output/Organogenesis/comparison/seurat/embeddings.csv",
            Harmony = "output/Organogenesis/comparison/harmony/embeddings.csv", Scanorama = "output/Organogenesis/comparison/scanorama/embeddings.csv")
+  rna$germ_layer_table <- map_germ_layer(rna$celltype, gl_map)        # RNA germ layer from the shared table (not the column of the metadata file)
+  stopifnot(length(unique(t6$mapping_sha256)) == 1, !anyNA(atac$Germ.layer), all(atac$Germ.layer %in% ORG_GERM_LAYER_CLASSES))
+  # UMAP coordinates are computed once (same settings as before) and kept, so that later redraws do not depend on a new UMAP run
+  coord_f <- file.path(FO, "Organogenesis/figS6_umap_coords.csv"); cache <- if (file.exists(coord_f)) read.csv(coord_f, stringsAsFactors = FALSE) else NULL
   um <- list(); chk <- list()
   for (m in methods) {
-    r <- run_umap(emb[[m]]); rid <- match(r$d$cell_id, rna$cell_id); aid <- match(r$d$cell_id, atac$cell_id)
+    if (is.null(cache)) r <- run_umap(emb[[m]]) else {
+      d0 <- read.csv(emb[[m]], stringsAsFactors = FALSE); c0 <- cache[cache$method == m, ]; stopifnot(identical(c0$cell_id, d0$cell_id))
+      r <- list(d = d0, um = as.matrix(c0[, c("UMAP1", "UMAP2")]), n_dim = ncol(d0) - 3L)
+    }
+    rid <- match(r$d$cell_id, rna$cell_id); aid <- match(r$d$cell_id, atac$cell_id)
     chk[[m]] <- data.frame(figure = "Fig. S6", method = m, embedding = emb[[m]], n_cells = nrow(r$d), n_dims_used = r$n_dim, n_rna = sum(r$d$modality == "RNA"), n_atac = sum(r$d$modality == "ATAC"),
                            all_cell_ids_in_metadata = all(!is.na(rid) | !is.na(aid)), same_cell_set = setequal(r$d$cell_id, c(rna$cell_id, atac$cell_id)))
     stopifnot(chk[[m]]$all_cell_ids_in_metadata, chk[[m]]$same_cell_set)
-    um[[m]] <- data.frame(UMAP1 = r$um[, 1], UMAP2 = r$um[, 2], method = m, modality = r$d$modality,
-                          stage = ifelse(!is.na(rid), rna$Stage[rid], atac$Stage[aid]), germ_layer = ifelse(!is.na(rid), rna$germ_layer[rid], atac$Germ.layer[aid]))
+    um[[m]] <- data.frame(cell_id = r$d$cell_id, UMAP1 = r$um[, 1], UMAP2 = r$um[, 2], method = m, modality = r$d$modality,
+                          stage = ifelse(!is.na(rid), rna$Stage[rid], atac$Stage[aid]), germ_layer = ifelse(!is.na(rid), rna$germ_layer_table[rid], atac$Germ.layer[aid]))
   }
+  if (is.null(cache)) write.csv(bind_rows(um)[, c("method", "cell_id", "UMAP1", "UMAP2")], coord_f, row.names = FALSE)
   stopifnot(chk$gPLS$n_dims_used == t6$n_components[1])
   A <- bind_rows(um); A$method <- factor(A$method, levels = methods)
   st <- sort(unique(A$stage)); st_pal <- setNames(brewer.pal(max(3, length(st)), "YlOrRd")[seq_along(st)], st)
-  gl <- sort(unique(A$germ_layer)); gl_pal <- setNames(brewer.pal(max(3, length(gl)), "Dark2")[seq_along(gl)], gl)
+  gl_pal <- setNames(brewer.pal(6, "Dark2"), c(ORG_GERM_LAYER_CLASSES, "Unknown")); stopifnot(all(A$germ_layer %in% names(gl_pal)))   # colours fixed by name
   row <- function(col, pal) ggplot(A, aes(UMAP1, UMAP2, colour = .data[[col]])) + geom_point(size = 0.3, alpha = 0.55) + facet_wrap(~method, nrow = 1, scales = "free") + scale_colour_manual(values = pal) + umap_theme
   save2(file.path(SO, "FigS6_organogenesis_method_umap"), (row("modality", mod_pal) / row("stage", st_pal) / row("germ_layer", gl_pal)) & theme(plot.background = TR), 6 * length(methods), 16, raster_pdf = TRUE)
   # Alternative for the gPLS column only: with 2 used components a cosine UMAP only sees the angle of each cell,
@@ -171,15 +189,18 @@ if (do("figS6")) {
   save2(file.path(SO, "FigS6_organogenesis_method_umap_gpls_as_scores"), (row2("modality", mod_pal) / row2("stage", st_pal) / row2("germ_layer", gl_pal)) & theme(plot.background = TR), 6 * length(methods), 16, raster_pdf = TRUE)
   p_acc <- mk_bar(t6, "germ_layer_accuracy", "Germ-layer accuracy", function(v) sprintf("%.3f", v)); p_time <- mk_bar(t6, "wall_s", "Wall time (s)", fmt_s, "mark")
   p_mem <- mk_bar(t6, "peak_memory_gb", "Peak memory (GB)", function(v) sprintf("%.1f GB", v), "mark")
-  save2(file.path(SO, "FigS6_organogenesis_method_accuracy"), p_acc, 8, 6); save2(file.path(SO, "FigS6_organogenesis_method_time"), p_time, 8, 6); save2(file.path(SO, "FigS6_organogenesis_method_memory"), p_mem, 8, 6)
+  save2(file.path(SO, "FigS6_organogenesis_method_accuracy"), p_acc, 8, 6)
+  if (full6) { save2(file.path(SO, "FigS6_organogenesis_method_time"), p_time, 8, 6); save2(file.path(SO, "FigS6_organogenesis_method_memory"), p_mem, 8, 6) }
   f1 <- read.csv(file.path(TB, "figS6_organogenesis_per_germ_layer_f1.csv"), stringsAsFactors = FALSE); f1$method <- factor(f1$method, levels = methods)
   f1$germ_layer <- factor(f1$germ_layer, levels = f1 %>% group_by(germ_layer) %>% summarise(m = mean(f1)) %>% arrange(m) %>% pull(germ_layer))
   ph <- ggplot(f1, aes(method, germ_layer, fill = f1)) + geom_tile(colour = "white", linewidth = 0.3) + geom_text(aes(label = sprintf("%.2f", f1)), colour = ifelse(f1$f1 > 0.5, "white", "grey20"), size = 7) +
     scale_fill_gradient2(low = "#f7fbff", mid = "#6baed6", high = "#08306b", midpoint = 0.5, limits = c(0, 1), name = "F1") + theme_minimal(base_size = 22) +
     theme(axis.text.x = element_text(angle = 30, hjust = 1), panel.grid = element_blank(), plot.title = element_blank(), plot.background = TR, panel.background = TR) + labs(x = NULL, y = NULL)
   save2(file.path(SO, "FigS6_organogenesis_per_class_f1_heatmap"), ph, 9, 5)
-  save2(file.path(SO, "FigS6_organogenesis_method_legend"), v_legend(COL[methods], NULL, ncol = 2), 5, 1.8)
-  save2(file.path(SO, "FigS6_organogenesis_umap_legend_modality"), v_legend(mod_pal, "Modality"), 4, 1.6); save2(file.path(SO, "FigS6_organogenesis_umap_legend_stage"), v_legend(st_pal, "Stage"), 4, 2)
+  if (full6) {
+    save2(file.path(SO, "FigS6_organogenesis_method_legend"), v_legend(COL[methods], NULL, ncol = 2), 5, 1.8)
+    save2(file.path(SO, "FigS6_organogenesis_umap_legend_modality"), v_legend(mod_pal, "Modality"), 4, 1.6); save2(file.path(SO, "FigS6_organogenesis_umap_legend_stage"), v_legend(st_pal, "Stage"), 4, 2)
+  }
   save2(file.path(SO, "FigS6_organogenesis_umap_legend_germlayer"), v_legend(gl_pal, "Germ layer"), 4, 3.4)
   strip <- theme(strip.text = element_text(size = 26, face = "bold", margin = margin(b = 8)))
   ra <- function(col, pal, name, first = FALSE) row(col, pal) + (if (first) strip else theme()) + scale_colour_manual(values = pal, name = name) + guides(colour = guide_legend(override.aes = list(size = 6, alpha = 1), ncol = 1)) +
@@ -187,10 +208,10 @@ if (do("figS6")) {
   xa <- theme(axis.text.x = element_text(size = 26, angle = 30, hjust = 1, colour = "black"), axis.title.y = element_text(size = 30), plot.margin = margin(t = 10, r = 20, b = 10, l = 20))
   comp <- tag(wrap_elements(full = ra("modality", mod_pal, "Modality", TRUE) / ra("stage", st_pal, "Stage (guide)") / ra("germ_layer", gl_pal, "Germ layer")), "a") /
           tag(wrap_elements(full = (p_acc + xa) | (p_time + xa) | (p_mem + xa)), "b") + plot_layout(heights = c(3.1, 1)) +
-          plot_annotation(caption = sprintf("gPLS: guide = stage, %d valid components of %d. Germ layer of each predicted cell type = its most frequent germ layer among RNA cells; all %s ATAC cells scored.\nTime and memory: gPLS = whole job, median of 3 runs;  \u2021 whole job, one earlier run, not re-measured.",
+          plot_annotation(caption = sprintf("gPLS: guide = stage, %d valid components of %d. Germ layer of an RNA cell type: group table of the RNA atlas (2 of 67 types unresolved = Unknown, counted as errors); all %s ATAC cells scored.\nTime and memory (different intervals, not a speed ranking): gPLS = from the prepared matrices to the written output, median of 3 runs;  \u2021 from the preprocessed objects to the written output, one earlier run.",
                                             t6$n_components[1], 3L, formatC(t6$denominator[1], big.mark = ",")), theme = theme(plot.caption = element_text(size = 20, hjust = 0, margin = margin(t = 30))))
   save2(file.path(SO, "FigS6_organogenesis_composite"), comp, 28, 28, raster_pdf = TRUE, bg = "white")
-  write.csv(bind_rows(chk), "report/final_v131/tables/figS6_umap_inputs_check.csv", row.names = FALSE)
+  if (is.null(cache)) write.csv(bind_rows(chk), "report/final_v131/tables/figS6_umap_inputs_check.csv", row.names = FALSE)
 }
 
 # ============================================================================= Fig. S7 (BMMC)

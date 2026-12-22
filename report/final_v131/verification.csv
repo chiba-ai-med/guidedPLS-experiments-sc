@@ -22,13 +22,48 @@ Pamona: independent kNN accuracy = figure value,PASS,0.6790 vs 0.6790
 Fig. 4b: only the Pamona cost is embedding-only and is flagged,PASS,
 "3,000-nuclei subset kept in a separate table only",PASS,
 Organogenesis: 2 of 3 components used (d_i/d_1 > 1e-8),PASS,"[1.0, 0.446736, 0.0]"
-Organogenesis gPLS: germ-layer accuracy re-computed = table,PASS,"0.2668, denominator 9977"
-"Organogenesis: the scoring rule reproduces the earlier all-component values (0.2801, 0.2706)",PASS,"0.2801, 0.2706"
-Organogenesis: the 2-component germ-layer value is not one of the values it must not be confused with,PASS,0.2668
-Organogenesis Seurat: germ-layer accuracy re-computed = table,PASS,0.4818
-Organogenesis Harmony: germ-layer accuracy re-computed = table,PASS,0.2258
-Organogenesis Scanorama: germ-layer accuracy re-computed = table,PASS,0.2959
+"Organogenesis, earlier scoring: reproduces the earlier all-component values (0.2801, 0.2706)",PASS,"0.2801, 0.2706"
+"Organogenesis gPLS, earlier scoring: archived table reproduced from the unchanged prediction file",PASS,"2662 / 9977, Unknown 4139"
+"Organogenesis gPLS, earlier scoring: equals the reference counts",PASS,"2662, 4139"
+"Organogenesis Seurat, earlier scoring: archived table reproduced from the unchanged prediction file",PASS,"4807 / 9977, Unknown 4685"
+"Organogenesis Seurat, earlier scoring: equals the reference counts",PASS,"4807, 4685"
+"Organogenesis Harmony, earlier scoring: archived table reproduced from the unchanged prediction file",PASS,"2253 / 9977, Unknown 7238"
+"Organogenesis Harmony, earlier scoring: equals the reference counts",PASS,"2253, 7238"
+"Organogenesis Scanorama, earlier scoring: archived table reproduced from the unchanged prediction file",PASS,"2952 / 9977, Unknown 6867"
+"Organogenesis Scanorama, earlier scoring: equals the reference counts",PASS,"2952, 6867"
+"Organogenesis, earlier dictionary: 28 of 67 RNA cell types (4,798 of 10,000 cells) had a germ layer; none was 'ExE embryo'",PASS,
+Organogenesis table: file hash = pinned version = version recorded in the Fig. S6 table,PASS,"version 1, b0eac137b33d"
+"Organogenesis table: keys unique, also after lower-casing / removing punctuation",PASS,67
+Organogenesis table: covers exactly the 67 RNA cell types; values are the five reference classes or Unknown,PASS,
+"Organogenesis table: 65 types / 9,693 cells mapped, 2 types / 307 cells unresolved",PASS,"['Neuromesodermal progenitors', 'Primordial germ cells']"
+Organogenesis table: every reference class can be predicted (has an RNA cell type),PASS,
+"Organogenesis gPLS: germ-layer accuracy re-computed = table (all 9,977 cells in the denominator)",PASS,"4158 / 9977 = 0.4168, Unknown 225"
+"Organogenesis gPLS: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977, diagonal = correct",PASS,
+Organogenesis gPLS: time and memory are the archived values (not re-measured),PASS,
+"Organogenesis Seurat: germ-layer accuracy re-computed = table (all 9,977 cells in the denominator)",PASS,"8601 / 9977 = 0.8621, Unknown 202"
+"Organogenesis Seurat: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977, diagonal = correct",PASS,
+Organogenesis Seurat: time and memory are the archived values (not re-measured),PASS,
+"Organogenesis Harmony: germ-layer accuracy re-computed = table (all 9,977 cells in the denominator)",PASS,"7275 / 9977 = 0.7292, Unknown 0"
+"Organogenesis Harmony: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977, diagonal = correct",PASS,
+Organogenesis Harmony: time and memory are the archived values (not re-measured),PASS,
+"Organogenesis Scanorama: germ-layer accuracy re-computed = table (all 9,977 cells in the denominator)",PASS,"7021 / 9977 = 0.7037, Unknown 2"
+"Organogenesis Scanorama: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977, diagonal = correct",PASS,
+Organogenesis Scanorama: time and memory are the archived values (not re-measured),PASS,
+Organogenesis: prediction files have the hashes recorded by the re-scoring run and by the table,PASS,
+Organogenesis: row order of the prediction files (no cell-ID column) verified against cell IDs,PASS,"gPLS / Harmony / Scanorama: labels recomputed from embeddings with IDs, 0 differ; Seurat: code path + .rds order + agreement test, not an exact reproduction"
 Organogenesis: embedding file (UMAP input) has the 2 used columns and gives the same labels,PASS,0 of 9977 labels differ (near-ties in 2 dimensions)
+PBMC (Fig. 4) and BMMC (Fig. S7) tables are byte-identical to commit 99925f5,PASS,7 files
+BMMC: 560 scenario rows = 8 methods x 70 scenarios,PASS,
+PBMC gpls_classmean: 4 valid of 5 saved components; both directions re-predicted from the saved scores = table,PASS,"0.4375, 0.6232"
+"reference value: PBMC gpls_classmean, 4 components",PASS,0.4375 / 0.6232
+PBMC gpls_classmean: the table is not the all-component (5-column) result,PASS,
+PBMC gpls_classsqrt: 4 valid of 5 saved components; both directions re-predicted from the saved scores = table,PASS,"0.6599, 0.6512"
+"reference value: PBMC gpls_classsqrt, 4 components",PASS,0.6599 / 0.6512
+PBMC gpls_classsqrt: the table is not the all-component (5-column) result,PASS,
+"reference value: PBMC standard guided-PLS, 4 components, both directions",PASS,0.6439 / 0.5913
+"reference values: PBMC granularity (guided-PLS / guide only; 2, 3, 5, 7 categories)",PASS,"[0.3603, 0.475, 0.6439, 0.8319] / [0.4341, 0.518, 0.566, 0.7226]"
+PBMC granularity: guide only is exactly 1 with 11 cell types and with 17 clusters,PASS,
+"reference values: PBMC reverse direction (aggrPCA unit 0.6560, LS 0.6389)",PASS,
 "BMMC: classes in the required order with 11, 11, 8, 20, 20 scenarios",PASS,
 BMMC: no method has a missing scenario,PASS,
 BMMC: class means re-computed from the 560 per-run metrics files,PASS,max abs diff 1.1e-16

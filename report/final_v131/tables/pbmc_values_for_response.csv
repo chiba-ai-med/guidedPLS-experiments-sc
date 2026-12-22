@@ -1,0 +1,44 @@
+item,value,scenario,guide,method_key,direction,n_cells_per_modality,dims,source,note
+"guided-PLS (valid components), 5-category guide",0.6439,PBMC_paired,g5,gpls_rank,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"guided-PLS (valid components), 5-category guide",0.5913,PBMC_paired,g5,gpls_rank,ATAC->RNA,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"aggrPCA (unit), 5-category guide",0.6114,PBMC_paired,g5,aggpca,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"aggrPCA (unit), 5-category guide",0.656,PBMC_paired,g5,aggpca,ATAC->RNA,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"aggrPCA (LS), 5-category guide",0.6334,PBMC_paired,g5,aggpca_ls,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"aggrPCA (LS), 5-category guide",0.6389,PBMC_paired,g5,aggpca_ls,ATAC->RNA,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"guide only, 5-category guide",0.566,PBMC_paired,g5,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,no molecular features
+"guide only, 5-category guide",0.566,PBMC_paired,g5,meta_majority,ATAC->RNA,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,no molecular features
+granularity: guided-PLS (valid components),0.3603,PBMC_paired,g2,gpls_rank,RNA->ATAC,10000,1,report/v1.3.1/revision/tables/all_metrics.csv,2 categories; numerical rank 1; effective rank of the spectrum 1.00; FOSCTTM 0.2371
+granularity: guide only,0.4341,PBMC_paired,g2,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,
+granularity: guided-PLS (valid components),0.475,PBMC_paired,g3,gpls_rank,RNA->ATAC,10000,2,report/v1.3.1/revision/tables/all_metrics.csv,3 categories; numerical rank 2; effective rank of the spectrum 1.98; FOSCTTM 0.2055
+granularity: guide only,0.518,PBMC_paired,g3,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,
+granularity: guided-PLS (valid components),0.6439,PBMC_paired,g5,gpls_rank,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,5 categories; numerical rank 4; effective rank of the spectrum 2.30; FOSCTTM 0.1719
+granularity: guide only,0.566,PBMC_paired,g5,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,
+granularity: guided-PLS (valid components),0.8319,PBMC_paired,g7,gpls_rank,RNA->ATAC,10000,6,report/v1.3.1/revision/tables/all_metrics.csv,7 categories; numerical rank 6; effective rank of the spectrum 2.63; FOSCTTM 0.0752
+granularity: guide only,0.7226,PBMC_paired,g7,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,
+granularity: guided-PLS (valid components),0.9237,PBMC_paired,celltype,gpls_rank,RNA->ATAC,10000,10,report/v1.3.1/revision/tables/all_metrics.csv,11 categories; numerical rank 10; effective rank of the spectrum 3.09; FOSCTTM 0.0539
+granularity: guide only,1.0,PBMC_paired,celltype,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,1.0 by construction: every guide category contains a single cell type
+granularity: guided-PLS (valid components),0.9551,PBMC_paired,seurat_clusters,gpls_rank,RNA->ATAC,10000,16,report/v1.3.1/revision/tables/all_metrics.csv,17 categories; numerical rank 16; effective rank of the spectrum 3.17; FOSCTTM 0.0683
+granularity: guide only,1.0,PBMC_paired,seurat_clusters,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,1.0 by construction: every guide category contains a single cell type
+class-size variant: standard (class sum; guidedPLS 1.3.1),0.6439,PBMC_paired,g5,gpls_rank,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,balanced accuracy 0.5073; macro-F1 0.5075
+class-size variant: standard (class sum; guidedPLS 1.3.1),0.5913,PBMC_paired,g5,gpls_rank,ATAC->RNA,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,balanced accuracy 0.5237; macro-F1 0.4934
+class-size variant: class mean (sum / n_c),0.4375,PBMC_paired,g5,gpls_classmean (first 4 of 5 saved components),RNA->ATAC,10000,4,output/final_v131/PBMC/class_size_variants/gpls_classmean_valid/metrics.csv,balanced accuracy 0.5986; macro-F1 0.5357
+class-size variant: class mean (sum / n_c),0.6232,PBMC_paired,g5,gpls_classmean (first 4 of 5 saved components),ATAC->RNA,10000,4,output/final_v131/PBMC/class_size_variants/gpls_classmean_valid/metrics.csv,balanced accuracy 0.5162; macro-F1 0.4996
+class-size variant: class sum / sqrt(n_c),0.6599,PBMC_paired,g5,gpls_classsqrt (first 4 of 5 saved components),RNA->ATAC,10000,4,output/final_v131/PBMC/class_size_variants/gpls_classsqrt_valid/metrics.csv,balanced accuracy 0.6251; macro-F1 0.6043
+class-size variant: class sum / sqrt(n_c),0.6512,PBMC_paired,g5,gpls_classsqrt (first 4 of 5 saved components),ATAC->RNA,10000,4,output/final_v131/PBMC/class_size_variants/gpls_classsqrt_valid/metrics.csv,balanced accuracy 0.5958; macro-F1 0.6258
+Fig. 4b: gPLS,0.6439,PBMC (main analysis = PBMC_paired),g5 for gPLS and Pamona; none otherwise,"guided-PLS, valid components (4 of 5)",RNA->ATAC,10000,4,output/final_v131/PBMC/guidedpls/germlayer/predicted_labels.csv,"kNN (k = 11, Euclidean) in the standardised guided-PLS scores; RNA reference, ATAC query"
+Fig. 4b: Seurat,0.8666,PBMC (main analysis = PBMC_paired),g5 for gPLS and Pamona; none otherwise,seurat,RNA->ATAC,10000,30,output/PBMC/comparison/seurat/predicted_labels.csv (= report/v1.3.1/revision/tables/all_metrics.csv),Seurat TransferData (anchor-based label transfer; src/run_seurat_transfer.R)
+Fig. 4b: Harmony,0.3167,PBMC (main analysis = PBMC_paired),g5 for gPLS and Pamona; none otherwise,harmony,RNA->ATAC,10000,30,output/PBMC/comparison/harmony/predicted_labels.csv (= report/v1.3.1/revision/tables/all_metrics.csv),kNN (k = 11) in the Harmony embedding (src/run_harmony_knn.R)
+Fig. 4b: Scanorama,0.4763,PBMC (main analysis = PBMC_paired),g5 for gPLS and Pamona; none otherwise,scanorama,RNA->ATAC,10000,100,output/PBMC/comparison/scanorama/predicted_labels.csv (= report/v1.3.1/revision/tables/all_metrics.csv),kNN (k = 11) in the Scanorama embedding (src/run_scanorama.py)
+Fig. 4b: Pamona,0.679,PBMC (main analysis = PBMC_paired),g5 for gPLS and Pamona; none otherwise,"pamona (guide as prior, gamma = 0.5), all 10,000 + 10,000 nuclei",RNA->ATAC,10000,30,report/revision/pamona_full/pamona_metrics.csv,"kNN (k = 11, Euclidean) in the Pamona embedding (src/rev_evaluate.py); RNA reference, ATAC query"
+"additional: Guide only (majority cell type per guide category, no features)",0.566,PBMC_paired,g5,meta_majority,RNA->ATAC,10000,0,report/v1.3.1/revision/tables/all_metrics.csv,
+"additional: aggrPCA, unit projection",0.6114,PBMC_paired,g5,aggpca,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"additional: aggrPCA, LS projection",0.6334,PBMC_paired,g5,aggpca_ls,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"additional: guided-PLS, valid components (revision run, same inputs)",0.6439,PBMC_paired,g5,gpls_rank,RNA->ATAC,10000,4,report/v1.3.1/revision/tables/all_metrics.csv,
+"additional: guided-PLS, all 5 components (1.3.1 QR, container; not used)",0.6095,PBMC_paired,g5,gpls,RNA->ATAC,10000,5,report/v1.3.1/revision/tables/all_metrics.csv,
+"additional: Pamona without prior, all 10,000 + 10,000 nuclei",0.6002,PBMC_paired,g5,pamona_noprior,RNA->ATAC,10000,30,report/revision/pamona_full/pamona_noprior_metrics.csv,
+"additional: Seurat, kNN (k = 11) in its CCA embedding instead of TransferData",0.8515,PBMC_paired,g5,seurat (embknn),RNA->ATAC,10000,30,report/v1.3.1/revision/tables/all_metrics.csv,kept as a separate result; the figure shows TransferData
+"additional: guided-PLS on the ATAC gene activity matrix, valid components",0.5459,PBMC_paired,g5,"gpls_gam, r = 4",RNA->ATAC,10000,4,report/v1.3.1/revision/tables/dims_sweep.csv,"first r components of the dims sweep, r = number with d_i/d_1 > 1e-8; no CI computed for this truncation"
+"3,000-nuclei subset: Pamona with prior",0.767,"PBMC_paired, Pamona subset",g5,pamona,RNA->ATAC,3000,30,report/final_v131/tables/pbmc_pamona_subset_3000.csv,earlier subset run; not the value of Fig. 4
+"3,000-nuclei subset: guided-PLS (valid components)",0.629,"PBMC_paired, Pamona subset",g5,gpls_rank@pamonacells,RNA->ATAC,3000,4,report/final_v131/tables/pbmc_pamona_subset_3000.csv,earlier subset run; not the value of Fig. 4
+"3,000-nuclei subset: Seurat",0.835,"PBMC_paired, Pamona subset",g5,seurat@pamonacells,RNA->ATAC,3000,30,report/final_v131/tables/pbmc_pamona_subset_3000.csv,earlier subset run; not the value of Fig. 4
+"Seurat, reverse direction",0.8961,PBMC_paired,none,seurat,ATAC->RNA,10000,30,report/v1.3.1/revision/tables/all_metrics.csv,kNN (k = 11) in Seurat's joint CCA embedding (src/rev_evaluate.py); TransferData was run in the RNA->ATAC direction only
