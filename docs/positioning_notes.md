@@ -72,6 +72,41 @@
 - 主張の軸を「精度」ではなく「feature link 不要・軽量・大規模に適用可能」に置く場合、Pamona の計算コストが対比の材料になる: PBMC 全数で gPLS の約 33 倍の時間 (fit だけなら約 1,300 倍)、約 7 倍のメモリを使って、正解率の差は +0.04〜0.07。
 - 「線形手法としては健闘」という書き方をするなら、guide のみの baseline との差 (別ライブラリで負ける条件があること) をどう書くか。
 
+## 現状 (2026-12-22 時点)
+
+済んだこと:
+
+- guidedPLS 1.3.1 (QR ソルバー、`aggrPCA()`) で、gPLS / aggrPCA に依存する条件をすべて再計算 (査読対応 666 評価、通常解析 4 条件)。旧結果は保存してある。
+  - 有効成分のみの gPLS と aggrPCA は旧結果と一致 (予測ラベルも同一)。
+  - 全成分の gPLS は値が変わる (PBMC 0.614 → 0.610、通常解析 0.616 → 0.610、Organogenesis stage_germlayer 0.168 → 0.158)。原因は null 成分の向きで、原因不明の差は無い。
+- QR ソルバーの速度測定 (同一環境、各 3 回)。
+- Pamona を PBMC 10,000 核全数で実行。
+- 図を `plot/Figures/` に追加 (既存図は上書きしていない): PBMC / Organogenesis / BMMC の精度・時間・メモリ、Pamona 入りの 5 手法版、Pamona の UMAP。
+
+判断待ち:
+
+1. 全成分 gPLS の値を新しい値に差し替えるか、本文と Response を有効成分のみ (`gpls_rank`) に寄せるか。
+2. gPLS と aggrPCA のどちらを前面に出すか。
+3. 図は 4 手法版と Pamona 入り 5 手法版のどちらを使うか。BMMC の図と Pamona の UMAP の Supp 番号。
+4. BMMC の精度の図は 70 ジョブの中央値 1 本ずつで、条件差 (同一ライブラリ 0.64 〜 別ドナー別施設 0.39) と guide のみの baseline が見えない。条件別や guide のみを加えた版にするか。
+5. 複数 seed での再実行をするか (現状 seed 42 のみ)。
+
+まだ直していない記述 (判断が決まれば修正する):
+
+- `report/revision/RESULTS.md`, `report/revision/RESPONSE_DRAFT.md`, `docs/revision_summary.md`:
+  - 「aggregated PCA は gPLS の約 1/13 の計算時間 (BMMC 約 6 秒 対 約 80 秒)」→ QR では成り立たない (fit 0.10 s 対 0.23 s)。
+  - 「Pamona は PBMC 全数では未実行」→ 実行済み。
+  - 「Pamona 0.767 対 gPLS 0.629」→ これは 3,000 核での値。全数では 0.679 対 0.610。
+- `plot/Figures/paper_takeaway.md`: 第 3 項の計算コスト (v1.2.0 の 108 s / 4.25 GB、「Seurat と同程度」) と第 6 項の「guide のみ ~0.30」(実測は 0.566)。
+- Fig 3A の gPLS 列、per-class F1、alluvial、confusion matrix は v1.2.0 の結果のまま。
+
+留保:
+
+- 旧結果を出した guidedPLS は 1.2.0 と推定 (実行ログに版の記録なし)。
+- 速度測定と図用の gPLS の時間測定は、別セッションの負荷 (load 2〜5) がある状態で行った。3 回のばらつきは中央値の 3% 以下。
+- 図の Pamona の時間・メモリは埋め込み計算のみ (PCA とラベル転移を含まない)、prior あり / なしの 2 本を同時実行した値。
+- 図の他手法 (Seurat, Harmony, Scanorama) は計り直していない。既存の実測値。
+
 ## 出典
 
 - 査読対応解析: `report/revision/RESULTS.md`, `docs/revision_summary.md`
