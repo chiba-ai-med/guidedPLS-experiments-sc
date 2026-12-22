@@ -76,8 +76,11 @@ Time and memory panels redrawn with gPLS = guidedPLS 1.3.1 (QR solver). Same sty
 | `supplementary/Organogenesis/SuppFigS6_organogenesis_method_memory_v1.3.1.png` | supplementary | Organogenesis peak memory: gPLS 2.2 GB, Seurat 8.3, Harmony 7.4, Scanorama 6.5 |
 | `supplementary/BMMC/SuppFig_bmmc_method_time_v1.3.1.png` | supplementary (no number assigned yet) | BMMC wall time, median of 70 revision jobs: gPLS 2.3 s, Seurat 24 s, Harmony 18 s, Scanorama 31 s |
 | `supplementary/BMMC/SuppFig_bmmc_method_memory_v1.3.1.png` | supplementary | BMMC peak memory, median of 70 jobs: gPLS 0.31 GB, Seurat 1.25, Harmony 1.20, Scanorama 1.06 |
+| `supplementary/BMMC/SuppFig_bmmc_method_accuracy_v1.3.1.png` | supplementary | BMMC kNN accuracy (RNA labels → ATAC cells, k = 11, guide g6), median of the same 70 jobs: gPLS 0.515, Seurat 0.665, Harmony 0.499, Scanorama 0.464 |
 
 How the values were measured:
+
+- BMMC accuracy: `report/v1.3.1/revision/tables/all_metrics.csv` (`rna2atac_acc`). The 70 jobs mix all scenario classes (same cells, same donor, cross-site, cross-donor), where gPLS ranges from about 0.64 (same library) to 0.39 (other donor and site); the guide-only baseline is not shown. gPLS is the all-component 1.3.1 QR value (non-null components only: median 0.509).
 
 - PBMC / Organogenesis gPLS: the unmodified `src/run_guidedpls.R` (read `.mtx`, fit, label transfer, write) as one process with the guidedPLS 1.3.1 library, 1 thread, median of 3 runs with `/usr/bin/time` (`output/v1.3.1/main/timing/sequential_job_times.csv`). About 45 s (PBMC) of the 49 s is reading the `.mtx` files; the fit takes 1.2-1.5 s. The machine was not idle (load 4-5 from another session).
 - PBMC / Organogenesis baselines: the existing Snakemake `benchmark:` files (`output/{dataset}/benchmark/`), not re-run. The gPLS memory is the true peak from `/usr/bin/time`; the baselines are Snakemake's sampled `max_rss`.

@@ -9,6 +9,7 @@
 #   BMMC: median over the revision jobs that have all four methods (run in
 #     parallel with other jobs, so only comparable within the panel).
 # Usage: Rscript src/v131_plot_resources.R
+# BMMC also gets the kNN accuracy panel (median over the same jobs).
 # Writes plot/Figures/**/*_v1.3.1.png and report/v1.3.1/figures/resource_values.csv
 # =============================================================================
 suppressPackageStartupMessages({ library(ggplot2); library(RColorBrewer) })
@@ -30,7 +31,10 @@ bmmc_df <- function() {
              Harmony = key("output/revision", "harmony"), Scanorama = key("output/revision", "scanorama"))
   common <- Reduce(intersect, lapply(fl, names))
   v <- t(sapply(fl, function(f) apply(sapply(f[common], bench), 1, median)))
-  data.frame(dataset = "BMMC", method = factor(methods, levels = methods), v, n_jobs = length(common), row.names = NULL)
+  # kNN accuracy (RNA labels -> ATAC cells, k = 11) of the same jobs, from the version-specific merged table
+  A <- read.csv("report/v1.3.1/revision/tables/all_metrics.csv"); A$key <- paste(A$scenario, A$guide, sep = "__")
+  acc <- sapply(c("gpls", "seurat", "harmony", "scanorama"), function(m) { x <- A[A$method == m & A$key %in% common, ]; stopifnot(nrow(x) == length(common)); median(x$rna2atac_acc) })
+  data.frame(dataset = "BMMC", method = factor(methods, levels = methods), v, n_jobs = length(common), accuracy = unname(acc), row.names = NULL)
 }
 base_theme <- theme_minimal(base_size = 36) +
   theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), axis.text.y = element_text(size = 36),
@@ -54,5 +58,7 @@ for (ds in names(all)) {
   ggsave(paste0(out[[ds]], "_time_v1.3.1.png"), mk_bar(all[[ds]], "time_sec", "Wall time (s)", "%.0f s"), width = 8, height = 6, dpi = 150, bg = "transparent")
   ggsave(paste0(out[[ds]], "_memory_v1.3.1.png"), mk_bar(all[[ds]], "mem_gb", "Peak memory (GB)", "%.1f GB"), width = 8, height = 6, dpi = 150, bg = "transparent")
 }
+ggsave(paste0(out$BMMC, "_accuracy_v1.3.1.png"), mk_bar(all$BMMC, "accuracy", "kNN accuracy", "%.3f"), width = 8, height = 6, dpi = 150, bg = "transparent")
 dir.create("report/v1.3.1/figures", showWarnings = FALSE)
+for (ds in c("PBMC", "Organogenesis")) all[[ds]]$accuracy <- NA   # accuracy panels of these datasets are not redrawn here
 res <- do.call(rbind, all); write.csv(res, "report/v1.3.1/figures/resource_values.csv", row.names = FALSE); print(res, digits = 4)
