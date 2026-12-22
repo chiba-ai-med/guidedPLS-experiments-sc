@@ -10,11 +10,14 @@
 4. QR の実測 (同一環境 svd 対 qr、各 3 回): fit 関数 PBMC 27 倍 / BMMC 117 倍、プロセス全体 5.6 倍 / 18 倍、最大 RSS 2.4 倍 / 7.5 倍。1.2.0 と 1.3.1 `solver="svd"` は同じ。
 5. `aggrPCA()` は旧ローカル実装より遅い (PBMC 0.80 s 対 0.47 s)。
 
+6. 計算時間・メモリの図 (1.3.1 版) を `plot/Figures/` に追加 (`*_v1.3.1.png`、既存図は未変更)。PBMC: gPLS 49 s / 2.8 GB (旧 108 s / 4.3 GB) で 4 手法中最速・最小メモリ。内訳は `plot/Figures/figure_index.md`。
+7. 全成分の予測は実行環境にも依存する: 同じ 1.3.1 QR でも conda (OpenBLAS 0.3.30) とコンテナ (0.3.32) で通常解析の予測が PBMC 1,701 / 10,000、Organogenesis stage 6,190 / 9,977 細胞で異なった。null 成分が原因と考えられるが、この組については未検証。
+
 ## 判断待ち (未対応)
 
 - 全成分 gPLS の値を新しい値に差し替えるか、本文・Response を `gpls_rank` (null 成分を除く) に寄せるか。全成分の値はソルバー依存で再現性が無い。
 - 「aggregated PCA は gPLS の約 1/13 の計算時間 (BMMC 約 6 秒 対 約 80 秒)」は QR では成り立たない (fit 0.10 s 対 0.23 s)。該当: `report/revision/RESULTS.md`, `report/revision/RESPONSE_DRAFT.md`, `docs/revision_summary.md`, `CLAUDE.md`。
-- 通常解析の図 (`plot/Figures/`) と原稿の数値は旧版のまま。差し替えるなら図の再生成が必要。
+- 通常解析の精度・UMAP の図と原稿の数値は旧版のまま (時間・メモリの図だけ 1.3.1 版を追加済み)。精度を差し替えるなら図の再生成が必要。
 
 ## 留保・注意
 
