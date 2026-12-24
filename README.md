@@ -1,5 +1,7 @@
 # guidedPLS-experiments-sc
 
+[![DOI](https://zenodo.org/badge/github/1198431033.svg)](https://doi.org/10.5281/zenodo.25587057)
+
 A reproducible Snakemake workflow that benchmarks **guided-PLS** for the integration of single-cell multi-omics data (scRNA-Seq / scATAC-Seq) against established baseline methods (Seurat, Harmony, Scanorama). Primary dataset: 10x Genomics 10k PBMC scMultiome (paired RNA + ATAC, ~12k cells, ~10 cell types). Mouse organogenesis (E8.5–E10.5, 41 cell types) is included as a larger-scale stress test in the supplementary.
 
 This repository is one of four sibling repositories that together support a single manuscript on guided-PLS:
