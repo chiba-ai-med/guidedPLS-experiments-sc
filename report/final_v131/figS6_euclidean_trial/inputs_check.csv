@@ -1,0 +1,5 @@
+"method","embedding","n_cells","n_dims_used","n_rna","n_atac","duplicated_ids","modality_matches_metadata","same_cell_set_as_metadata","same_cell_set_as_gPLS","same_row_order_as_gPLS","all_finite","columns_used"
+"gPLS","output/final_v131/Organogenesis/guidedpls/stage/embeddings.csv",19977,2,10000,9977,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE,"gPLS_1 .. gPLS_2"
+"Seurat","output/Organogenesis/comparison/seurat/embeddings.csv",19977,30,10000,9977,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE,"CC_1 .. CC_9"
+"Harmony","output/Organogenesis/comparison/harmony/embeddings.csv",19977,30,10000,9977,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE,"harmony_1 .. harmony_9"
+"Scanorama","output/Organogenesis/comparison/scanorama/embeddings.csv",19977,100,10000,9977,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE,"SCAN_1 .. SCAN_99"

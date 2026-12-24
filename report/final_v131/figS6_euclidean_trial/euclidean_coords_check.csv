@@ -1,0 +1,5 @@
+"method","n_rows","n_cols","all_finite","unique_ids","identical_to_cosine","share_of_cells_with_same_coordinates"
+"gPLS",19977,2,TRUE,TRUE,FALSE,0
+"Seurat",19977,2,TRUE,TRUE,FALSE,0
+"Harmony",19977,2,TRUE,TRUE,FALSE,0
+"Scanorama",19977,2,TRUE,TRUE,FALSE,0

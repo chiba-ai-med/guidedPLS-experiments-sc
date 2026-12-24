@@ -303,3 +303,7 @@ Rscript src/final_figures.R fig4_legend              # Fig. 4 の手法凡例だ
 - 図の構成: 合成図の b は精度・時間・メモリの 3 図。胚葉別 F1(`FigS6_organogenesis_per_class_f1_heatmap`)は合成図に入っていない別ファイル。§8 の図注案から F1 を外した。F1 を論文に載せる場合は別パネルとして図注に足す。
 - Seurat の予測は ID の列がなく、行順は間接確認のまま(§2)。
 - 再現: `python3 tests/test_org_germ_layer.py`、`python3 src/final_tables.py s6`、`python3 tests/check_final_results.py`、`Rscript src/final_figures.R figS6_scoring figS6_stage_legend`。別のキャッシュ状態の確認は `ORG_RNA_META=<一時コピー> ORG_RESCORE_OUT=<一時出力先> python3 src/org_rescore_germ_layer.py`。
+
+## 12. Fig. S6a の描き方の比較 (2026-12-24、未採用・判断待ち)
+
+gPLS は有効 2 成分なので、cosine UMAP では糸状になる。距離を Euclidean に変えた UMAP (4 手法とも) と、UMAP を使わず 2 成分をそのまま描いた図を比較用に作成した。現行図・座標・集計表は変更していない。図は `plot/Figures/supplementary/Organogenesis/euclidean_trial/`、記録と判断待ちの点は `report/final_v131/figS6_euclidean_trial/README.md`、コードは `src/figS6_euclidean.R`。

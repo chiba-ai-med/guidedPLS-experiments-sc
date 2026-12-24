@@ -1,0 +1,5 @@
+# R version 4.5.1 (2025-06-13), uwot 0.2.4; Euclidean UMAP for Fig. S6a (trial). The cosine control output/final_v131/Organogenesis/figS6_umap_coords.csv is not read in this step.
+2026-12-24 10:45:40 | gPLS (output/final_v131/Organogenesis/guidedpls/stage/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 2], n_neighbors = 30, min_dist = 0.3, metric = "euclidean", n_threads = 4) | 15.4 s | new run
+2026-12-24 10:45:56 | Seurat (output/Organogenesis/comparison/seurat/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 30], n_neighbors = 30, min_dist = 0.3, metric = "euclidean", n_threads = 4) | 14.1 s | new run
+2026-12-24 10:46:11 | Harmony (output/Organogenesis/comparison/harmony/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 30], n_neighbors = 30, min_dist = 0.3, metric = "euclidean", n_threads = 4) | 13.3 s | new run
+2026-12-24 10:46:27 | Scanorama (output/Organogenesis/comparison/scanorama/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 100], n_neighbors = 30, min_dist = 0.3, metric = "euclidean", n_threads = 4) | 15.2 s | new run

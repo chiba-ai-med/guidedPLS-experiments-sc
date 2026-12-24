@@ -1,0 +1,5 @@
+# cosine recomputed for comparison with the kept control only; not used in any figure
+2026-12-24 10:46:42 | gPLS (output/final_v131/Organogenesis/guidedpls/stage/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 2], n_neighbors = 30, min_dist = 0.3, metric = "cosine", n_threads = 4) | 35.6 s | new run
+2026-12-24 10:47:18 | Seurat (output/Organogenesis/comparison/seurat/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 30], n_neighbors = 30, min_dist = 0.3, metric = "cosine", n_threads = 4) | 14.6 s | new run
+2026-12-24 10:47:33 | Harmony (output/Organogenesis/comparison/harmony/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 30], n_neighbors = 30, min_dist = 0.3, metric = "cosine", n_threads = 4) | 14.4 s | new run
+2026-12-24 10:47:50 | Scanorama (output/Organogenesis/comparison/scanorama/embeddings.csv) | set.seed(42); uwot::umap(emb [19977 x 100], n_neighbors = 30, min_dist = 0.3, metric = "cosine", n_threads = 4) | 15.9 s | new run
