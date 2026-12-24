@@ -151,6 +151,64 @@ po, _ = knn_vote(zs(eo[eo.modality == "RNA"][co].values), zs(eo[eo.modality == "
 pr_o = pd.read_csv(OPRED["gPLS"]).predicted_celltype.values
 check("Organogenesis: embedding file (UMAP input) has the 2 used columns and gives the same labels", co == ["gPLS_1", "gPLS_2"] and (po != pr_o).mean() < 0.002, f"{int((po != pr_o).sum())} of {len(po)} labels differ (near-ties in 2 dimensions)")
 
+# --- five methods of Fig. S6 (Pamona with the stage as prior added 2026-12-24)
+REF5 = {"gPLS": (4158, 225), "Seurat": (8601, 202), "Harmony": (7275, 0), "Scanorama": (7021, 2)}        # correct of 9,977, predicted Unknown (fixed regression values)
+check("Fig. S6 table: five methods in the order gPLS, Seurat, Harmony, Scanorama, Pamona; denominator 9,977 everywhere", list(s6.index) == ["gPLS", "Seurat", "Harmony", "Scanorama", "Pamona"] and (s6.denominator == 9977).all() and (s6.n_atac == 9977).all())
+check("Fig. S6 table: the four earlier methods keep their counts and displayed accuracies (0.417, 0.862, 0.729, 0.704)",
+      all((int(s6.loc[m_, "n_correct"]), int(s6.loc[m_, "n_predicted_germ_layer_Unknown"])) == v_ for m_, v_ in REF5.items()) and [f"{s6.loc[m_, 'germ_layer_accuracy']:.3f}" for m_ in REF5] == ["0.417", "0.862", "0.729", "0.704"])
+PD = f"{F}/Organogenesis/pamona_stage"
+m1p = pd.read_csv(f"{PD}/scenario/rna_meta.csv", dtype=str); m2p = pd.read_csv(f"{PD}/scenario/atac_meta.csv", dtype=str)
+check("Pamona fit metadata: cell_id and guide_stage only (no cell type, germ layer or reference label); IDs and stage = preprocessing metadata, in order",
+      list(m1p.columns) == list(m2p.columns) == ["cell_id", "guide_stage"] and list(m1p.cell_id) == list(orna.cell_id) and list(m2p.cell_id) == list(oatac.cell_id)
+      and list(m1p.guide_stage) == list(orna.Stage) and list(m2p.guide_stage) == list(oatac.Stage))
+stc = {s_: (int((m1p.guide_stage == s_).sum()), int((m2p.guide_stage == s_).sum())) for s_ in ("E8.5", "E9.5", "E10.5")}
+check("Pamona fit: stage counts RNA / ATAC = 3,003 / 2,902, 2,063 / 2,685, 4,934 / 4,390", stc == {"E8.5": (3003, 2902), "E9.5": (2063, 2685), "E10.5": (4934, 4390)}, stc)
+pinfo = json.load(open(f"{PD}/fit/info.json")); cells_p = pd.read_csv(f"{PD}/fit/cells.csv")
+check("Pamona fit: all cells (no subsample), settings as the full-size run of Fig. 4", pinfo["subsampled"] is False and (pinfo["n1"], pinfo["n2"]) == (10000, 9977) and pinfo["guide"] == "stage"
+      and (pinfo["gamma"], pinfo["n_neighbors"], pinfo["epsilon"], pinfo["Lambda"], pinfo["output_dim"], pinfo["seed"], pinfo["pamona_internal_seed"]) == (0.5, 10, 0.001, 1.0, 30, 42, 666))
+check("Pamona fit: index list holds every cell once per column (10,000 RNA, 9,977 ATAC; the columns are checked separately)",
+      np.array_equal(cells_p.rna_idx.dropna().astype(int).values, np.arange(10000)) and np.array_equal(cells_p.atac_idx.dropna().astype(int).values, np.arange(9977)) and len(cells_p.dropna()) == 9977)
+Zp1 = pd.read_csv(f"{PD}/fit/Z1.csv").values; Zp2 = pd.read_csv(f"{PD}/fit/Z2.csv").values
+ep = pd.read_csv(f"{PD}/embeddings.csv"); cp = [c for c in ep.columns if c.startswith("Pamona_")]; epr, epa = ep[ep.modality == "RNA"], ep[ep.modality == "ATAC"]
+check("Pamona embedding: 10,000 x 30 and 9,977 x 30, all finite; the file with cell IDs holds the same values in metadata order",
+      Zp1.shape == (10000, 30) and Zp2.shape == (9977, 30) and np.isfinite(Zp1).all() and np.isfinite(Zp2).all() and len(cp) == 30 and ep.cell_id.is_unique
+      and list(epr.cell_id) == list(orna.cell_id) and list(epa.cell_id) == list(oatac.cell_id) and np.allclose(epr[cp].values, Zp1, rtol=0, atol=1e-12) and np.allclose(epa[cp].values, Zp2, rtol=0, atol=1e-12))
+pp = pd.read_csv(f"{PD}/predicted_labels.csv"); idp = {c_: i_ for i_, c_ in enumerate(pp.cell_id)}
+check("Pamona predictions: one row per ATAC cell with its cell ID (unique, same set as the metadata)", "cell_id" in pp.columns and len(idp) == len(pp) == 9977 and set(idp) == set(oatac.cell_id))
+pct = [pp.predicted_celltype.iloc[idp[c_]] for c_ in oatac.cell_id]                 # aligned by cell ID
+ct_by_id = dict(zip(orna.cell_id, orna.celltype))
+pk, _ = knn_vote(epr[cp].values, epa[cp].values, [ct_by_id[c_] for c_ in epr.cell_id])       # 30 dimensions as they are (no re-standardisation), Euclidean, k = 11, vote on cell types
+check("Pamona predictions: rebuilt from the saved embedding (independent kNN, ties alphabetical) = stored labels, all 9,977", list(pk) == pct, f"{int(sum(a_ != b_ for a_, b_ in zip(pk, pct)))} differ")
+pgl = [newmap[x] for x in pct]; ttp = list(oatac["Germ.layer"]); okp = sum(a_ == b_ for a_, b_ in zip(pgl, ttp)); unkp = sum(a_ == "Unknown" for a_ in pgl)
+check("Pamona: germ-layer accuracy re-computed = table (cell type voted first, then the fixed table; Unknown = error; denominator 9,977)",
+      okp == s6.loc["Pamona", "n_correct"] and unkp == s6.loc["Pamona", "n_predicted_germ_layer_Unknown"] and abs(okp / 9977 - s6.loc["Pamona", "germ_layer_accuracy"]) < 1e-12
+      and list(pp.predicted_germ_layer.iloc[[idp[c_] for c_ in oatac.cell_id]]) == pgl, f"{okp} / 9977 = {okp / 9977:.4f}, Unknown {unkp}")
+f1p = f1_score(ttp, pgl, labels=classes, average=None, zero_division=0); c_p = cmt[cmt.method == "Pamona"]; cntp = collections.Counter(zip(ttp, pgl))
+check("Pamona: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977; Unknown column present", np.allclose(f1p, f1t[f1t.method == "Pamona"].set_index("germ_layer").f1.reindex(classes).values, atol=1e-12)
+      and int(c_p.n.sum()) == 9977 and all(int(r_.n) == cntp.get((r_["true"], r_.predicted), 0) for _, r_ in c_p.iterrows()) and "Unknown" in set(c_p.predicted))
+check("Pamona: no earlier scoring and no earlier measurement (old fields NA, no 'old' confusion rows, not in the archived table)",
+      s6.loc["Pamona", [c for c in s6.columns if c.startswith("old_")]].isna().all() and f1t[f1t.method == "Pamona"].old_f1.isna().all() and set(c_p.mapping) == {"new"} and "Pamona" not in s6old.index
+      and len(s6old) == 4 and set(f1t.method) == set(s6.index) and len(f1t) == 25)
+tl = [float(x) for x in open(f"{PD}/logs/pamona.time").read().split()]
+check("Pamona: time and memory in the table = the one timed run of the embedding step (kB / 1024^2)", s6.loc["Pamona", "wall_s"] == tl[0] and abs(s6.loc["Pamona", "peak_memory_gb"] - tl[1] / 1024**2) < 1e-12
+      and "embedding step only" in s6.loc["Pamona", "cost_scope"] and "one run" in s6.loc["Pamona", "cost_scope"], f"{tl[0]:.1f} s, {tl[1] / 1024**2:.2f} GB")
+check("Pamona: prediction file has the hash recorded by the scoring run and by the table", hashlib.sha256(open(f"{PD}/predicted_labels.csv", "rb").read()).hexdigest() == inp[f"{PD}/predicted_labels.csv"] == s6.loc["Pamona", "prediction_sha256"])
+check("Fig. S6 row-order table: cell-ID column detected from the files (Pamona yes, the four earlier files no)", list(oc.index) == list(s6.index) and bool(oc.loc["Pamona", "has_cell_id_column"]) and not oc.loc[list(REF5), "has_cell_id_column"].any()
+      and oc.loc["Pamona", "n_labels_differing"] == 0)
+# coordinates that are drawn (written by src/final_figures.R)
+pc_ = pd.read_csv(f"{F}/Organogenesis/figS6_plotted_coords.csv"); kc = pd.read_csv(f"{F}/Organogenesis/figS6_umap_coords.csv"); kp = pd.read_csv(f"{F}/Organogenesis/figS6_umap_coords_pamona.csv")
+def xy_by_id(df, m_, ids):
+    d_ = df[df.method == m_].set_index("cell_id"); assert d_.index.is_unique and set(d_.index) == set(ids); return d_.loc[list(ids), ["UMAP1", "UMAP2"]].values
+ids_all = list(eo.cell_id)
+dmax = {m_: float(np.abs(xy_by_id(pc_, m_, ids_all) - xy_by_id(kc, m_, ids_all)).max()) for m_ in ("Seurat", "Harmony", "Scanorama")}
+check("Fig. S6a: Seurat, Harmony and Scanorama are drawn with the kept cosine UMAP coordinates (matched by cell ID)", max(dmax.values()) < 1e-12 and hashlib.sha256(open(f"{F}/Organogenesis/figS6_umap_coords.csv", "rb").read()).hexdigest() == "d0ae93496ac7b872eab252d37db21b964154e47272fc00d68b59874ee1e7a20a", dmax)
+zg = np.empty((len(eo), 2))
+for mo_ in ("RNA", "ATAC"): zg[(eo.modality == mo_).values] = zs(eo[eo.modality == mo_][co].values)
+dg = float(np.abs(xy_by_id(pc_, "gPLS", ids_all) - zg).max())
+check("Fig. S6a: the gPLS column is drawn with scores 1 and 2 standardised within modality (the kNN input), not with UMAP coordinates", dg < 1e-10 and float(np.abs(xy_by_id(pc_, "gPLS", ids_all) - xy_by_id(kc, "gPLS", ids_all)).max()) > 1, f"max difference {dg:.1e}")
+check("Fig. S6a: the Pamona column is drawn with its own kept cosine UMAP (19,977 cells); five methods, 19,977 cells each", float(np.abs(xy_by_id(pc_, "Pamona", ids_all) - xy_by_id(kp, "Pamona", ids_all)).max()) < 1e-12
+      and pc_.groupby("method").size().to_dict() == {m_: 19977 for m_ in s6.index} and "Pamona" not in set(kc.method))
+
 # ---------------------------------------------------------------- unchanged results (PBMC main, BMMC)
 def same_as_head(path):
     r_ = subprocess.run(["git", "show", f"99925f5:{path}"], capture_output=True)

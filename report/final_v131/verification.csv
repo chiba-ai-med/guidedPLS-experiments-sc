@@ -57,6 +57,24 @@ Organogenesis Scanorama: time and memory are the archived values (not re-measure
 Organogenesis: prediction files have the hashes recorded by the re-scoring run and by the table,PASS,
 Organogenesis: row order of the prediction files (no cell-ID column) verified against cell IDs,PASS,"gPLS / Harmony / Scanorama: labels recomputed from embeddings with IDs, 0 differ; Seurat: code path + .rds order + agreement test, not an exact reproduction"
 Organogenesis: embedding file (UMAP input) has the 2 used columns and gives the same labels,PASS,0 of 9977 labels differ (near-ties in 2 dimensions)
+"Fig. S6 table: five methods in the order gPLS, Seurat, Harmony, Scanorama, Pamona; denominator 9,977 everywhere",PASS,
+"Fig. S6 table: the four earlier methods keep their counts and displayed accuracies (0.417, 0.862, 0.729, 0.704)",PASS,
+"Pamona fit metadata: cell_id and guide_stage only (no cell type, germ layer or reference label); IDs and stage = preprocessing metadata, in order",PASS,
+"Pamona fit: stage counts RNA / ATAC = 3,003 / 2,902, 2,063 / 2,685, 4,934 / 4,390",PASS,"{'E8.5': (3003, 2902), 'E9.5': (2063, 2685), 'E10.5': (4934, 4390)}"
+"Pamona fit: all cells (no subsample), settings as the full-size run of Fig. 4",PASS,
+"Pamona fit: index list holds every cell once per column (10,000 RNA, 9,977 ATAC; the columns are checked separately)",PASS,
+"Pamona embedding: 10,000 x 30 and 9,977 x 30, all finite; the file with cell IDs holds the same values in metadata order",PASS,
+"Pamona predictions: one row per ATAC cell with its cell ID (unique, same set as the metadata)",PASS,
+"Pamona predictions: rebuilt from the saved embedding (independent kNN, ties alphabetical) = stored labels, all 9,977",PASS,0 differ
+"Pamona: germ-layer accuracy re-computed = table (cell type voted first, then the fixed table; Unknown = error; denominator 9,977)",PASS,"4398 / 9977 = 0.4408, Unknown 578"
+"Pamona: per-germ-layer F1 and confusion matrix re-computed = tables; sum = 9,977; Unknown column present",PASS,
+"Pamona: no earlier scoring and no earlier measurement (old fields NA, no 'old' confusion rows, not in the archived table)",PASS,
+Pamona: time and memory in the table = the one timed run of the embedding step (kB / 1024^2),PASS,"1146.2 s, 19.69 GB"
+Pamona: prediction file has the hash recorded by the scoring run and by the table,PASS,
+"Fig. S6 row-order table: cell-ID column detected from the files (Pamona yes, the four earlier files no)",PASS,
+"Fig. S6a: Seurat, Harmony and Scanorama are drawn with the kept cosine UMAP coordinates (matched by cell ID)",PASS,"{'Seurat': 0.0, 'Harmony': 0.0, 'Scanorama': 0.0}"
+"Fig. S6a: the gPLS column is drawn with scores 1 and 2 standardised within modality (the kNN input), not with UMAP coordinates",PASS,max difference 5.3e-15
+"Fig. S6a: the Pamona column is drawn with its own kept cosine UMAP (19,977 cells); five methods, 19,977 cells each",PASS,
 PBMC (Fig. 4) and BMMC (Fig. S7) tables are byte-identical to commit 99925f5,PASS,7 files
 BMMC: 560 scenario rows = 8 methods x 70 scenarios,PASS,
 PBMC gpls_classmean: 4 valid of 5 saved components; both directions re-predicted from the saved scores = table,PASS,"0.4375, 0.6232"

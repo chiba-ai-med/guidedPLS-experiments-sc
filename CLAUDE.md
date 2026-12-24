@@ -119,6 +119,13 @@ PBMC は同一細胞ペアなので preprocess で cell barcode に `_R` / `_A` 
 - `output/Organogenesis/preprocess/rna_metadata.csv` の `germ_layer` 列は旧辞書のまま (前処理は再実行していない)。採点と図はこの列を使わない。
 - PBMC のクラスサイズ補正 (有効成分 4 列) と回答書用の参照表: `src/pbmc_reference_tables.py`。`report/revision/RESPONSE_DRAFT.md` Part 1 は 12/22 に書き直し済み。詳細は `docs/final_revision_v131.md` §10。
 
+## Fig. S6 は 5 手法 (2026-12-24, `paper-r1` より後)
+
+- Pamona (発生ステージを prior、RNA 10,000 + ATAC 9,977 の全細胞) を第 5 手法として追加。胚葉精度 0.441 (4,398 / 9,977、予測 Unknown 578)、埋め込み工程のみで 1,146 秒・19.7 GB (1 回、4 スレッド)。gPLS 0.417 は 5 手法中最下位のまま。Pamona も stage の最頻胚葉 0.650 を下回る。
+- S6a の gPLS 列は UMAP ではなく、標準化した有効 2 成分の直接散布図 (正式版)。右 4 列は cosine UMAP。`src/final_figures.R` の `figS6` / `figS6_scoring` / `figS6_stage_legend` はどれも 5 列で描く。
+- 実行は `bash workflow/figS6_pamona.sh` (再開可能、Snakemake 未組み込み) → `python3 src/final_tables.py s6` → `Rscript src/final_figures.R figS6`。詳細と再現手順は `docs/final_revision_v131.md` §13、原稿の差し替え案は `report/final_v131/figS6_pamona_manuscript_notes.md`。
+- この結果は Zenodo にアーカイブ済みの `paper-r1` (commit `0bdcf01`) には含まれない。タグ・Release・DOI は変更しないこと。
+
 ## 論文上の位置づけ (2026-12-22, 著者確認)
 
 - 改訂中の原稿では **Metadata-aggregated PCA (`aggrPCA`) も提案手法側として扱う** (guidedPLS パッケージ 1.3.1 に収録)。したがって「aggregated PCA が gPLS と同等以上」は競合に負けたという話ではなく、提案手法群の中の比較。上の「立場表明が必要」というメモはこの方針で解消。

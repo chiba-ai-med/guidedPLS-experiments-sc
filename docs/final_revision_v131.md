@@ -304,6 +304,67 @@ Rscript src/final_figures.R fig4_legend              # Fig. 4 の手法凡例だ
 - Seurat の予測は ID の列がなく、行順は間接確認のまま(§2)。
 - 再現: `python3 tests/test_org_germ_layer.py`、`python3 src/final_tables.py s6`、`python3 tests/check_final_results.py`、`Rscript src/final_figures.R figS6_scoring figS6_stage_legend`。別のキャッシュ状態の確認は `ORG_RNA_META=<一時コピー> ORG_RESCORE_OUT=<一時出力先> python3 src/org_rescore_germ_layer.py`。
 
-## 12. Fig. S6a の描き方の比較 (2026-12-24、未採用・判断待ち)
+## 12. Fig. S6a の描き方の比較 (2026-12-24。§13 で決着: gPLS 列は標準化した 2 成分の直接表示を採用)
 
 gPLS は有効 2 成分なので、cosine UMAP では糸状になる。距離を Euclidean に変えた UMAP (4 手法とも) と、UMAP を使わず 2 成分をそのまま描いた図を比較用に作成した。現行図・座標・集計表は変更していない。図は `plot/Figures/supplementary/Organogenesis/euclidean_trial/`、記録と判断待ちの点は `report/final_v131/figS6_euclidean_trial/README.md`、コードは `src/figS6_euclidean.R`。
+
+## 13. 2026-12-24 追記: Fig. S6 に Pamona(発生ステージを prior)を追加、gPLS 列は直接表示に確定
+
+**この節の結果は `paper-r1`(commit `0bdcf01`、Zenodo 10.5281/zenodo.25587058)の収録範囲外。** タグ・Release・DOI は変更していない。§2 の Fig. S6 の記述(4 手法、gPLS は UMAP)はその時点の版で、現行はこの節。
+
+### 採用する図と数値(分母はすべて ATAC 9,977 細胞)
+
+| 手法 | 正解数 | 精度 | 予測 Unknown | 時間 | メモリ | 測定範囲 |
+|---|---:|---:|---:|---:|---:|---|
+| gPLS(stage、有効 2 成分) | 4,158 | 0.417 | 225 | 34.2 秒 | 2.19 GB | 用意済みの行列の読み込みから出力まで、1 スレッド、3 回の中央値 |
+| Seurat | 8,601 | 0.862 | 202 | 89.3 秒 ‡ | 8.25 GB ‡ | 前処理済みオブジェクトから出力まで、6/1 の 1 回 |
+| Harmony | 7,275 | 0.729 | 0 | 59.1 秒 ‡ | 7.43 GB ‡ | 同上 |
+| Scanorama | 7,021 | 0.704 | 2 | 87.4 秒 ‡ | 6.45 GB ‡ | 同上 |
+| **Pamona(stage を prior、全細胞)** | **4,398** | **0.441** | **578** | 1,146 秒 † | 19.69 GB † | 埋め込み工程のみ(30 PC の読み込み → Pamona → 埋め込みの保存)、4 スレッド、1 回 |
+| (参照)stage ごとの RNA の最頻胚葉 | 6,487 | 0.650 | 0 | — | — | 図の列には入れない |
+
+- Pamona は gPLS より 240 細胞(+0.024)多く正解するが、stage の最頻胚葉(0.650)を 2,089 細胞(−0.209)下回る。gPLS は 5 手法中で最も低いまま(0.650 との差 −0.233)。メタデータを使わない 3 手法(Seurat、Harmony、Scanorama)はいずれも 0.70 以上。
+- 0.024 の差に信頼区間や検定は付けていない。「Pamona が gPLS より良い」とは書かず、数値を並べるにとどめる。
+- 胚葉別 F1(Pamona): Mesoderm 0.561、Neuroectoderm 0.392、Surface ectoderm 0.033、Endoderm 0.000、ExE embryo 0.000。
+- 速度の順位は主張しない(測定範囲が違う)。Pamona の測定中、他の計算ジョブはなかったが、ファイル編集とパッケージキャッシュの削除(約 1 分、ディスクのみ)が同時にあった。
+
+### 図(`plot/Figures/supplementary/Organogenesis/`、PDF と 300 dpi PNG)
+
+`FigS6_organogenesis_composite`(正式版。a = 3 行 × 5 列、b = 精度・時間・メモリ)、`_composite_preview`(軽い PNG)、`_method_umap_gpls_as_scores`(a のみ)、`_method_{accuracy,time,memory}`、`_per_class_f1_heatmap`(5 手法、単独ファイル)、`_method_legend`。
+
+- S6a の左列(gPLS)は UMAP ではなく、有効 2 成分をモダリティ別に `scale()` で標準化した散布図(kNN の入力そのもの)。右 4 列は cosine UMAP。合成図では手法名の下に “Scores 1 and 2 (standardised within modality)” / “UMAP 1 and 2” と表示。
+- Seurat・Harmony・Scanorama の座標は既存の `figS6_umap_coords.csv`(ハッシュ不変)を cell ID で照合して使用。Pamona だけ 30 次元から cosine UMAP を 1 回計算し(n_neighbors 30、min_dist 0.3、seed 42、4 スレッド)、`figS6_umap_coords_pamona.csv` に保存。
+- `figS6`、`figS6_scoring`、`figS6_stage_legend` のどのターゲットでも同じ 5 列・直接表示になる。
+- 旧 4 手法版: `FigS6_organogenesis_method_umap`(gPLS も UMAP)は描き直さず残してある。旧い合成図などは `git show 0bdcf01:<path>` で取り出せる。`euclidean_trial/` は変更していない(`src/figS6_euclidean.R` の `plot` は 4 手法の表を前提にしているので、再実行するなら `0bdcf01` の表で)。
+
+### Pamona の入力と設定
+
+- 入力は gPLS と同じ `output/Organogenesis/guidedpls_input/stage/X1.mtx`(細胞 × RNA HVG 3,000)と `X2.mtx`(細胞 × TF-IDF ATAC peak 63,624)。疎のまま `.rds` にしただけで、GAM は使わない。
+- 細胞順は、入力メタデータ・前処理メタデータ・Y1/Y2・前処理オブジェクトの細胞順の 4 つが一致することを確認(行数だけでは決めていない)。Stage 別の RNA / ATAC は E8.5 3,003 / 2,902、E9.5 2,063 / 2,685、E10.5 4,934 / 4,390。
+- フィットに渡すメタデータは `cell_id` と `guide_stage` だけ。細胞型・胚葉・正解は PCA・prior・埋め込みに入らない。直接のペアは仮定しない。
+- Fig. 4 の全数 Pamona と同じ実装: モダリティ別の標準化済み上位 30 PC(seed 42)、Pamona 0.1.0、n_neighbors 10、epsilon 0.001、Lambda 1.0、output_dim 30、prior は RNA 行 × ATAC 列で同一ステージ 0.5・他 1.0、seed 42(Pamona 内部 seed 666)。上限は今回の呼び出しだけ 10,000(`config/config.yaml` の 3,000 は不変)。サブサンプルなし。prior なしの実行はしていない。
+- 予測: Pamona の 30 次元を再標準化せず、RNA → ATAC の Euclidean 11 近傍で RNA の細胞型を多数決(同票は辞書順先頭)、そのあと固定辞書で胚葉に変換。予測 Unknown は誤り。埋め込みと予測に `cell_id` を保存。
+
+### 再現コマンド
+
+```bash
+export PATH=/home/koki/anaconda3/envs/r-guidedpls/bin:$PATH
+python3 tests/test_org_pamona.py            # 小規模テスト(実データ不要)
+bash workflow/figS6_pamona.sh               # 準備 → PCA → Pamona(約 20 分、約 20 GB)→ 埋め込みと予測。完了済みの工程は再利用
+python3 src/final_tables.py s6              # 5 手法の採点と表(既存 4 手法は保存済みの予測を再集計)
+python3 src/cost_scope_table.py
+Rscript src/final_figures.R figS6           # 図(Pamona の UMAP は初回だけ計算)
+python3 tests/check_final_results.py        # 112 項目
+```
+
+出力: `output/final_v131/Organogenesis/pamona_stage/`(Git 管理外。`scenario/`、`pca/`、`fit/`、`logs/`、`embeddings.csv`、`predicted_labels.csv`、`cost.json`)、表は `report/final_v131/tables/figS6_*.csv` と `cost_measurement_scope.csv`。
+
+### テスト
+
+`tests/test_org_pamona.py` 11、`tests/test_org_germ_layer.py` 51、`tests/check_final_results.py` 112(既存 4 手法の正解数・Unknown の固定値、Stage majority 6,487、Pamona の独立再集計、描画座標の照合を含む)、`tests/test_org_germ_layer.R`、`tests/test_final_rank.R`: すべて合格。既存 4 手法の表の行、既存の埋め込み・予測・座標キャッシュ、Fig. 4・S3〜S5・S7 のファイルは変更なし(ハッシュで確認)。
+
+### 実行していないこと
+
+既存 4 手法の再学習・再予測・UMAP 再計算・時間の再測定、prior なしの Pamona、複数 seed、Pamona の時間の反復測定、精度差の信頼区間。
+
+原稿の差し替え案(英語)は `report/final_v131/figS6_pamona_manuscript_notes.md`。

@@ -30,3 +30,7 @@ What the figures show (description of the layouts only; no claim about integrati
 - 散布図で見えること: Stage (guide) は 3 時点がはっきり別の領域に分かれ、UMAP より読み取りやすい。Germ layer は Mesoderm と Neuroectoderm が大きく重なり、分離は弱い。
 - 3 か 4 を採用する場合、gPLS 列だけ軸の意味が他の 3 手法 (30〜100 次元の UMAP) と違うので、キャプションにその旨を書く必要がある。
 - いずれも見た目の記述であり、統合精度の改善は主張しない。精度は 0.417 のまま 4 手法中最下位。
+
+## 決着 (2026-12-24)
+
+候補 4(モダリティ別に標準化したスコアの直接表示)を S6a の gPLS 列として採用し、Pamona を第 5 列に加えた。詳細は `docs/final_revision_v131.md` §13。この試作の図とコードは変更していない(`plot` モードは 4 手法の表を前提とするので、commit `0bdcf01` の表に対応する)。

@@ -21,6 +21,11 @@ for fig, ds, t, cond in (("Fig. 4b", "PBMC", f4, "germlayer"), ("Fig. S6b", "Org
             "4 declared in the rule; not restricted in the script", "1", "not recorded", "2026-06-01", f"Snakemake benchmark (wall time, sampled max_rss); workflow/run_comparison.smk; output/{ds}/benchmark/{m.lower()}.tsv")
 row("Fig. 4b", "PBMC", "Pamona", "\u2020", f4.loc["Pamona", "wall_s"], f4.loc["Pamona", "peak_memory_gb"], "reading 30 principal components per modality", "embedding written",
     "PCA of both modalities; label transfer (kNN) and scoring", "not restricted; not recorded", "1", "run at the same time as the Pamona run without prior", "2026-12-22", "/usr/bin/time; src/rev_pamona.py; output/pamona_full/PBMC_paired/g5/logs/pamona.time")
+import json; pc = json.load(open("output/final_v131/Organogenesis/pamona_stage/cost.json")); penv = open("output/final_v131/Organogenesis/pamona_stage/logs/pamona.env").read().split("\n")
+assert pc["wall_s"] == s6.loc["Pamona", "wall_s"] and pc["peak_memory_gb"] == s6.loc["Pamona", "peak_memory_gb"] and pc["runs"] == 1
+row("Fig. S6b", "Organogenesis", "Pamona", "\u2020", s6.loc["Pamona", "wall_s"], s6.loc["Pamona", "peak_memory_gb"], "reading 30 principal components per modality", "embedding written",
+    "conversion of the matrices; PCA of both modalities; label transfer (kNN), UMAP and scoring", f"{pc['threads']} (OMP / OpenBLAS / MKL)", "1", f"no other compute job; file edits and a clean-up of package caches (about 1 min, disk only) took place during the run (load average before the run, right after the PCA step: {penv[1].strip().split('load average:')[-1].strip()})", penv[0][:10],
+    "/usr/bin/time (elapsed, maximum resident set size / 1024^2); src/rev_pamona.py; workflow/figS6_pamona.sh; output/final_v131/Organogenesis/pamona_stage/logs/pamona.time")
 bs = pd.read_csv("report/v1.3.1/benchmark/bench_summary.csv"); q = lambda s, m: float(bs[(bs.scenario == s) & (bs.label == "container") & (bs["mode"] == m)].fit_median.iloc[0])
 for sc, ds in (("PBMC_paired", "PBMC"), ("BMMC_paired_s1d1", "BMMC, one scenario")):
     for md, lab in (("gpls_svd", "guidedPLS() fit, SVD solver"), ("gpls_qr", "guidedPLS() fit, QR solver")):

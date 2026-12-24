@@ -16,12 +16,14 @@ Numbering of the revised manuscript: **PBMC = Fig. 4, Organogenesis = Fig. S6, B
 | `supplementary/PBMC/FigS3_pbmc_alluvial_{gpls,pamona}` | S3 | Label flow for the two methods whose predictions are new (gPLS valid components; Pamona). Seurat / Harmony / Scanorama: unchanged, in the existing ZIP |
 | `supplementary/PBMC/FigS4_pbmc_confusion_{gpls,pamona}` | S4 | Confusion matrices, same two methods |
 | `supplementary/PBMC/FigS5_pbmc_per_class_f1_heatmap` | S5 | Per-cell-type F1, 5 methods × 11 cell types |
-| `supplementary/Organogenesis/FigS6_organogenesis_method_umap` | S6a | UMAP, 3 rows (modality / stage = guide / germ layer) × 4 methods |
-| `supplementary/Organogenesis/FigS6_organogenesis_method_umap_gpls_as_scores` | S6a (alternative) | Not a UMAP for gPLS: same figure, but the gPLS column shows its two standardised components directly (with two components a cosine UMAP only reflects the angle of each cell and draws thread-like curves) |
-| `supplementary/Organogenesis/FigS6_organogenesis_method_{accuracy,time,memory}` | S6b | Germ-layer accuracy gPLS 0.417, Seurat 0.862, Harmony 0.729, Scanorama 0.704 (re-scored 2026-12-22 with the fixed cell type → germ layer table `config/organogenesis_celltype_germ_layer.tsv`; with the earlier incomplete table: 0.267 / 0.482 / 0.226 / 0.296; only the accuracy panel was redrawn); time 34 / 89 ‡ / 59 ‡ / 87 ‡ s; memory 2.2 / 8.3 ‡ / 7.4 ‡ / 6.5 ‡ GB |
-| `supplementary/Organogenesis/FigS6_organogenesis_per_class_f1_heatmap` | S6 (separate file; not part of panel b and not in the composite) | Per-germ-layer F1, 5 germ layers × 4 methods |
-| `supplementary/Organogenesis/FigS6_organogenesis_{method_legend,umap_legend_*,composite}` | S6 | Legends and assembled figure. The composite contains a (UMAP) and b (accuracy, time, memory) only. Stage legend in developmental order E8.5 → E9.5 → E10.5 (colours fixed by stage name) |
+| `supplementary/Organogenesis/FigS6_organogenesis_method_umap` | (earlier version, kept) | Four methods, gPLS as a cosine UMAP. Not redrawn since 2026-12-24; not for the manuscript |
+| `supplementary/Organogenesis/FigS6_organogenesis_method_umap_gpls_as_scores` | S6a | 3 rows (modality / stage = guide / germ layer) × 5 methods (gPLS, Seurat, Harmony, Scanorama, Pamona). gPLS column: its two valid scores, standardised within modality, plotted directly (no UMAP). Other columns: cosine UMAP |
+| `supplementary/Organogenesis/FigS6_organogenesis_method_{accuracy,time,memory}` | S6b | Germ-layer accuracy gPLS 0.417, Seurat 0.862, Harmony 0.729, Scanorama 0.704, Pamona 0.441 (fixed cell type → germ layer table; all 9,977 ATAC cells). Time 34 s, 89 s ‡, 59 s ‡, 87 s ‡, 1,146 s †; memory 2.2, 8.3 ‡, 7.4 ‡, 6.5 ‡, 19.7 GB † |
+| `supplementary/Organogenesis/FigS6_organogenesis_per_class_f1_heatmap` | S6 (separate file; not part of panel b and not in the composite) | Per-germ-layer F1, 5 germ layers × 5 methods |
+| `supplementary/Organogenesis/FigS6_organogenesis_{method_legend,umap_legend_*,composite,composite_preview}` | S6 | Legends and assembled figure (five methods; `composite_preview` is a light PNG). The composite contains a (3 × 5 panels; under each method name what the axes are) and b (accuracy, time, memory) only. Stage legend in developmental order |
 | `supplementary/BMMC/FigS7_bmmc_accuracy_by_scenario_class` | S7 | BMMC, RNA→ATAC accuracy of 8 methods in the 5 groups (same cells 11, same donor same site 11, same donor other site 8, other donor same site 20, other donor other site 20 scenarios); points = scenarios, bar = mean |
+
+Fig. S6 has five methods since 2026-12-24 (Pamona with the stage as prior; gPLS column shown as scores). These files are newer than the archived release `paper-r1`.
 
 ‡ whole job, one earlier run (2026-06-01), not re-measured. † embedding step only, one run. gPLS: whole job, median of 3 runs, 1 thread.
 

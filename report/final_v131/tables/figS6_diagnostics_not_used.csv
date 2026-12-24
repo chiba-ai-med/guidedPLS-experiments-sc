@@ -3,13 +3,16 @@ fixed table (used),gPLS,4158,9977,0.41675854465270123,225
 fixed table (used),Seurat,8601,9977,0.8620827904179613,202
 fixed table (used),Harmony,7275,9977,0.7291771073468979,0
 fixed table (used),Scanorama,7021,9977,0.7037185526711436,2
+fixed table (used),Pamona,4398,9977,0.4408138719053824,578
 diagnostic: Neuromesodermal progenitors = Neuroectoderm (RNA atlas authors' group),gPLS,4330,9977,0.43399819585045607,0
 diagnostic: Neuromesodermal progenitors = Neuroectoderm (RNA atlas authors' group),Seurat,8632,9977,0.865189936854766,0
 diagnostic: Neuromesodermal progenitors = Neuroectoderm (RNA atlas authors' group),Harmony,7275,9977,0.7291771073468979,0
 diagnostic: Neuromesodermal progenitors = Neuroectoderm (RNA atlas authors' group),Scanorama,7021,9977,0.7037185526711436,0
+diagnostic: Neuromesodermal progenitors = Neuroectoderm (RNA atlas authors' group),Pamona,4655,9977,0.46657311817179514,0
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),gPLS,4210,9977,0.42197053222411546,0
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Seurat,8768,9977,0.8788212889646186,0
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Harmony,7275,9977,0.7291771073468979,0
 diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Scanorama,7023,9977,0.7039190137315826,0
+diagnostic: Neuromesodermal progenitors = Mesoderm (name as listed in the ATAC metadata),Pamona,4665,9977,0.46757542347399017,0
 "reference: stage-wise majority germ layer of the RNA cells, assigned to the ATAC cells of the same stage",(guide only),6487,9977,0.650195449533928,0
 "reference: every cell predicted as the largest class of the ATAC reference labels (Mesoderm; uses the reference, shown for comparison only)",(constant),6487,9977,0.650195449533928,0

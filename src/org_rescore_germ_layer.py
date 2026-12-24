@@ -3,7 +3,9 @@
 # Fig. S6 (Organogenesis): germ-layer scoring of the four fixed predictions
 # (guided-PLS with stage as metadata and 2 valid components, Seurat, Harmony,
 # Scanorama) with the fixed cell-type -> germ-layer table
-# (config/organogenesis_celltype_germ_layer.tsv), next to the earlier scoring.
+# (config/organogenesis_celltype_germ_layer.tsv), next to the earlier scoring,
+# and of Pamona with the stage as prior (added 2026-12-24, workflow/figS6_pamona.sh).
+# Pamona has no earlier scoring and no earlier measurement: its old_* columns are NA.
 # No model is refitted and no prediction or embedding file is written.
 #   1. hashes of all inputs; cell-ID checks (unique, same set, same order)
 #   2. row order of every prediction file traced back to the cell IDs
@@ -27,7 +29,10 @@ K = 11
 METHODS = {"gPLS": (f"{F}/Organogenesis/guidedpls/stage/predicted_labels.csv", f"{F}/Organogenesis/guidedpls/stage/embeddings.csv"),
            "Seurat": ("output/Organogenesis/comparison/seurat/predicted_labels.csv", "output/Organogenesis/comparison/seurat/embeddings.csv"),
            "Harmony": ("output/Organogenesis/comparison/harmony/predicted_labels.csv", "output/Organogenesis/comparison/harmony/embeddings.csv"),
-           "Scanorama": ("output/Organogenesis/comparison/scanorama/predicted_labels.csv", "output/Organogenesis/comparison/scanorama/embeddings.csv")}
+           "Scanorama": ("output/Organogenesis/comparison/scanorama/predicted_labels.csv", "output/Organogenesis/comparison/scanorama/embeddings.csv"),
+           "Pamona": (f"{F}/Organogenesis/pamona_stage/predicted_labels.csv", f"{F}/Organogenesis/pamona_stage/embeddings.csv")}
+ORIG4 = ["gPLS", "Seurat", "Harmony", "Scanorama"]        # the methods of the archived table; the earlier scoring and the earlier measurements exist only for these
+PAMONA_COST = f"{F}/Organogenesis/pamona_stage/cost.json"
 RNA_META = os.environ.get("ORG_RNA_META", "output/Organogenesis/preprocess/rna_metadata.csv");   # override only to test another cache state
 ATAC_META = "output/Organogenesis/preprocess/atac_metadata.csv"
 
@@ -60,6 +65,12 @@ rng = np.random.default_rng(42); pred = {}; order_rows = []
 ord_rds = pd.read_csv(rds_order, dtype=str, keep_default_na=False) if os.path.exists(rds_order) else None
 for m, (pf, ef) in METHODS.items():
     p = pd.read_csv(pf, dtype=str, keep_default_na=False); e = pd.read_csv(ef, dtype={"cell_id": str, "modality": str, "celltype": str}, keep_default_na=False)
+    has_id = "cell_id" in p.columns                    # decided from the file itself
+    if has_id:                                          # rows identified by cell ID and put in metadata order (duplicated, missing or extra IDs raise)
+        p = pd.DataFrame({c: og.join_by_id(p.cell_id, p[c], atac.cell_id) for c in p.columns})
+        check(f"{m}: prediction file carries cell IDs; aligned to the ATAC metadata by ID", list(p.cell_id) == list(atac.cell_id))
+        if "predicted_germ_layer" in p.columns:
+            check(f"{m}: stored germ layer = fixed table applied to the stored cell type", list(p.predicted_germ_layer) == list(p.predicted_celltype.map(mapping)))
     check(f"{m}: prediction file has one row per ATAC cell and no missing label", len(p) == len(atac) and (p.predicted_celltype != "").all(), len(p))
     check(f"{m}: predicted labels are RNA cell types of the mapping table", set(p.predicted_celltype) <= set(mapping), f"{p.predicted_celltype.nunique()} types")
     ea, er = e[e.modality == "ATAC"], e[e.modality == "RNA"]
@@ -82,9 +93,9 @@ for m, (pf, ef) in METHODS.items():
         check("Seurat: stored labels agree with a kNN in its saved embedding much more in file order than after shuffling", agree > 3 * perm and agree > 0.3, f"{agree:.3f} vs {perm:.3f} shuffled")
         how = "code path (row order of the query object) + .rds cell order + agreement with embedding kNN vs shuffled rows; not an exact reproduction" if ord_rds is not None else "agreement with embedding kNN vs shuffled rows only (.rds order not checked)"
     else:
-        check(f"{m}: labels recomputed from the saved embedding (rows identified by cell ID) equal the stored file", agree > 0.995, f"{int((re != stored).sum())} of {len(re)} differ; {perm:.3f} after shuffling")
+        check(f"{m}: labels recomputed from the saved embedding (rows identified by cell ID) equal the stored file", agree == 1.0 if m == "Pamona" else agree > 0.995, f"{int((re != stored).sum())} of {len(re)} differ; {perm:.3f} after shuffling")
         how = "labels recomputed by kNN (k = 11) from the saved embedding with cell IDs"
-    order_rows.append(dict(method=m, prediction_file=pf, sha256=hashes[pf], n_rows=len(p), has_cell_id_column=False, agreement_with_embedding_knn=agree,
+    order_rows.append(dict(method=m, prediction_file=pf, sha256=hashes[pf], n_rows=len(p), has_cell_id_column=has_id, agreement_with_embedding_knn=agree,
                            agreement_after_shuffling_rows=perm, n_labels_differing=int((re != stored).sum()), row_order_evidence=how))
     pred[m] = p.predicted_celltype.reset_index(drop=True)
 
@@ -104,7 +115,9 @@ else: state = "absent"
 print(f"NOTE  germ_layer column of {RNA_META}: {state} (informational; not used for any score)")
 old_tab = pd.read_csv(f"{OLD}/figS6_organogenesis_methods.csv").set_index("method"); old_f1 = pd.read_csv(f"{OLD}/figS6_organogenesis_per_germ_layer_f1.csv")
 res, cms, f1s = [], [], []
-for m in METHODS:
+check("archived table holds exactly the four earlier methods", list(old_tab.index) == ORIG4 and set(old_f1.method) == set(ORIG4))
+NA = float("nan")
+for m in ORIG4:
     (so, cmo, pero), (sn, cmn, pern) = og.score_old_new(pred[m], truth, rna.celltype, old_all, mapping)
     check(f"{m}: earlier scoring reproduced (correct, denominator, predicted Unknown = archived table)",
           so["n_correct"] == old_tab.loc[m, "n_correct"] and so["denominator"] == old_tab.loc[m, "denominator"] and so["n_predicted_unknown"] == old_tab.loc[m, "n_predicted_germ_layer_Unknown"],
@@ -123,8 +136,28 @@ for m in METHODS:
     for lab, cm in (("old", cmo), ("new", cmn)):
         l = cm.stack().rename("n").reset_index(); l.insert(0, "mapping", lab); l.insert(0, "method", m); cms.append(l)
     j = pern.merge(pero[["germ_layer", "f1", "n_predicted"]].rename(columns={"f1": "old_f1", "n_predicted": "old_n_predicted"}), on="germ_layer"); j.insert(0, "method", m); f1s.append(j)
+# Pamona: scored with the fixed table only. No earlier scoring and no earlier measurement exist; those fields are NA.
+m = "Pamona"; cost = json.load(open(PAMONA_COST)); hashes[PAMONA_COST] = og.sha256(PAMONA_COST); pi = cost["pamona"]
+sn, cmn, pern = og.score(pred[m].map(mapping), truth)
+check("Pamona: run on all cells (no subsample), stage prior 0.5, 30 dimensions", pi["subsampled"] is False and pi["n1"] == len(rna) and pi["n2"] == len(atac) and pi["guide"] == "stage" and pi["gamma"] == 0.5 and pi["output_dim"] == 30,
+      f"{pi['n1']} x {pi['n2']}, seed {pi['seed']}, internal seed {pi['pamona_internal_seed']}")
+check("Pamona: confusion matrix sums to all ATAC cells, diagonal = correct", int(cmn.values.sum()) == len(atac) == sn["denominator"] and int(np.trace(cmn.values[:, :5])) == sn["n_correct"])
+tline = [float(x) for x in open(cost["time_file"]).read().split()]
+check("Pamona: time and memory are the values of the one timed run (/usr/bin/time, kB / 1024^2)", cost["wall_s"] == tline[0] and cost["peak_memory_gb"] == tline[1] / 1024**2 and cost["runs"] == 1, f"{tline[0]} s, {tline[1] / 1024**2:.2f} GB")
+res.append(dict(order=5, method=m, guide="stage (3 categories), as prior", n_components=float(pi["output_dim"]), germ_layer_accuracy=sn["accuracy"], n_correct=sn["n_correct"], denominator=sn["denominator"],
+                n_atac=len(atac), n_excluded_missing_truth=0, n_excluded_unmapped_prediction=0, n_predicted_germ_layer_Unknown=sn["n_predicted_unknown"],
+                mapped_prediction_rate=sn["mapped_prediction_rate"], n_mapped_predictions=sn["n_mapped_predictions"], aux_accuracy_among_mapped_predictions=sn["accuracy_among_mapped_predictions"],
+                old_germ_layer_accuracy=NA, old_n_correct=NA, old_n_predicted_germ_layer_Unknown=NA, old_mapped_prediction_rate=NA, old_aux_accuracy_among_mapped_predictions=NA, old_n_mapped_predictions=NA,
+                celltype_accuracy=float((pred[m] == atac.celltype).mean()), mapping_version=ver["version"], mapping_sha256=ver["sha256"], prediction_source=METHODS[m][0],
+                prediction_sha256=hashes[METHODS[m][0]], wall_s=cost["wall_s"], peak_memory_gb=cost["peak_memory_gb"],
+                cost_scope=f"embedding step only: read 30 PCs per modality, Pamona, write; PCA, label transfer and UMAP not included; {cost['threads']} threads; one run (/usr/bin/time)", cost_source=cost["time_file"]))
+l = cmn.stack().rename("n").reset_index(); l.insert(0, "mapping", "new"); l.insert(0, "method", m); cms.append(l)
+j = pern.assign(old_f1=NA, old_n_predicted=NA); j.insert(0, "method", m); f1s.append(j)
 res = pd.DataFrame(res); cms = pd.concat(cms); f1s = pd.concat(f1s)
-check("cost columns are copied unchanged from the archived table (no re-measurement)", res.set_index("method")[["wall_s", "peak_memory_gb", "cost_scope"]].equals(old_tab.loc[list(METHODS), ["wall_s", "peak_memory_gb", "cost_scope"]]))
+for c in ("old_n_correct", "old_n_predicted_germ_layer_Unknown", "old_n_mapped_predictions"): res[c] = res[c].astype("Int64")       # integer counts, NA for Pamona
+f1s["old_n_predicted"] = f1s["old_n_predicted"].astype("Int64")
+check("cost columns of the four earlier methods are copied unchanged from the archived table (no re-measurement)", res.set_index("method").loc[ORIG4, ["wall_s", "peak_memory_gb", "cost_scope"]].equals(old_tab.loc[ORIG4, ["wall_s", "peak_memory_gb", "cost_scope"]]))
+check("Pamona has no earlier scoring and no earlier measurement (old_* fields are NA)", res.set_index("method").loc["Pamona", [c for c in res.columns if c.startswith("old_")]].isna().all() and f1s[f1s.method == "Pamona"].old_f1.isna().all() and not ((cms.method == "Pamona") & (cms.mapping == "old")).any())
 
 # ----------------------------------------------------------------------------- 4. RNA side: what is mapped
 # counts come from the cell-type column of the metadata (not from the rna_cells column of the table, not from a germ_layer column)

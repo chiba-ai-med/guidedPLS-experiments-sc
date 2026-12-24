@@ -239,3 +239,33 @@ Scanorama,new,Surface ectoderm,Mesoderm,16
 Scanorama,new,Surface ectoderm,Neuroectoderm,56
 Scanorama,new,Surface ectoderm,Surface ectoderm,104
 Scanorama,new,Surface ectoderm,Unknown,0
+Pamona,new,Endoderm,Endoderm,0
+Pamona,new,Endoderm,ExE embryo,0
+Pamona,new,Endoderm,Mesoderm,16
+Pamona,new,Endoderm,Neuroectoderm,10
+Pamona,new,Endoderm,Surface ectoderm,8
+Pamona,new,Endoderm,Unknown,34
+Pamona,new,ExE embryo,Endoderm,1
+Pamona,new,ExE embryo,ExE embryo,0
+Pamona,new,ExE embryo,Mesoderm,34
+Pamona,new,ExE embryo,Neuroectoderm,61
+Pamona,new,ExE embryo,Surface ectoderm,8
+Pamona,new,ExE embryo,Unknown,16
+Pamona,new,Mesoderm,Endoderm,160
+Pamona,new,Mesoderm,ExE embryo,6
+Pamona,new,Mesoderm,Mesoderm,3026
+Pamona,new,Mesoderm,Neuroectoderm,2458
+Pamona,new,Mesoderm,Surface ectoderm,570
+Pamona,new,Mesoderm,Unknown,267
+Pamona,new,Neuroectoderm,Endoderm,91
+Pamona,new,Neuroectoderm,ExE embryo,0
+Pamona,new,Neuroectoderm,Mesoderm,982
+Pamona,new,Neuroectoderm,Neuroectoderm,1352
+Pamona,new,Neuroectoderm,Surface ectoderm,298
+Pamona,new,Neuroectoderm,Unknown,257
+Pamona,new,Surface ectoderm,Endoderm,13
+Pamona,new,Surface ectoderm,ExE embryo,0
+Pamona,new,Surface ectoderm,Mesoderm,242
+Pamona,new,Surface ectoderm,Neuroectoderm,43
+Pamona,new,Surface ectoderm,Surface ectoderm,20
+Pamona,new,Surface ectoderm,Unknown,4
